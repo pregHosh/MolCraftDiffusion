@@ -1,0 +1,38 @@
+# mol3d: the e3nn tensor-product backbone of lcmd-epfl/3DMol (tag
+# TMC-benchmark-v1; Cho et al., Digital Discovery 5, 2103 (2026),
+# doi:10.1039/D5DD00571J) on the shared ProperyPrediction regression task.
+# Defaults are upstream's tmPHOTO-gap run (sbatch
+# tmPHOTO-gap-inv-noH-ns64-d64-l3-energy-node): n_s 64, 3 layers, 64 RBFs,
+# 2.5 A, dropout 0.05, per-node head summed over atoms. Train and eval-predict
+# configs compose this file without overriding a backbone key, so both build
+# the same network. Worked example: configs/mol3d_train.yaml (repo root).
+_target_: MolecularDiffusion.modules.tasks.predict.mol3d.Mol3DTaskFactory
+task_type: regression
+atom_vocab: ${data.atom_vocab}
+
+# backbone
+n_s: 64
+n_v: 48                  # read only when invariant: false
+n_conv_layers: 3
+max_radius: 2.5          # radius graph and RBF stop, Angstrom (tuned upstream without H)
+max_num_neighbors: null  # null = exact radius graph; upstream's effective cap was 32
+distance_emb_dim: 64
+dropout: 0.05
+sh_lmax: 2               # forced to 0 when invariant
+invariant: true          # false = equivariant convolutions, output still the 0e (mirror-invariant) block
+sum_mode: node           # node | both (both needs prediction_mlp_type: padded)
+local_mask_elements: null  # e.g. [Fe, Ru, Ir, Pt]: pool only these atoms (upstream vector_masked)
+chkpt_path: null         # eval-predict reads it; training refuses it (use trainer.load_weights_from)
+
+# regression head (ProperyPrediction)
+task_learn: [gap]
+criterion: mse
+metric: [mae, rmse]
+num_mlp_layer: 2
+mlp_hidden_dim: 128
+mlp_dropout: 0.05
+mlp_batch_norm: null
+target_normalization: true
+prediction_mlp_type: pernode
+prediction_activation: relu
+aggregation_method: sum

@@ -208,6 +208,7 @@ be used for that steering.
 | `regression.yaml` / `guidance.yaml` | `regression` / `guidance` | EGCL | **Start here.** Fastest to train, lightest on memory, and the safest choice for steering generation. |
 | `regression_esen.yaml` / `guidance_esen.yaml` | `regression` / `guidance` | eSEN | Slower and heavier; reach for it when EGCL's accuracy plateaus. |
 | `regression_equiformer.yaml` | `regression` | EquiformerV2 | The most expensive option, for prediction runs where accuracy matters more than cost. It **cannot** steer generation. |
+| `regression_mol3d.yaml` | `regression` | 3DMol | The one for **transition-metal complexes**: built and benchmarked on them, and it can predict a property of the metal atom alone instead of the whole complex. It is blind to total charge and spin state, so two states of one complex with the same geometry get the same prediction. |
 
 ## 9. Self-supervised pretraining
 
@@ -361,6 +362,13 @@ Backbones and objectives integrated here are based on the following work.
   for Physical Property Prediction.* 2025. [arXiv:2502.12147](https://arxiv.org/abs/2502.12147)
 - **EquiformerV2** — Liao, Wood, Das & Smidt. *EquiformerV2: Improved Equivariant
   Transformer for Scaling to Higher-Degree Representations.* ICLR 2024. [arXiv:2306.12059](https://arxiv.org/abs/2306.12059)
+- **3DMol** — Cho, Briling, Calvino Alonso, Laplaza & Corminboeuf.
+  *Benchmarking physics-inspired machine learning models for transition
+  metal complexes with diverse charge and spin states.* Digital Discovery
+  5(5), 2103–2119, 2026.
+  [doi:10.1039/D5DD00571J](https://doi.org/10.1039/D5DD00571J) (preprint:
+  ChemRxiv 2025,
+  [doi:10.26434/chemrxiv-2025-j38bv](https://doi.org/10.26434/chemrxiv-2025-j38bv)).
 - **ShEPhERD** — Adams, Abeywardane, Fromer & Coley. *ShEPhERD: Diffusing shape,
   electrostatics, and pharmacophores for bioisosteric drug design.* ICLR 2025.
   [arXiv:2411.04130](https://arxiv.org/abs/2411.04130)
