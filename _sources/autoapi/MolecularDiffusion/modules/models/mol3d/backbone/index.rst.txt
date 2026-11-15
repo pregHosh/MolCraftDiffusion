@@ -1,0 +1,173 @@
+MolecularDiffusion.modules.models.mol3d.backbone
+================================================
+
+.. py:module:: MolecularDiffusion.modules.models.mol3d.backbone
+
+.. autoapi-nested-parse::
+
+   Tensor-product regression backbone ported from lcmd-epfl/3DMol.
+
+   Upstream is ``models/equimol.py:EquiMol`` at tag ``TMC-benchmark-v1``
+   (d4de1297), a DiffDock-style e3nn convolution over a radius graph (Cho,
+   Briling, Calvino Alonso, Laplaza, Corminboeuf, Digital Discovery 5, 2103
+   (2026), doi:10.1039/D5DD00571J). Only the per-node representation
+   (``forward_repr_mol``) is ported. The readout is the shared
+   ``ProperyPrediction`` head, so the upstream ``score_predictor_*`` heads are
+   not here.
+
+   The math is the tag's. The code layout follows upstream's ``rotation``
+   branch: a separate graph builder, irrep slices precomputed in ``__init__``,
+   an out-of-place residual. Parameter names are upstream's, so the parity
+   weight copy is the identity map (the RBF buffer is ``mu`` there and
+   ``offset`` here; it is recomputed from the radius, not copied).
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.mol3d.backbone.Mol3DBackbone
+   MolecularDiffusion.modules.models.mol3d.backbone.TensorProductConvLayer
+
+
+Module Contents
+---------------
+
+.. py:class:: Mol3DBackbone(node_fdim: int, *, n_s: int = 64, n_v: int = 48, n_conv_layers: int = 3, max_radius: float = 2.5, max_num_neighbors: int | None = None, distance_emb_dim: int = 64, dropout: float = 0.05, sh_lmax: int = 2, invariant: bool = True, sum_mode: str = 'node', local_mask_elements: collections.abc.Sequence[str] | None = None)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   mol3d per-node representation for ``ProperyPrediction``.
+
+   ``forward(graph)`` reads ``graph.x``, ``graph.pos``, ``graph.batch``
+   (and ``graph.atomic_numbers`` when ``local_mask_elements`` is set),
+   builds its own radius graph, and returns ``(h, None)`` with ``h`` of
+   width ``hidden_nf``. Stored edges in the batch are ignored.
+
+   A persistent ``arch`` buffer records the settings that change no weight
+   shape (layer count, radius, neighbour cap, invariant flag, local-mask
+   elements). Loading a state dict built with other values raises, also
+   under ``strict=False`` (eval-predict loads that way).
+
+   Build the backbone.
+
+   :param node_fdim: Width of ``graph.x`` (one-hot + extra node features).
+   :param n_s: Scalar channels per irrep block.
+   :param n_v: Vector / pseudovector channels (equivariant mode only).
+   :param n_conv_layers: Number of tensor-product convolutions.
+   :param max_radius: Radius-graph cutoff and RBF stop, in Angstrom.
+   :param max_num_neighbors: Radius-graph cap per atom. ``None`` builds the
+                             exact radius graph (cap = largest graph in the batch).
+                             Upstream's effective value was 32 (torch_cluster default).
+   :param distance_emb_dim: Number of Gaussian RBFs on edge lengths.
+   :param dropout: Dropout in the embeddings and the conv weight MLPs.
+   :param sh_lmax: Spherical-harmonics degree (forced to 0 if invariant).
+   :param invariant: ``True`` keeps scalars only (``n_s x 0e``).
+                     ``False`` is upstream's equivariant path; its output is the
+                     ``0e`` block only, so it stays mirror-invariant.
+   :param sum_mode: ``node``, or ``both`` to append each atom's summed
+                    edge RBFs (upstream ``vector``/``both``).
+   :param local_mask_elements: Element symbols kept before pooling; every
+                               other atom is zeroed (upstream ``vector_masked``).
+
+
+   .. py:method:: build_graph(pos: torch.Tensor, batch: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]
+
+      Radius graph, edge RBFs and edge spherical harmonics.
+
+      Returns ``(edge_index, edge_rbf, edge_sh)``; edges run src -> dst.
+
+
+
+   .. py:method:: forward(graph: Any, use_embed: bool = True) -> tuple[torch.Tensor, None]
+
+      Per-node representation ``(N, hidden_nf)`` and ``None``.
+
+      ``use_embed`` is accepted for ``ProperyPrediction``'s call and unused.
+
+
+
+   .. py:attribute:: arch
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: conv_layers
+
+
+   .. py:attribute:: dist_expansion
+
+
+   .. py:attribute:: edge_embedding
+
+
+   .. py:attribute:: hidden_nf
+      :value: 128
+
+
+
+   .. py:attribute:: max_num_neighbors
+      :value: None
+
+
+
+   .. py:attribute:: max_radius
+      :value: 2.5
+
+
+
+   .. py:attribute:: node_embedding
+
+
+   .. py:attribute:: node_fdim
+
+
+   .. py:attribute:: scalar_key
+      :value: '64x0e'
+
+
+
+   .. py:attribute:: sh_irreps
+
+
+   .. py:attribute:: sum_mode
+      :value: 'node'
+
+
+
+.. py:class:: TensorProductConvLayer(in_irreps: str, sh_irreps: e3nn.o3.Irreps, out_irreps: str, edge_fdim: int, dropout: float)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   One e3nn convolution: per-edge TP weights from an MLP, mean on dst.
+
+   Upstream ``TensorProductConvLayer`` as ``EquiMol`` builds it:
+   ``residual=False``, ``aggr='mean'``, ReLU in ``fc_net``, per-edge weights
+   (``internal_weights=False``; no reported run used shared weights).
+   ponytail: lives in the mol3d package; move to ``modules/layers/`` when a
+   second DiffDock-style model needs it.
+
+   Build the tensor product and its weight MLP.
+
+   :param in_irreps: Node input irreps.
+   :param sh_irreps: Edge spherical-harmonics irreps.
+   :param out_irreps: Node output irreps.
+   :param edge_fdim: Width of the per-edge scalar input (and MLP hidden).
+   :param dropout: Dropout inside the weight MLP.
+
+
+   .. py:method:: forward(x: torch.Tensor, edge_index: torch.Tensor, edge_attr: torch.Tensor, edge_sh: torch.Tensor) -> torch.Tensor
+
+      Return the raw per-node update (no residual).
+
+
+
+   .. py:attribute:: fc_net
+
+
+   .. py:attribute:: tp
+
+

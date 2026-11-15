@@ -1,0 +1,65 @@
+MolecularDiffusion.modules.tasks.predict.mol3d
+==============================================
+
+.. py:module:: MolecularDiffusion.modules.tasks.predict.mol3d
+
+.. autoapi-nested-parse::
+
+   Task factory for the mol3d backbone on the shared regression task.
+
+   Every regression factory hardcodes its backbone (``runmodes.train.tasks_esen``,
+   ``tasks_equiformer``, ``tasks_egcl``), so mol3d gets a thin one: it builds
+   ``Mol3DBackbone`` and hands it to the unchanged ``ProperyPrediction`` (loss,
+   target normalisation, readout head, metrics). Config:
+   ``configs/tasks/regression_mol3d.yaml``.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.tasks.predict.mol3d.Mol3DTaskFactory
+
+
+Module Contents
+---------------
+
+.. py:class:: Mol3DTaskFactory(task_type: str, atom_vocab: collections.abc.Sequence[str], node_feature_dim: int = 0, *, n_s: int = 64, n_v: int = 48, n_conv_layers: int = 3, max_radius: float = 2.5, max_num_neighbors: int | None = None, distance_emb_dim: int = 64, dropout: float = 0.05, sh_lmax: int = 2, invariant: bool = True, sum_mode: str = 'node', local_mask_elements: collections.abc.Sequence[str] | None = None, task_learn: collections.abc.Sequence[str] = ('gap', ), criterion: str = 'mse', metric: collections.abc.Sequence[str] = ('mae', 'rmse'), num_mlp_layer: int = 2, mlp_hidden_dim: int | None = 128, mlp_dropout: float = 0.05, mlp_batch_norm: str | None = None, target_normalization: bool = True, prediction_mlp_type: str = 'pernode', prediction_activation: str = 'relu', aggregation_method: str = 'sum', chkpt_path: str | None = None, **kwargs: Any)
+
+   Build ``ProperyPrediction(Mol3DBackbone(...))`` (seam S1).
+
+   The keyword arguments are the Hydra key surface of
+   ``configs/tasks/regression_mol3d.yaml``. ``cli.train`` and
+   ``cli.eval_predict`` inject ``atom_vocab`` and ``node_feature_dim``;
+   ``**kwargs`` takes the other injected keys (``extra_norm_values``,
+   ``node_feature``, ``node_feature_choice``, eval-predict's ``act_fn``),
+   which mol3d does not use.
+
+   Validate the settings; ``build()`` makes the task.
+
+   :raises ValueError: ``task_type`` is not ``regression``; ``sum_mode:
+       both`` with the per-node head; or ``chkpt_path`` is set.
+
+
+   .. py:method:: build() -> MolecularDiffusion.modules.tasks.predict.regression.ProperyPrediction
+
+      Build the task, cache it as ``.task`` and return it.
+
+
+
+   .. py:attribute:: atom_vocab
+
+
+   .. py:attribute:: backbone_kwargs
+      :type:  dict[str, Any]
+
+
+   .. py:attribute:: task_kwargs
+      :type:  dict[str, Any]
+
+
+   .. py:attribute:: task_type
+
+
