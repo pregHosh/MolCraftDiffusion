@@ -1,0 +1,49 @@
+# QM9 as a canonical `graph3d` dataset shaped for Morph explicit-H.
+#
+# Uses `bond_collate: raw` (PyG Batch) and `kekulize: false` because Morph's
+# released QM9 explicit-H model keeps all 5 bond tokens (`<NO_BOND>`, 1..4
+# including aromatic) and 5 sorted atom symbols `[C, F, H, N, O]`.
+_target_: MolecularDiffusion.runmodes.train.DataModule
+
+root: data/
+filename: null
+ase_db_path: data/qm9_graph3d.db
+dataset_name: qm9_morph_explicit_h
+
+atom_vocab: [C, F, H, N, O]
+with_hydrogen: true
+use_ohe_feature: true
+allow_unknown: false
+node_feature_choice: null
+use_row_data_features: false
+max_atom: 29
+forbidden_atom: []
+
+data_type: graph3d
+
+# --- graph3d-specific ------------------------------------------------------
+bond_collate: raw
+center_coords: true
+graph3d_stats: true
+kekulize: false
+use_stored_split: true
+
+# --- shared DataModule knobs -----------------------------------------------
+train_ratio: 0.8
+batch_size: 64
+num_workers: 0
+data_efficient_collator: false
+load_pkl: null
+save_pkl: null
+chunk_size: null
+
+xyz_dir: null
+coord_file: null
+natoms_file: null
+edge_type: fully_connected
+radius: 4.0
+n_neigh: 5
+compact_drop_edge_index: false
+compact_drop_tags: false
+compact_pack_ohe: false
+compact_int8_z: false

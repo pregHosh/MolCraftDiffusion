@@ -1,0 +1,28 @@
+# EnsCond multi-conformer ensemble + SPINDR pocket dataset (`S14`).
+# Reads canonical `graph3d` ASE `.db` files without importing `modules/` or
+# `h5py` (`tests/test_layering.py`). For molecule-only single-conformer `.db`s,
+# `MolecularDiffusion.runmodes.train.DataModule` (`data_type: graph3d`,
+# `bond_collate: raw`, `with_hydrogen: true`, `center_coords: false`,
+# `kekulize: false`) is also supported directly by `EnsCondTask`.
+_target_: MolecularDiffusion.data.integrations.enscond_data.EnsCondDataModule
+
+mol_db_path: null
+pocket_db_path: null
+root: null
+
+batch_size: 8
+num_workers: 0
+max_size: 48
+min_qed: 0.3
+n_pocket_replicates: 8
+train_ratio: 0.8
+val_ratio: 0.1
+seed: 42
+limit: null
+
+# Explicit H is read at data load for SMARTS donor-vector extraction and then
+# stripped in the task adapter (`EnsCondTask.atom_vocab` keeps the 12 heavy
+# elements `[B, C, N, O, F, Si, P, S, Cl, Br, I, Bi]`).
+atom_vocab: [H, B, C, N, O, F, Si, P, S, Cl, Br, I, Bi]
+use_ohe_feature: false
+allow_unknown: false

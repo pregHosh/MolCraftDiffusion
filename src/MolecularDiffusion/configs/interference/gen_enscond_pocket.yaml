@@ -1,0 +1,47 @@
+# Pocket-conditioned generation for EnsCond (`S12` thin `PocketGenerator`
+# subclass, no `run()` override).
+#
+# IMPORTANT: Always select `interference=gen_enscond_pocket` (not the shared
+# `interference=gen_pocket`, which dispatches through `_TASK_TO_GENERATOR` in
+# `pocket_generator.py` and intentionally raises `ValueError` for tasks with
+# model-specific binding-profile / pharmacophore / ensemble-property / off-pocket
+# knobs, matching `gen_diffint_pocket.yaml`).
+_target_: MolecularDiffusion.modules.tasks.conditional.enscond.EnsCondPocketGenerator
+
+# Shared `PocketGenerator` 9 base keys
+pocket_db: null
+pocket_index: 0
+num_generate: 20
+batch_size: 4
+num_steps: null      # null => `task.model.integrator.steps` (100)
+mol_size: [0, 0]     # [0, 0] or [] => 48 CoM-padded slots (`learn_size: true`)
+seed: 42
+device: null
+output_path: generated/enscond_pocket
+
+# EnsCond pocket & binding-profile conditioning knobs (`eval_pocket.py`)
+pocket_slice: false  # true => iterate 1 sample/pocket from `pocket_offset`
+pocket_offset: 0
+min_qed: 0.3
+max_size: 48
+profile_cond: "pharma"   # 'pharma' (Table 3) | 'profile' | 'shape' | 'none'
+cfg_gamma: 2.0
+shape_std_dev: 0.3
+shape_resample: 0.2
+
+# Optional ensemble scalar property targets (`eval_pocket.py:41-42`)
+pair_rmsd_target: null   # e.g. 1.0 (A) for rigid Table 3 row
+pair_rmsd_std: 0.1
+psa3d_target: null       # e.g. 80.0 (A^2) for low-PSA Table 3 row
+psa3d_std: 10.0
+
+# Optional contrastive off-target pocket avoidance (`models/fm.py:581`)
+off_pocket_db: null
+off_pocket_indices: null
+neg_weight: 0.5
+off_reduce: "mean"
+
+# Coordinate frame & exact 10-class `MolBuilder` per-molecule SDF writer
+restore_pocket_com: true
+write_sdf: true
+sdf_output_path: null    # null => writes `molecule_XXXX.sdf` into `output_path`

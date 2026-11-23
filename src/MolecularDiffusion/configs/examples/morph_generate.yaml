@@ -1,0 +1,50 @@
+# Morph de-novo generation from the RELEASED GEOM-Drugs explicit-H weights.
+# Run with:
+#
+#   MolCraftDiff generate configs/morph_generate.yaml
+#
+# PREREQUISITE
+#   Convert the released Morph checkpoint into MolCraft format:
+#     python docs/model_integrations/morph/scripts/convert_checkpoint.py
+#
+#   (No dataset or DataModule is needed at generation time: empirical token
+#   marginals, atom-count support, and `coordinate_std` travel as buffers inside
+#   the converted checkpoint.)
+#
+# CONDITIONING MODES (via CLI / YAML overrides on matching checkpoints)
+#   1. Unconditional (default below): `interference: gen_unconditional`.
+#   2. Scalar logP / atom-count conditioning: switch `interference: gen_conditional`,
+#      set `interference.target_values: [2.5]` (non-empty placeholder required by
+#      `GenerativeFactory.conditional_generation`), or supply per-sample targets
+#      via `tasks.target_values_path: targets.json`.
+#   3. Scaffold decoration: set `tasks.scaffold_sdf_path: scaffolds.sdf` (single
+#      record tiled across `num_generate`, or multi-record panel stepped 1-to-1).
+#   4. Pocket / DiffDec generation: switch `interference: gen_morph_pocket` and
+#      pass `interference.pocket_pdb=...` (+ `interference.scaffold_sdf=...`).
+#
+# OUTPUT & KNOWN LIMITATIONS
+#   1. Writes standard `.xyz` files under `interference.output_path` PLUS a
+#      1-to-1 slot-aligned `.sdf` sidecar at `tasks.sdf_output_path` preserving
+#      Morph's generated bond orders, formal charges, and explicit-H policy
+#      (`SetNoImplicit(True)`, `SetKekulize(False)`).
+#   2. `interference.num_generate` is capped at 48 by default for fast
+#      single-GPU turnaround; raise it for full benchmark evaluation.
+defaults:
+  - tasks: diffusion_morph
+  - interference: gen_unconditional
+  - _self_
+
+name: "morph_gen_geom_pretrained"
+chkpt_directory: ${asset:morph/pretrained/morph_pretrained.ckpt}
+atom_vocab: [Br, C, Cl, F, H, I, N, O, P, S]
+seed: 42
+
+tasks:
+  sdf_output_path: "${interference.output_path}/morph_generated.sdf"
+
+interference:
+  batch_size: 16
+  num_generate: 48
+  mol_size: [0, 0]
+  n_frames: 0
+  output_path: "morph_gen_geom_pretrained"

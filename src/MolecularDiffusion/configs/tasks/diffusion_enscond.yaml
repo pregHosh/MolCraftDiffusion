@@ -1,0 +1,86 @@
+# EnsCond encoder-decoder flow-matching architecture (`arXiv:2609.15077v1`).
+# Hyperparameters mirror `enscond.ckpt["hyper_parameters"]` 1:1 (`58,576,691`
+# parameters: `generator.*` 382 tensors + `encoder.*` 242 tensors).
+_target_: MolecularDiffusion.modules.tasks.conditional.enscond.ModelTaskFactory
+
+task_type: diffusion_enscond
+
+# HybridGenerator (4 blocks x [3 TransformerLayer + 1 SemlaFlow GraphLayer])
+d_model: 384
+n_heads: 16
+d_edge: 64
+n_layers: 16
+n_blocks: 4
+ff_factor: 4
+d_emb: 64
+dropout: 0.1
+
+# FeatureEncoder (shape/pharmacophore SE(3)-invariant + E(3)-equivariant,
+# standardized ensemble properties, and 6 A heavy-atom protein pocket)
+enc_d_model: 128
+enc_n_heads: 8
+enc_n_layers: 8
+include_pocket: true
+n_props: 2
+n_point_types: 8
+
+# Joint continuous/discrete CoM-padded flow matching + loss weights
+max_size: 48
+learn_size: true
+pad_coord_mode: "com"
+perm_ot: true
+time_alpha: 1.5
+time_beta: 1.0
+train_coord_noise_std: 0.2
+coord_shift_std: 3.0
+type_loss_weight: 0.3
+bond_loss_weight: 5.0
+cfg_freq: 0.9
+cfg_feat_freq: 0.7
+shape_min_std_dev: 0.1
+shape_max_std_dev: 1.0
+eval_shape_std_dev: 0.3
+shape_resample: 0.2
+rotate_prob: 0.5
+mol_pharmaco_dropout: 0.5
+xtal_pharmaco_dropout: 0.2
+
+# Integrator sampler defaults (`scriptutil.py:372`, `train.py:68-71`)
+n_inf_steps: 100
+step_size: "decay"
+cat_strategy: "sample"
+cat_noise_level: 3.0
+inf_coord_noise_std: 0.0
+
+# Conditioning & output knobs (`ModelTaskFactory.generation_time_keys`)
+condition_names: ["mean_pairwise_rmsd", "psa3d"]
+sdf_output_path: null
+write_sdf: true
+reference_sdf: null
+positive_reference_sdfs: null
+negative_reference_sdf: null
+negative_reference_sdfs: null
+positive_rotated: false
+negative_rotated: true
+mode_weights: null
+pos_weights: null
+neg_weight: 0.5
+pair_db_path: null
+pair_mode: "pos_pos"
+pair_offset: 0
+rand_rot: true
+profile_cond: "none"
+cfg_gamma: 0.0
+cfg_scale: null
+shape_std_dev: 0.3
+pair_rmsd_target: null
+pair_rmsd_std: 0.1
+psa3d_target: null
+psa3d_std: 10.0
+
+# Training-time generative evaluation hooks (`EngineLightning`)
+generative_analysis: false
+generative_eval_use_ema: true
+use_posebuster: false
+n_samples: 48
+batch_size: 8

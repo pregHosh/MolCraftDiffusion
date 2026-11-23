@@ -1,0 +1,29 @@
+# Pocket-conditioned de-novo (CrossDocked) and scaffold+pocket (DiffDec)
+# generation for Morph via the shared `PocketGenerator` loop.
+#
+# Supply ONE of:
+#   - `pocket_pdb` (+ optional `scaffold_sdf` for DiffDec decoration or
+#     `ligand_sdf` to center on a reference ligand pose)
+#   - `pocket_db` + `pocket_index` (ASE db row)
+#   - `panel_manifest` (JSON list of `{pocket_pdb, scaffold_sdf, num_samples}`)
+_target_: MolecularDiffusion.modules.tasks.flow.morph.MorphPocketGenerator
+
+pocket_db: null
+pocket_index: 0
+pocket_pdb: null
+scaffold_sdf: null
+scaffold_mol_index: 0
+ligand_sdf: null
+panel_manifest: null
+max_pocket_atoms: 512
+
+write_sdf: true
+write_smiles: true
+
+num_generate: 20
+batch_size: 4
+num_steps: null
+mol_size: []
+seed: 42
+device: null
+output_path: generated_morph_pocket

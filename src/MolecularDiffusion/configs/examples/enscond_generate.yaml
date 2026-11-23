@@ -1,0 +1,90 @@
+# EnsCond -- GENERATE from the converted RELEASED checkpoint (`enscond.ckpt`).
+#
+# WHICH CHECKPOINT
+#   Released `enscond.ckpt` from Zenodo record `22485204` (`arXiv:2609.15077v1`,
+#   CC-BY-4.0 weights / MIT code), converted into MolCraftDiffusion Lightning
+#   format (`58,576,691` parameters: EMA `generator.*` 382 tensors + `encoder.*`
+#   242 tensors):
+#     python docs/model_integrations/enscond/scripts/convert_checkpoint.py \
+#         docs/model_integrations/enscond/raw_download/enscond.ckpt \
+#         docs/model_integrations/enscond/checkpoints/converted/enscond_pretrained.ckpt
+#
+# WHAT IT GENERATES (ALWAYS KEEP SDF OUTPUT ENABLED)
+#   EnsCond generates heavy atoms (`<= 48` slots via CoM-padded `PAD` tokens;
+#   12 heavy elements `[B, C, N, O, F, Si, P, S, Cl, Br, I, Bi]`), signed formal
+#   charges (`{-2..+3}` via 38-token `AtomVocab`), and 10-class Kekule + E/Z
+#   bond orders (`BondVocab`).
+#   `tasks.sdf_output_path: ${interference.output_path}` writes exact 10-class
+#   `MolBuilder` `molecule_XXXX.sdf` files + `sample_metadata.json` alongside
+#   the platform's `.xyz` files. Do NOT disable `write_sdf` or rely on `.xyz`
+#   alone: `.xyz` discards predicted bond orders, E/Z stereochemistry, and
+#   formal charges.
+#
+# CONDITIONING MODES SUPPORTED
+#   1. Unconditional (default below):
+#        MolCraftDiff generate configs/enscond_generate.yaml
+#   2. Ensemble scalar property targets (`mean_pairwise_rmsd` in A, `psa3d` in A^2):
+#        MolCraftDiff generate configs/enscond_generate.yaml \
+#          tasks.psa3d_target=80.0 tasks.cfg_gamma=2.0
+#   3. Single or compositional multi-reference shape/pharmacophore SDFs
+#      (`profile_cond`: `profile` | `shape` | `pharma`; `positive_rotated: false`
+#      for E(3)-equivariant pose alignment, `true` for SE(3)-invariant shape):
+#        MolCraftDiff generate configs/enscond_generate.yaml \
+#          tasks.positive_reference_sdfs='[ref_a.sdf,ref_b.sdf]' \
+#          tasks.positive_rotated='[false,true]' \
+#          tasks.profile_cond=shape tasks.shape_std_dev=0.2 tasks.cfg_gamma=4.0
+#      Or paired benchmark DB (`pos_pos` / `pos_neg`, Table 2):
+#        MolCraftDiff generate configs/enscond_generate.yaml \
+#          tasks.pair_db_path=docs/model_integrations/enscond/data/enscond_pairs_pos_pos.db \
+#          tasks.pair_mode=pos_pos tasks.profile_cond=shape \
+#          tasks.shape_std_dev=0.2 tasks.cfg_gamma=4.0
+#   4. Protein pocket + crystal binding pharmacophores (+ optional off-pockets
+#      and ensemble property targets, Table 3):
+#      IMPORTANT: Pocket runs MUST pass `interference=gen_enscond_pocket`.
+#      Do NOT use shared `interference=gen_pocket` -- `gen_pocket` dispatches
+#      only the 9-key base models in `pocket_generator.py` and intentionally
+#      raises `ValueError` for `EnsCondTask`.
+#        MolCraftDiff generate configs/enscond_generate.yaml \
+#          interference=gen_enscond_pocket \
+#          interference.pocket_db=docs/model_integrations/enscond/data/enscond_spindr_test.db \
+#          interference.pocket_index=0 interference.profile_cond=pharma \
+#          interference.cfg_gamma=2.0
+#
+# KNOWN LIMITATIONS
+#   * Maximum 48 heavy atoms (`max_size: 48`, fixed by training distribution).
+#   * `interference.n_frames` must stay `0` (trajectory rendering not supported).
+#
+# ZOO ASSETS & LICENCE (CC-BY-4.0; code MIT)
+#   Fetch weights + benchmark inputs (`enscond/pretrained` 447.3 MB +
+#   `inputs/enscond/benchmarks` 8.6 MB, each carrying `NOTICE.txt`):
+#     MolCraftDiff zoo fetch --model enscond
+#   Then pass benchmark DB paths via `MolCraftDiff zoo path` (or edit the
+#   key in a local copy):
+#     tasks.pair_db_path="$(MolCraftDiff zoo path inputs/enscond/benchmarks/enscond_pairs_pos_pos.db)"
+#     interference.pocket_db="$(MolCraftDiff zoo path inputs/enscond/benchmarks/enscond_spindr_test.db)"
+
+defaults:
+  - tasks: diffusion_enscond
+  - interference: gen_unconditional
+  - hydra: default
+  - _self_
+
+name: "enscond_generate"
+chkpt_directory: "${asset:enscond/pretrained/enscond_pretrained.ckpt}"
+atom_vocab: [B, C, N, O, F, Si, P, S, Cl, Br, I, Bi]
+seed: 42
+
+tasks:
+  n_inf_steps: 100
+  step_size: "decay"
+  cat_strategy: "sample"
+  cat_noise_level: 3.0
+  sdf_output_path: ${interference.output_path}
+  write_sdf: true
+
+interference:
+  batch_size: 4
+  num_generate: 20
+  mol_size: [0, 0]
+  seed: 42
+  output_path: "generated/enscond"

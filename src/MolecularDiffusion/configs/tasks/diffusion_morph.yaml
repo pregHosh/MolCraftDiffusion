@@ -1,0 +1,140 @@
+# Morph: variable-atom molecular jump-flow matching with DiT (Franke et al.,
+# arXiv:2606.07239v1).
+#
+# Jointly generates 3D coordinates, atom types, formal charges, and bond orders
+# across variable molecule sizes via continuous-time Markov chain (CTMC)
+# substitutions, deletions, and insertions coupled to an Euler coordinate flow.
+#
+# Defaults match the released GEOM-Drugs explicit-H checkpoint
+# (`geom-explicit-h`, `raw_download/hf_morph/geom/explicit_h/config.yaml`).
+# Override `atom_vocab`, `edge_tokens`, `charge_tokens`, `count_*`, and noise
+# scales for QM9 explicit-H (see `configs/morph_train.yaml` notes).
+_target_: MolecularDiffusion.modules.tasks.flow.morph.ModelTaskFactory
+task_type: diffusion_morph
+
+# Task / conditioning mode:
+#   none | atom_count | fourier_atom_count | scalar_atom_count | logp |
+#   scaffold | pocket | scaffold_pocket
+conditioning_mode: none
+representation: molecule
+insertion_head_mode: unimodal
+
+# Canonical GEOM explicit-H vocabulary & empirical statistics
+atom_vocab: [Br, C, Cl, F, H, I, N, O, P, S]
+edge_tokens: ["<NO_BOND>", "1", "2", "3"]
+charge_tokens: ["-2", "-1", "0", "1", "2"]
+coordinate_std: 2.4406259059906006
+
+# DiT backbone architecture (~32M params)
+d_model: 512
+out_node_nf: 256
+out_edge_nf: 256
+num_layers: 8
+nhead: 16
+mlp_ratio: 4.0
+edge_pair_dim: 256
+pair_bias_hidden_dim: 32
+qk_norm: true
+
+# Embeddings & RBF basis
+atom_embed_dim: 64
+atom_out_dim: 128
+edge_embed_dim: 64
+edge_out_dim: 128
+time_embed_dim: 128
+count_embed_dim: 64
+count_out_dim: 128
+count_min_period: 128.0
+count_max_period: 1024.0
+count_max_count: 96.0
+num_rbf: 128
+rbf_dmax: 3.5
+rbf_out_dim: 64
+
+# Prediction heads
+head_adapter_dim: 256
+head_independent_adapters: true
+head_output_init_std: 0.001
+incident_bond_embedding: false
+
+# LoRA & conditional fine-tuning ports
+lora_enabled: false
+lora_rank: 8
+lora_alpha: 8.0
+lora_dropout: 0.0
+lora_freeze_base: true
+ctx_dim: 128
+cross_attn_mlp_ratio: null
+use_cross_attn: true
+use_distance_bias: true
+dist_bias_init_gamma: 1.0
+pocket_atom_tokens: [C, N, O, S]
+pocket_num_charges: 1
+pocket_attn_layers: 2
+scaffold_attn_layers: 4
+
+# Jump-flow bridge & RateIntegrator schedules
+num_integration_steps: 100
+time_strategy: log
+time_beta_alpha: 2.0
+time_beta_beta: 1.0
+sample_time_strategy: linear
+move_noise_scale: 0.5
+ins_noise_scale: 0.65
+jitter_scale: 0.1
+renoise_insertions: true
+exact_schedule_integration: true
+del_shift: 0.8
+ins_shift: 0.8
+sub_shift: 1.5
+sub_e_shift: 1.5
+
+# Equivariant partial-OT alignment
+optimal_transport: equivariant
+pre_align_iters: 2
+c_move: 1.0
+c_sub: 0.0
+c_ins: 6.125
+c_del: 6.125
+n_atoms_strategy: uniform
+uniform_n_atoms_padding: 5
+prior_min_atoms: null
+prior_max_atoms: null
+max_atoms: 82
+rotate: true
+allow_charged: true
+
+# 11-component loss weights
+loss_weights:
+  do_sub_a: 0.2
+  sub_a_class: 0.03
+  do_sub_e: 0.25
+  sub_e_class: 0.5
+  do_del: 0.4
+  ins_rate: 0.15
+  ins_state: 0.01
+  ins_e: 0.4
+  x: 2.0
+  c: 0.5
+  ins_e_ii: 0.03
+use_learnable_loss_weights: false
+use_time_weights: false
+type_loss_token_weights: uniform
+weight_alpha: 0.4
+
+# Pretrained fine-tuning / scaffold constraints
+pretrained_ckpt: null
+pretrained_prefer_ema: true
+freeze_pretrained_backbone: false
+freeze_output_heads: null
+freeze_keep_positions: false
+freeze_keep_charges: false
+exclude_scaffold_from_sub_loss: false
+exclude_scaffold_from_x_loss: false
+insertion_assignment: nearest
+
+# Generation-time sidecars & conditioning inputs
+sdf_output_path: null
+target_values_path: null
+scaffold_sdf_path: null
+scaffold_mol_index: null

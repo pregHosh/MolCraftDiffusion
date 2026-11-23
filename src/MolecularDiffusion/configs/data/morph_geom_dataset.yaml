@@ -1,0 +1,49 @@
+# GEOM-Drugs as a canonical `graph3d` dataset shaped for Morph explicit-H.
+#
+# Uses `bond_collate: raw` (PyG Batch) and `kekulize: true` because Morph's
+# released GEOM explicit-H model operates on 4 Kekulized bond tokens
+# (`<NO_BOND>`, SINGLE=1, DOUBLE=2, TRIPLE=3) and 10 sorted atom symbols.
+_target_: MolecularDiffusion.runmodes.train.DataModule
+
+root: data/
+filename: null
+ase_db_path: data/geom_graph3d.db
+dataset_name: geom_morph_explicit_h
+
+atom_vocab: [Br, C, Cl, F, H, I, N, O, P, S]
+with_hydrogen: true
+use_ohe_feature: true
+allow_unknown: false
+node_feature_choice: null
+use_row_data_features: false
+max_atom: 72
+forbidden_atom: []
+
+data_type: graph3d
+
+# --- graph3d-specific ------------------------------------------------------
+bond_collate: raw
+center_coords: true
+graph3d_stats: true
+kekulize: true
+use_stored_split: true
+
+# --- shared DataModule knobs -----------------------------------------------
+train_ratio: 0.8
+batch_size: 32
+num_workers: 0
+data_efficient_collator: false
+load_pkl: null
+save_pkl: null
+chunk_size: 250000
+
+xyz_dir: null
+coord_file: null
+natoms_file: null
+edge_type: fully_connected
+radius: 4.0
+n_neigh: 5
+compact_drop_edge_index: false
+compact_drop_tags: false
+compact_pack_ohe: false
+compact_int8_z: false
