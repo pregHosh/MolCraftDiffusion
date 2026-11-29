@@ -191,6 +191,32 @@ export MOLCRAFT_REPO_ROOT=/path/to/MolCraftDiffusion
 
 to point to the repo root when running from a different working directory.
 
+## Docker & Apptainer (HPC)
+
+To avoid manual CUDA / `torch-scatter` / `xtb` / `openbabel` setup — especially on HPC/SLURM clusters — build the bundled container image from the repository root (`docker/Dockerfile`):
+
+```bash
+# Build GPU container (includes Python 3.11, PyTorch+PyG cu124, xtb 6.7.1, openbabel, [data,analyze,sbdd])
+docker build -f docker/Dockerfile -t molcraftdiffusion:latest .
+
+# Run CLI commands against your working directory
+docker run --rm --gpus all -v "$PWD:/workspace" -w /workspace \
+    molcraftdiffusion:latest MolCraftDiff --help
+```
+
+For HPC clusters using **Apptainer / Singularity**:
+
+```bash
+# Convert a locally built Docker image to an Apptainer SIF file
+apptainer build molcraftdiffusion.sif docker-daemon://molcraftdiffusion:latest
+
+# Execute on a GPU SLURM node
+apptainer exec --nv --bind "$PWD:/workspace" molcraftdiffusion.sif \
+    MolCraftDiff generate my_gen.yaml
+```
+
+---
+
 ## Verifying the installation
 
 ```bash

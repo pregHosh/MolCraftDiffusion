@@ -3,13 +3,13 @@
 ::::{container} mc-hero
 **One modular platform for 3D molecular generation, property prediction, and evaluation.**
 
-MolCraftDiffusion brings **35+ architectures** spanning **8+ computational chemistry domains** behind one Hydra configuration stack, one CLI (`MolCraftDiff`), and one built-in Model Zoo (`MolCraftDiff zoo`) — so switching paradigms is a single config change rather than a new codebase.
+MolCraftDiffusion brings **35+ architectures** spanning **8+ computational chemistry domains** behind one Hydra configuration stack and one CLI (`MolCraftDiff`) — so switching paradigms is a single config change rather than a new codebase.
 
-:::{button-ref} tutorials/11_zoo_and_multi_arch
+:::{button-link} https://colab.research.google.com/github/pregHosh/MolCraftDiffusion/blob/main/notebooks/01_quickstart_3d_generation.ipynb
 :color: primary
 :shadow:
 
-Run a Pretrained Model (Zoo)
+Try in Google Colab (Free GPU)
 :::
 
 :::{button-ref} tutorials/index
@@ -56,15 +56,16 @@ Molecular Chemistry Domains
 :class-card: mc-stat-card
 **1 CLI**
 ^^^
-`MolCraftDiff` + Built-in Model Zoo
+`MolCraftDiff` + Public MIT Weights
 :::
 ::::
 
 [![GitHub](https://img.shields.io/badge/GitHub-Repo-111827?logo=github)](https://github.com/pregHosh/MolCraftDiffusion)
 [![PyPI](https://img.shields.io/pypi/v/molcraftdiffusion?color=3A94D8)](https://pypi.org/project/molcraftdiffusion/)
 [![JACS](https://img.shields.io/badge/JACS%202026-10.1021%2Fjacs.5c19960-E5534B)](https://pubs.acs.org/doi/10.1021/jacs.5c19960)
+[![Digital Discovery](https://img.shields.io/badge/Digital%20Discovery-10.1039%2Fd6dd00456c-3A94D8)](https://doi.org/10.1039/d6dd00456c)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19511401.svg)](https://zenodo.org/records/19511401)
-[![Weights](https://img.shields.io/badge/Model%20Zoo-HuggingFace-F59E0B)](https://huggingface.co/pregH/MolecularDiffusion)
+[![Weights](https://img.shields.io/badge/Public%20Weights-HuggingFace-F59E0B)](https://huggingface.co/pregH/MolecularDiffusion)
 [![Web UI](https://img.shields.io/badge/Web%20UI-AutomaticMolCraft-7C3AED)](https://github.com/lcmd-epfl/AutomaticMolCraft)
 
 ---
@@ -72,14 +73,22 @@ Molecular Chemistry Domains
 ## Quick Start
 
 ::::{tab-set}
-:::{tab-item} Pretrained Model Zoo (Fastest)
-Generate 3D molecules in under a minute without training — weights, datasets, and runnable `examples/*.yaml` configs are resolved automatically by name:
+:::{tab-item} Public MIT Weights (Fastest — Zero Token)
+Generate 3D molecules in under a minute using our public MIT checkpoints on [Hugging Face (`pregH/MolecularDiffusion`)](https://huggingface.co/pregH/MolecularDiffusion) (`EDM_geom`, `EDM_qm9`, `EDM_tlgeom_formed_energyscore`, `tabasco_geom`, `adit_geom`, `shepherd`) — or run directly in [Google Colab](https://colab.research.google.com/github/pregHosh/MolCraftDiffusion/blob/main/notebooks/01_quickstart_3d_generation.ipynb):
 
 ```bash
-MolCraftDiff zoo list                                  # inspect available models & datasets
-MolCraftDiff zoo fetch --model kgdiff                  # SHA-256 verified download
-MolCraftDiff generate examples/kgdiff_generate.yaml    # runs out of the box
+huggingface-cli download pregH/MolecularDiffusion \
+    --include "models/EDM_geom/*" --local-dir ./pretrained_hf
+
+MolCraftDiff generate docs/cfg_examples/gen_unconditional.yaml \
+    chkpt_directory=./pretrained_hf/models/EDM_geom \
+    interference.num_generate=20 \
+    interference.output_path=generated_molecules
+
+MolCraftDiff analyze metrics generated_molecules/
 ```
+
+*(The expanded multi-architecture `MolCraftDiff zoo` weights will open publicly alongside our upcoming benchmark paper.)*
 :::
 
 :::{tab-item} Train, Steer & Evaluate from Scratch
@@ -126,7 +135,7 @@ Continuous 3D diffusion, flow matching, latent diffusion, and explicit 5-class b
 
 Generate 3D ligands directly inside protein pockets with built-in AutoDock Vina, PoseBusters, and bias audits.
 +++
-`DiffSBDD` · `PMDM` · `Apo2Mol` · `KGDiff` · `IPDiff` · `EnsCond`
+`DiffSBDD` · `KGDiff` · `IPDiff` · `DiffDec` · `EnsCond`
 :::
 
 :::{grid-item-card} Ligand-Based & Metal Complexes
@@ -136,7 +145,7 @@ Generate 3D ligands directly inside protein pockets with built-in AutoDock Vina,
 
 Condition on 3D shapes, electrostatics, pharmacophores, fragment linkers, or transition-metal coordination centers.
 +++
-`ShEPhERD 2` · `DiffSMol` · `DiffLinker` · `LigandDiff`
+`ShEPhERD` · `ShEPhERD 2` · `DiffLinker` · `LigandDiff`
 :::
 
 :::{grid-item-card} 3D Conformers & Transition States
@@ -146,17 +155,17 @@ Condition on 3D shapes, electrostatics, pharmacophores, fragment linkers, or tra
 
 Sample 3D conformer ensembles from 2D graphs or locate 3D reaction transition states from reactant/product pairs.
 +++
-`LoQI` · `DiTMC` · `ET-Flow` · `React-OT` · `OA-ReactDiff` · `GoFlow`
+`LoQI` · `ET-Flow` · `React-OT` · `OA-ReactDiff` · `GoFlow`
 :::
 
-:::{grid-item-card} Synthesizable & Spectra-Guided
+:::{grid-item-card} Spectra-Guided Structure Elucidation
 :link: tutorials/11_zoo_and_multi_arch
 :link-type: doc
 :class-card: mc-domain-card
 
-Assemble 3D molecules along synthetic building-block routes or elucidate 3D structures from NMR/IR/Raman spectra.
+Elucidate 3D molecular geometries and connectivity directly from measured IR, Raman, UV-Vis, or 1D NMR spectra.
 +++
-`SynCoGen` · `ChefNMR` · `DiffSpectra` · `NExT-Mol`
+`DiffSpectra` · `ChefNMR`
 :::
 
 :::{grid-item-card} Property Prediction & Guidance
@@ -166,7 +175,7 @@ Assemble 3D molecules along synthetic building-block routes or elucidate 3D stru
 
 Train 3D regressors, self-supervised SSL3D backbones, and time-aware guidance models for inverse design.
 +++
-`EGNN` · `eSEN` · `Equiformer` · `Mol3D` · `SSL3D`
+`EGNN` · `eSEN` · `Equiformer` · `3DMol` · `SSL3D`
 :::
 ::::
 
@@ -206,11 +215,11 @@ Steer any compatible generator without retraining via CFG, Gradient Guidance, Ba
 Built-in 3D validity & PoseBusters metrics, GFN1/2-xTB optimization and electronic descriptors, AutoDock Vina docking, xyz2mol, and SOAP/SSL3D featurization.
 :::
 
-:::{grid-item-card} No-Code Browser UI
+:::{grid-item-card} Ecosystem: Web UI & Agentic Design
 :link: https://github.com/lcmd-epfl/AutomaticMolCraft
 :link-type: url
 
-Prefer a GUI? **AutomaticMolCraft** wraps MolCraftDiffusion's generation, steering, dataset curation, and 2D/3D visualization in a local browser app.
+Prefer a browser? **AutomaticMolCraft** wraps MolCraftDiffusion in a no-code local web app — and **Solitarius** connects it into agentic molecular inverse design.
 :::
 ::::
 

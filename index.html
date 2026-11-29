@@ -539,8 +539,8 @@
 <h1>MolCraftDiffusion<a class="headerlink" href="#molcraftdiffusion" title="Link to this heading">¶</a></h1>
 <div class="mc-hero docutils container">
 <p><strong>One modular platform for 3D molecular generation, property prediction, and evaluation.</strong></p>
-<p>MolCraftDiffusion brings <strong>35+ architectures</strong> spanning <strong>8+ computational chemistry domains</strong> behind one Hydra configuration stack, one CLI (<code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span></code>), and one built-in Model Zoo (<code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">zoo</span></code>) — so switching paradigms is a single config change rather than a new codebase.</p>
-<p><a class="sd-sphinx-override sd-btn sd-text-wrap sd-btn-primary sd-shadow-sm reference internal" href="tutorials/11_zoo_and_multi_arch.html"><span>Run a Pretrained Model (Zoo)</span></a></p>
+<p>MolCraftDiffusion brings <strong>35+ architectures</strong> spanning <strong>8+ computational chemistry domains</strong> behind one Hydra configuration stack and one CLI (<code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span></code>) — so switching paradigms is a single config change rather than a new codebase.</p>
+<p><a class="sd-sphinx-override sd-btn sd-text-wrap sd-btn-primary sd-shadow-sm reference external" href="https://colab.research.google.com/github/pregHosh/MolCraftDiffusion/blob/main/notebooks/01_quickstart_3d_generation.ipynb"><span>Try in Google Colab (Free GPU)</span></a></p>
 <p><a class="sd-sphinx-override sd-btn sd-text-wrap sd-btn-outline-secondary reference internal" href="tutorials/index.html"><span>Browse Tutorials (00–11)</span></a></p>
 <p><a class="sd-sphinx-override sd-btn sd-text-wrap sd-btn-outline-secondary reference internal" href="architectures.html"><span>Explore 35+ Architectures</span></a></p>
 </div>
@@ -582,7 +582,7 @@
 <p class="sd-card-text"><strong>1 CLI</strong></p>
 </div>
 <div class="sd-card-body docutils">
-<p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span></code> + Built-in Model Zoo</p>
+<p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span></code> + Public MIT Weights</p>
 </div>
 </div>
 </div>
@@ -591,8 +591,9 @@
 <p><a class="reference external" href="https://github.com/pregHosh/MolCraftDiffusion"><img alt="GitHub" src="https://img.shields.io/badge/GitHub-Repo-111827?logo=github" /></a>
 <a class="reference external" href="https://pypi.org/project/molcraftdiffusion/"><img alt="PyPI" src="https://img.shields.io/pypi/v/molcraftdiffusion?color=3A94D8" /></a>
 <a class="reference external" href="https://pubs.acs.org/doi/10.1021/jacs.5c19960"><img alt="JACS" src="https://img.shields.io/badge/JACS%202026-10.1021%2Fjacs.5c19960-E5534B" /></a>
+<a class="reference external" href="https://doi.org/10.1039/d6dd00456c"><img alt="Digital Discovery" src="https://img.shields.io/badge/Digital%20Discovery-10.1039%2Fd6dd00456c-3A94D8" /></a>
 <a class="reference external" href="https://zenodo.org/records/19511401"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.19511401.svg" /></a>
-<a class="reference external" href="https://huggingface.co/pregH/MolecularDiffusion"><img alt="Weights" src="https://img.shields.io/badge/Model%20Zoo-HuggingFace-F59E0B" /></a>
+<a class="reference external" href="https://huggingface.co/pregH/MolecularDiffusion"><img alt="Weights" src="https://img.shields.io/badge/Public%20Weights-HuggingFace-F59E0B" /></a>
 <a class="reference external" href="https://github.com/lcmd-epfl/AutomaticMolCraft"><img alt="Web UI" src="https://img.shields.io/badge/Web%20UI-AutomaticMolCraft-7C3AED" /></a></p>
 <hr class="docutils" />
 <section id="quick-start">
@@ -600,13 +601,20 @@
 <div class="sd-tab-set docutils">
 <input checked="checked" id="sd-tab-item-0" name="sd-tab-set-0" type="radio">
 <label aria-controls="sd-tab-item-0-content" class="sd-tab-label" for="sd-tab-item-0">
-Pretrained Model Zoo (Fastest)</label><div class="sd-tab-content docutils" id="sd-tab-item-0-content">
-<p>Generate 3D molecules in under a minute without training — weights, datasets, and runnable <code class="docutils literal notranslate"><span class="pre">examples/*.yaml</span></code> configs are resolved automatically by name:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>MolCraftDiff<span class="w"> </span>zoo<span class="w"> </span>list<span class="w">                                  </span><span class="c1"># inspect available models &amp; datasets</span>
-MolCraftDiff<span class="w"> </span>zoo<span class="w"> </span>fetch<span class="w"> </span>--model<span class="w"> </span>kgdiff<span class="w">                  </span><span class="c1"># SHA-256 verified download</span>
-MolCraftDiff<span class="w"> </span>generate<span class="w"> </span>examples/kgdiff_generate.yaml<span class="w">    </span><span class="c1"># runs out of the box</span>
+Public MIT Weights (Fastest — Zero Token)</label><div class="sd-tab-content docutils" id="sd-tab-item-0-content">
+<p>Generate 3D molecules in under a minute using our public MIT checkpoints on <a class="reference external" href="https://huggingface.co/pregH/MolecularDiffusion">Hugging Face (<code class="docutils literal notranslate"><span class="pre">pregH/MolecularDiffusion</span></code>)</a> (<code class="docutils literal notranslate"><span class="pre">EDM_geom</span></code>, <code class="docutils literal notranslate"><span class="pre">EDM_qm9</span></code>, <code class="docutils literal notranslate"><span class="pre">EDM_tlgeom_formed_energyscore</span></code>, <code class="docutils literal notranslate"><span class="pre">tabasco_geom</span></code>, <code class="docutils literal notranslate"><span class="pre">adit_geom</span></code>, <code class="docutils literal notranslate"><span class="pre">shepherd</span></code>) — or run directly in <a class="reference external" href="https://colab.research.google.com/github/pregHosh/MolCraftDiffusion/blob/main/notebooks/01_quickstart_3d_generation.ipynb">Google Colab</a>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>huggingface-cli<span class="w"> </span>download<span class="w"> </span>pregH/MolecularDiffusion<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--include<span class="w"> </span><span class="s2">"models/EDM_geom/*"</span><span class="w"> </span>--local-dir<span class="w"> </span>./pretrained_hf
+
+MolCraftDiff<span class="w"> </span>generate<span class="w"> </span>docs/cfg_examples/gen_unconditional.yaml<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="nv">chkpt_directory</span><span class="o">=</span>./pretrained_hf/models/EDM_geom<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>interference.num_generate<span class="o">=</span><span class="m">20</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>interference.output_path<span class="o">=</span>generated_molecules
+
+MolCraftDiff<span class="w"> </span>analyze<span class="w"> </span>metrics<span class="w"> </span>generated_molecules/
 </pre></div>
 </div>
+<p><em>(The expanded multi-architecture <code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">zoo</span></code> weights will open publicly alongside our upcoming benchmark paper.)</em></p>
 </div>
 <input id="sd-tab-item-1" name="sd-tab-set-0" type="radio">
 <label aria-controls="sd-tab-item-1-content" class="sd-tab-label" for="sd-tab-item-1">
@@ -653,7 +661,7 @@ Structure-Based Drug Design</div>
 <p class="sd-card-text">Generate 3D ligands directly inside protein pockets with built-in AutoDock Vina, PoseBusters, and bias audits.</p>
 </div>
 <div class="sd-card-footer docutils">
-<p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">DiffSBDD</span></code> · <code class="docutils literal notranslate"><span class="pre">PMDM</span></code> · <code class="docutils literal notranslate"><span class="pre">Apo2Mol</span></code> · <code class="docutils literal notranslate"><span class="pre">KGDiff</span></code> · <code class="docutils literal notranslate"><span class="pre">IPDiff</span></code> · <code class="docutils literal notranslate"><span class="pre">EnsCond</span></code></p>
+<p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">DiffSBDD</span></code> · <code class="docutils literal notranslate"><span class="pre">KGDiff</span></code> · <code class="docutils literal notranslate"><span class="pre">IPDiff</span></code> · <code class="docutils literal notranslate"><span class="pre">DiffDec</span></code> · <code class="docutils literal notranslate"><span class="pre">EnsCond</span></code></p>
 </div>
 <a class="sd-stretched-link sd-hide-link-text reference internal" href="tutorials/11_zoo_and_multi_arch.html"><span class="doc">Tutorial 11: Model Zoo &amp; Multi-Architecture Workflows</span></a></div>
 </div>
@@ -665,7 +673,7 @@ Ligand-Based &amp; Metal Complexes</div>
 <p class="sd-card-text">Condition on 3D shapes, electrostatics, pharmacophores, fragment linkers, or transition-metal coordination centers.</p>
 </div>
 <div class="sd-card-footer docutils">
-<p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">ShEPhERD</span> <span class="pre">2</span></code> · <code class="docutils literal notranslate"><span class="pre">DiffSMol</span></code> · <code class="docutils literal notranslate"><span class="pre">DiffLinker</span></code> · <code class="docutils literal notranslate"><span class="pre">LigandDiff</span></code></p>
+<p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">ShEPhERD</span></code> · <code class="docutils literal notranslate"><span class="pre">ShEPhERD</span> <span class="pre">2</span></code> · <code class="docutils literal notranslate"><span class="pre">DiffLinker</span></code> · <code class="docutils literal notranslate"><span class="pre">LigandDiff</span></code></p>
 </div>
 <a class="sd-stretched-link sd-hide-link-text reference internal" href="tutorials/11_zoo_and_multi_arch.html"><span class="doc">Tutorial 11: Model Zoo &amp; Multi-Architecture Workflows</span></a></div>
 </div>
@@ -677,7 +685,7 @@ Ligand-Based &amp; Metal Complexes</div>
 <p class="sd-card-text">Sample 3D conformer ensembles from 2D graphs or locate 3D reaction transition states from reactant/product pairs.</p>
 </div>
 <div class="sd-card-footer docutils">
-<p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">LoQI</span></code> · <code class="docutils literal notranslate"><span class="pre">DiTMC</span></code> · <code class="docutils literal notranslate"><span class="pre">ET-Flow</span></code> · <code class="docutils literal notranslate"><span class="pre">React-OT</span></code> · <code class="docutils literal notranslate"><span class="pre">OA-ReactDiff</span></code> · <code class="docutils literal notranslate"><span class="pre">GoFlow</span></code></p>
+<p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">LoQI</span></code> · <code class="docutils literal notranslate"><span class="pre">ET-Flow</span></code> · <code class="docutils literal notranslate"><span class="pre">React-OT</span></code> · <code class="docutils literal notranslate"><span class="pre">OA-ReactDiff</span></code> · <code class="docutils literal notranslate"><span class="pre">GoFlow</span></code></p>
 </div>
 <a class="sd-stretched-link sd-hide-link-text reference internal" href="tutorials/11_zoo_and_multi_arch.html"><span class="doc">Tutorial 11: Model Zoo &amp; Multi-Architecture Workflows</span></a></div>
 </div>
@@ -685,11 +693,11 @@ Ligand-Based &amp; Metal Complexes</div>
 <div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover mc-domain-card docutils">
 <div class="sd-card-body docutils">
 <div class="sd-card-title sd-font-weight-bold docutils">
-Synthesizable &amp; Spectra-Guided</div>
-<p class="sd-card-text">Assemble 3D molecules along synthetic building-block routes or elucidate 3D structures from NMR/IR/Raman spectra.</p>
+Spectra-Guided Structure Elucidation</div>
+<p class="sd-card-text">Elucidate 3D molecular geometries and connectivity directly from measured IR, Raman, UV-Vis, or 1D NMR spectra.</p>
 </div>
 <div class="sd-card-footer docutils">
-<p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">SynCoGen</span></code> · <code class="docutils literal notranslate"><span class="pre">ChefNMR</span></code> · <code class="docutils literal notranslate"><span class="pre">DiffSpectra</span></code> · <code class="docutils literal notranslate"><span class="pre">NExT-Mol</span></code></p>
+<p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">DiffSpectra</span></code> · <code class="docutils literal notranslate"><span class="pre">ChefNMR</span></code></p>
 </div>
 <a class="sd-stretched-link sd-hide-link-text reference internal" href="tutorials/11_zoo_and_multi_arch.html"><span class="doc">Tutorial 11: Model Zoo &amp; Multi-Architecture Workflows</span></a></div>
 </div>
@@ -701,7 +709,7 @@ Property Prediction &amp; Guidance</div>
 <p class="sd-card-text">Train 3D regressors, self-supervised SSL3D backbones, and time-aware guidance models for inverse design.</p>
 </div>
 <div class="sd-card-footer docutils">
-<p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">EGNN</span></code> · <code class="docutils literal notranslate"><span class="pre">eSEN</span></code> · <code class="docutils literal notranslate"><span class="pre">Equiformer</span></code> · <code class="docutils literal notranslate"><span class="pre">Mol3D</span></code> · <code class="docutils literal notranslate"><span class="pre">SSL3D</span></code></p>
+<p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">EGNN</span></code> · <code class="docutils literal notranslate"><span class="pre">eSEN</span></code> · <code class="docutils literal notranslate"><span class="pre">Equiformer</span></code> · <code class="docutils literal notranslate"><span class="pre">3DMol</span></code> · <code class="docutils literal notranslate"><span class="pre">SSL3D</span></code></p>
 </div>
 <a class="sd-stretched-link sd-hide-link-text reference internal" href="tutorials/02_training_regressor.html"><span class="doc">Tutorial 2: Training a Property Predictor (Regressor / Classifier)</span></a></div>
 </div>
@@ -751,8 +759,8 @@ Automated Evaluation Suite</div>
 <div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
 <div class="sd-card-body docutils">
 <div class="sd-card-title sd-font-weight-bold docutils">
-No-Code Browser UI</div>
-<p class="sd-card-text">Prefer a GUI? <strong>AutomaticMolCraft</strong> wraps MolCraftDiffusion’s generation, steering, dataset curation, and 2D/3D visualization in a local browser app.</p>
+Ecosystem: Web UI &amp; Agentic Design</div>
+<p class="sd-card-text">Prefer a browser? <strong>AutomaticMolCraft</strong> wraps MolCraftDiffusion in a no-code local web app — and <strong>Solitarius</strong> connects it into agentic molecular inverse design.</p>
 </div>
 <a class="sd-stretched-link sd-hide-link-text reference external" href="https://github.com/lcmd-epfl/AutomaticMolCraft"><span>https://github.com/lcmd-epfl/AutomaticMolCraft</span></a></div>
 </div>

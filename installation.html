@@ -742,6 +742,28 @@ an explicit error with the clone instruction above. You can also set:</p>
 <p>to point to the repo root when running from a different working directory.</p>
 </section>
 </section>
+<section id="docker-apptainer-hpc">
+<span id="docker--apptainer-hpc"></span><h2>Docker &amp; Apptainer (HPC)<a class="headerlink" href="#docker-apptainer-hpc" title="Link to this heading">¶</a></h2>
+<p>To avoid manual CUDA / <code class="docutils literal notranslate"><span class="pre">torch-scatter</span></code> / <code class="docutils literal notranslate"><span class="pre">xtb</span></code> / <code class="docutils literal notranslate"><span class="pre">openbabel</span></code> setup — especially on HPC/SLURM clusters — build the bundled container image from the repository root (<code class="docutils literal notranslate"><span class="pre">docker/Dockerfile</span></code>):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Build GPU container (includes Python 3.11, PyTorch+PyG cu124, xtb 6.7.1, openbabel, [data,analyze,sbdd])</span>
+docker<span class="w"> </span>build<span class="w"> </span>-f<span class="w"> </span>docker/Dockerfile<span class="w"> </span>-t<span class="w"> </span>molcraftdiffusion:latest<span class="w"> </span>.
+
+<span class="c1"># Run CLI commands against your working directory</span>
+docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--gpus<span class="w"> </span>all<span class="w"> </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">:/workspace"</span><span class="w"> </span>-w<span class="w"> </span>/workspace<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>molcraftdiffusion:latest<span class="w"> </span>MolCraftDiff<span class="w"> </span>--help
+</pre></div>
+</div>
+<p>For HPC clusters using <strong>Apptainer / Singularity</strong>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Convert a locally built Docker image to an Apptainer SIF file</span>
+apptainer<span class="w"> </span>build<span class="w"> </span>molcraftdiffusion.sif<span class="w"> </span>docker-daemon://molcraftdiffusion:latest
+
+<span class="c1"># Execute on a GPU SLURM node</span>
+apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--nv<span class="w"> </span>--bind<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">:/workspace"</span><span class="w"> </span>molcraftdiffusion.sif<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>MolCraftDiff<span class="w"> </span>generate<span class="w"> </span>my_gen.yaml
+</pre></div>
+</div>
+</section>
+<hr class="docutils" />
 <section id="verifying-the-installation">
 <h2>Verifying the installation<a class="headerlink" href="#verifying-the-installation" title="Link to this heading">¶</a></h2>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>MolCraftDiff<span class="w"> </span>--help
@@ -904,6 +926,7 @@ MolCraftDiff<span class="w"> </span>--help
 <li><a class="reference internal" href="#uma-featurisation-backend">UMA featurisation backend</a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#docker-apptainer-hpc">Docker &amp; Apptainer (HPC)</a></li>
 <li><a class="reference internal" href="#verifying-the-installation">Verifying the installation</a></li>
 <li><a class="reference internal" href="#pre-trained-models">Pre-trained models</a></li>
 <li><a class="reference internal" href="#troubleshooting">Troubleshooting</a><ul>

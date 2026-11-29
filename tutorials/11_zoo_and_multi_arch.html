@@ -538,7 +538,7 @@
           <section class="tex2jax_ignore mathjax_ignore" id="tutorial-11-model-zoo-multi-architecture-workflows">
 <span id="tutorial-11-model-zoo--multi-architecture-workflows"></span><h1>Tutorial 11: Model Zoo &amp; Multi-Architecture Workflows<a class="headerlink" href="#tutorial-11-model-zoo-multi-architecture-workflows" title="Link to this heading">¶</a></h1>
 <blockquote>
-<div><p><strong>Prerequisites:</strong> <a class="reference internal" href="../installation.html"><span class="std std-doc">Installation</span></a> · <strong>You’ll learn:</strong> fetching pretrained weights and reference datasets with <code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">zoo</span></code>, running bundled <code class="docutils literal notranslate"><span class="pre">examples/*.yaml</span></code> configs, and switching cleanly across bond-explicit <code class="docutils literal notranslate"><span class="pre">graph3d</span></code>, SBDD, ligand/metal, conformer, transition-state, spectra, and synthesizable architectures · <strong>Next:</strong> <a class="reference internal" href="../architectures.html"><span class="std std-doc">Model Architectures</span></a></p>
+<div><p><strong>Prerequisites:</strong> <a class="reference internal" href="../installation.html"><span class="std std-doc">Installation</span></a> · <strong>You’ll learn:</strong> downloading public MIT checkpoints from Hugging Face, using <code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">zoo</span></code>, and switching cleanly across bond-explicit <code class="docutils literal notranslate"><span class="pre">graph3d</span></code>, SBDD, ligand/metal, conformer, transition-state, and spectra architectures · <strong>Next:</strong> <a class="reference internal" href="../architectures.html"><span class="std std-doc">Model Architectures</span></a></p>
 </div></blockquote>
 <section id="at-a-glance">
 <h2>At a Glance<a class="headerlink" href="#at-a-glance" title="Link to this heading">¶</a></h2>
@@ -551,31 +551,58 @@
 </thead>
 <tbody>
 <tr class="row-even"><td class="text-left"><p><strong>Objective</strong></p></td>
-<td class="text-left"><p>Run any pretrained 3D generative architecture in MolCraftDiffusion without writing a config from scratch.</p></td>
+<td class="text-left"><p>Run any 3D generative architecture in MolCraftDiffusion using one unified Hydra CLI.</p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><strong>You need</strong></p></td>
 <td class="text-left"><p>An installed <code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span></code> CLI (and optional extras such as <code class="docutils literal notranslate"><span class="pre">[sbdd]</span></code> or <code class="docutils literal notranslate"><span class="pre">[analyze]</span></code> for domain evaluation).</p></td>
 </tr>
 <tr class="row-even"><td class="text-left"><p><strong>Main commands</strong></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">zoo</span> <span class="pre">list</span></code> · <code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">zoo</span> <span class="pre">fetch</span> <span class="pre">--model</span> <span class="pre">&lt;name&gt;</span></code> · <code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">generate</span> <span class="pre">examples/&lt;name&gt;.yaml</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">huggingface-cli</span> <span class="pre">download</span> <span class="pre">pregH/MolecularDiffusion</span> <span class="pre">...</span></code> · <code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">zoo</span> <span class="pre">list</span></code> · <code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">generate</span> <span class="pre">...</span></code></p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><strong>Success looks like</strong></p></td>
-<td class="text-left"><p>Pretrained weights cached under <code class="docutils literal notranslate"><span class="pre">$MOLCRAFT_ASSETS</span></code> (default <code class="docutils literal notranslate"><span class="pre">~/.cache/molcraft/zoo</span></code>) and valid 3D outputs generated in one command.</p></td>
+<td class="text-left"><p>Pretrained weights downloaded locally and valid 3D outputs generated + evaluated in one workflow.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>MolCraftDiffusion’s <strong>Model Zoo</strong> resolves checkpoints, reference datasets, and runnable <code class="docutils literal notranslate"><span class="pre">examples/*.yaml</span></code> configs <strong>by name</strong>, verified by SHA-256 on every download. Because every model shares the same Hydra engine and CLI, switching between entirely different computational chemistry domains requires only swapping the config.</p>
+<p>Because every architecture in MolCraftDiffusion shares the same Hydra engine and CLI, switching between entirely different computational chemistry domains requires only swapping the config.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><strong>Public Weights vs. Model Zoo:</strong> MIT-licensed checkpoints for <strong>EDM</strong> (QM9, GEOM-Drugs, FORMED <code class="docutils literal notranslate"><span class="pre">S1</span></code>/<code class="docutils literal notranslate"><span class="pre">T1</span></code> &amp; <code class="docutils literal notranslate"><span class="pre">SFEnergyScore</span></code>, IFLP outpainting), <strong>TABASCO</strong>, <strong>ADiT</strong>, <strong>ShEPhERD</strong>, and <strong>EGCL Guidance/Regressors</strong> are <strong>publicly available today with zero token</strong> on <a class="reference external" href="https://huggingface.co/pregH/MolecularDiffusion">Hugging Face (<code class="docutils literal notranslate"><span class="pre">pregH/MolecularDiffusion</span></code>)</a>. The expanded multi-architecture <code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">zoo</span></code> bundle will open publicly alongside our upcoming benchmark publication.</p>
+</div>
 <figure class="align-default" id="id1">
 <img alt="Multi-architecture 3D outputs across MolCraftDiffusion domains" class="mc-figure" src="../_images/multi_arch_zoo_gallery.png" />
 <figcaption>
-<p><span class="caption-text">Real 3D outputs across MolCraftDiffusion’s Model Zoo domains: protein-pocket SBDD ligands, 3D conformer ensembles, reaction transition states, and transition-metal complexes.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+<p><span class="caption-text">Real 3D outputs across MolCraftDiffusion domains: protein-pocket SBDD ligands, 3D conformer ensembles, reaction transition states, and transition-metal complexes.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 </section>
 <hr class="docutils" />
-<section id="part-1-model-zoo-essentials-molcraftdiff-zoo">
-<h2>Part 1: Model Zoo Essentials (<code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">zoo</span></code>)<a class="headerlink" href="#part-1-model-zoo-essentials-molcraftdiff-zoo" title="Link to this heading">¶</a></h2>
+<section id="part-1-public-mit-weights-available-today-zero-token">
+<span id="part-1-public-mit-weights-available-today--zero-token"></span><h2>Part 1: Public MIT Weights (Available Today — Zero Token)<a class="headerlink" href="#part-1-public-mit-weights-available-today-zero-token" title="Link to this heading">¶</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Download GEOM-Drugs EDM (unconditional / inpaint / outpaint / SILVR)</span>
+huggingface-cli<span class="w"> </span>download<span class="w"> </span>pregH/MolecularDiffusion<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--include<span class="w"> </span><span class="s2">"models/EDM_geom/*"</span><span class="w"> </span>--local-dir<span class="w"> </span>./pretrained_hf
+
+<span class="c1"># Generate 3D molecules and run structural validity checks</span>
+MolCraftDiff<span class="w"> </span>generate<span class="w"> </span>docs/cfg_examples/gen_unconditional.yaml<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="nv">chkpt_directory</span><span class="o">=</span>./pretrained_hf/models/EDM_geom<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>interference.num_generate<span class="o">=</span><span class="m">20</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>interference.output_path<span class="o">=</span>edm_out
+
+MolCraftDiff<span class="w"> </span>analyze<span class="w"> </span>metrics<span class="w"> </span>edm_out/
+</pre></div>
+</div>
+<p>Try this workflow interactively with zero local setup in Google Colab:</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://colab.research.google.com/github/pregHosh/MolCraftDiffusion/blob/main/notebooks/01_quickstart_3d_generation.ipynb">01 — 3D Molecular Generation Quickstart (Colab)</a></p></li>
+<li><p><a class="reference external" href="https://colab.research.google.com/github/pregHosh/MolCraftDiffusion/blob/main/notebooks/02_controlled_design_cfg_inpaint.ipynb">02 — Controlled Design: CFG &amp; Inpainting (Colab)</a></p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="part-2-model-zoo-essentials-molcraftdiff-zoo">
+<h2>Part 2: Model Zoo Essentials (<code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">zoo</span></code>)<a class="headerlink" href="#part-2-model-zoo-essentials-molcraftdiff-zoo" title="Link to this heading">¶</a></h2>
+<p>When using the Model Zoo CLI (with access to the zoo registry or local cached bundles), checkpoints, datasets, and runnable <code class="docutils literal notranslate"><span class="pre">examples/*.yaml</span></code> configs resolve <strong>by name</strong> with SHA-256 verification:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># 1. Inspect available models, datasets, and local cache status</span>
 MolCraftDiff<span class="w"> </span>zoo<span class="w"> </span>list
 MolCraftDiff<span class="w"> </span>zoo<span class="w"> </span>status
@@ -595,16 +622,15 @@ MolCraftDiff<span class="w"> </span>generate<span class="w"> </span>examples/kgd
 <p>Set <code class="docutils literal notranslate"><span class="pre">MOLCRAFT_ASSETS=/path/to/shared/zoo</span></code> on multi-user workstations or HPC clusters to share a single verified cache. See <a class="reference internal" href="../model_zoo/index.html"><span class="std std-doc">Model Zoo Reference</span></a> for full details and custom asset registration.</p>
 </section>
 <hr class="docutils" />
-<section id="part-2-domain-by-domain-recipes">
-<h2>Part 2: Domain-by-Domain Recipes<a class="headerlink" href="#part-2-domain-by-domain-recipes" title="Link to this heading">¶</a></h2>
+<section id="part-3-domain-by-domain-recipes-open-license-architectures">
+<h2>Part 3: Domain-by-Domain Recipes (Open-License Architectures)<a class="headerlink" href="#part-3-domain-by-domain-recipes-open-license-architectures" title="Link to this heading">¶</a></h2>
 <p>Select the workflow matching your chemistry domain:</p>
 <div class="sd-tab-set docutils">
 <input checked="checked" id="sd-tab-item-0" name="sd-tab-set-0" type="radio">
 <label aria-controls="sd-tab-item-0-content" class="sd-tab-label" for="sd-tab-item-0">
 Bond-Explicit (<code class="docutils literal notranslate"><span class="pre">graph3d</span></code>)</label><div class="sd-tab-content docutils" id="sd-tab-item-0-content">
 <p>Generate 3D coordinates <strong>together with explicit 5-class bond orders and formal charges</strong> (<code class="docutils literal notranslate"><span class="pre">.sdf</span></code> output) using <code class="docutils literal notranslate"><span class="pre">MiDi</span></code>, <code class="docutils literal notranslate"><span class="pre">FlowMol3</span></code>, <code class="docutils literal notranslate"><span class="pre">JODO</span></code>, or <code class="docutils literal notranslate"><span class="pre">Morph</span></code>:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>MolCraftDiff<span class="w"> </span>zoo<span class="w"> </span>fetch<span class="w"> </span>--model<span class="w"> </span>flowmol3
-MolCraftDiff<span class="w"> </span>generate<span class="w"> </span>examples/flowmol3_generate.yaml<span class="w"> </span><span class="se">\</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>MolCraftDiff<span class="w"> </span>generate<span class="w"> </span>examples/flowmol3_generate.yaml<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>interference.num_generate<span class="o">=</span><span class="m">50</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>interference.sdf_per_molecule<span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>interference.output_path<span class="o">=</span>flowmol3_out
@@ -615,9 +641,8 @@ MolCraftDiff<span class="w"> </span>generate<span class="w"> </span>examples/flo
 <input id="sd-tab-item-1" name="sd-tab-set-0" type="radio">
 <label aria-controls="sd-tab-item-1-content" class="sd-tab-label" for="sd-tab-item-1">
 SBDD &amp; ShEPhERD 2</label><div class="sd-tab-content docutils" id="sd-tab-item-1-content">
-<p>Generate 3D ligands conditioned on a protein pocket (<code class="docutils literal notranslate"><span class="pre">.pdb</span></code>) with <code class="docutils literal notranslate"><span class="pre">DiffSBDD</span></code>, <code class="docutils literal notranslate"><span class="pre">PMDM</span></code>, <code class="docutils literal notranslate"><span class="pre">KGDiff</span></code>, <code class="docutils literal notranslate"><span class="pre">IPDiff</span></code>, <code class="docutils literal notranslate"><span class="pre">Apo2Mol</span></code>, <code class="docutils literal notranslate"><span class="pre">DiffDec</span></code>, <code class="docutils literal notranslate"><span class="pre">DiffInt</span></code>, <code class="docutils literal notranslate"><span class="pre">DiffPharma</span></code>, or <code class="docutils literal notranslate"><span class="pre">EnsCond</span></code>, or condition on 3D shape/ESP/pharmacophores with <code class="docutils literal notranslate"><span class="pre">ShEPhERD</span> <span class="pre">2</span></code> and <code class="docutils literal notranslate"><span class="pre">DiffSMol</span></code>:</p>
+<p>Generate 3D ligands conditioned on a protein pocket (<code class="docutils literal notranslate"><span class="pre">.pdb</span></code>) with <code class="docutils literal notranslate"><span class="pre">DiffSBDD</span></code>, <code class="docutils literal notranslate"><span class="pre">KGDiff</span></code>, <code class="docutils literal notranslate"><span class="pre">IPDiff</span></code>, <code class="docutils literal notranslate"><span class="pre">DiffDec</span></code>, <code class="docutils literal notranslate"><span class="pre">DiffInt</span></code>, <code class="docutils literal notranslate"><span class="pre">DiffPharma</span></code>, or <code class="docutils literal notranslate"><span class="pre">EnsCond</span></code>, or condition on 3D shape/ESP/pharmacophores with <code class="docutils literal notranslate"><span class="pre">ShEPhERD</span></code> and <code class="docutils literal notranslate"><span class="pre">ShEPhERD</span> <span class="pre">2</span></code>:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Pocket-conditioned SBDD</span>
-MolCraftDiff<span class="w"> </span>zoo<span class="w"> </span>fetch<span class="w"> </span>--model<span class="w"> </span>diffsbdd
 MolCraftDiff<span class="w"> </span>generate<span class="w"> </span>examples/diffsbdd_generate.yaml<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>interference.num_generate<span class="o">=</span><span class="m">20</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>interference.output_path<span class="o">=</span>sbdd_out
@@ -631,14 +656,12 @@ MolCraftDiff<span class="w"> </span>analyze<span class="w"> </span>metrics<span 
 <input id="sd-tab-item-2" name="sd-tab-set-0" type="radio">
 <label aria-controls="sd-tab-item-2-content" class="sd-tab-label" for="sd-tab-item-2">
 Conformers &amp; Transition States</label><div class="sd-tab-content docutils" id="sd-tab-item-2-content">
-<p>Sample 3D conformer ensembles from 2D graphs (<code class="docutils literal notranslate"><span class="pre">LoQI</span></code>, <code class="docutils literal notranslate"><span class="pre">DiTMC</span></code>, <code class="docutils literal notranslate"><span class="pre">ET-Flow</span></code>) or locate 3D reaction transition states from reactant + product pairs (<code class="docutils literal notranslate"><span class="pre">React-OT</span></code>, <code class="docutils literal notranslate"><span class="pre">OA-ReactDiff</span></code>, <code class="docutils literal notranslate"><span class="pre">GoFlow</span></code>):</p>
+<p>Sample 3D conformer ensembles from 2D graphs (<code class="docutils literal notranslate"><span class="pre">LoQI</span></code>, <code class="docutils literal notranslate"><span class="pre">ET-Flow</span></code>) or locate 3D reaction transition states from reactant + product pairs (<code class="docutils literal notranslate"><span class="pre">React-OT</span></code>, <code class="docutils literal notranslate"><span class="pre">OA-ReactDiff</span></code>, <code class="docutils literal notranslate"><span class="pre">GoFlow</span></code>):</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># 3D conformer generation</span>
-MolCraftDiff<span class="w"> </span>zoo<span class="w"> </span>fetch<span class="w"> </span>--model<span class="w"> </span>etflow
 MolCraftDiff<span class="w"> </span>generate<span class="w"> </span>examples/etflow_generate.yaml<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>interference.output_path<span class="o">=</span>conformers_out
 
 <span class="c1"># 3D reaction transition-state generation</span>
-MolCraftDiff<span class="w"> </span>zoo<span class="w"> </span>fetch<span class="w"> </span>--model<span class="w"> </span>reactot
 MolCraftDiff<span class="w"> </span>generate<span class="w"> </span>examples/reactot_generate.yaml<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>interference.output_path<span class="o">=</span>ts_out
 </pre></div>
@@ -647,26 +670,23 @@ MolCraftDiff<span class="w"> </span>generate<span class="w"> </span>examples/rea
 </div>
 <input id="sd-tab-item-3" name="sd-tab-set-0" type="radio">
 <label aria-controls="sd-tab-item-3-content" class="sd-tab-label" for="sd-tab-item-3">
-Spectra, Synthesis &amp; Metals</label><div class="sd-tab-content docutils" id="sd-tab-item-3-content">
-<p>Elucidate 3D structures from NMR/IR/Raman spectra (<code class="docutils literal notranslate"><span class="pre">ChefNMR</span></code>, <code class="docutils literal notranslate"><span class="pre">DiffSpectra</span></code>), assemble synthesizable 3D routes (<code class="docutils literal notranslate"><span class="pre">SynCoGen</span></code>), or generate transition-metal complexes (<code class="docutils literal notranslate"><span class="pre">LigandDiff</span></code>, <code class="docutils literal notranslate"><span class="pre">multi-LigandDiff</span></code>):</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Synthesizable 3D generation</span>
-MolCraftDiff<span class="w"> </span>zoo<span class="w"> </span>fetch<span class="w"> </span>--model<span class="w"> </span>syncogen
-MolCraftDiff<span class="w"> </span>generate<span class="w"> </span>examples/syncogen_generate.yaml<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>interference.num_generate<span class="o">=</span><span class="m">30</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>interference.output_path<span class="o">=</span>syncogen_out
-
-<span class="c1"># NMR/IR spectra-to-3D elucidation</span>
-MolCraftDiff<span class="w"> </span>zoo<span class="w"> </span>fetch<span class="w"> </span>--model<span class="w"> </span>chefnmr
+Spectra &amp; Metal Complexes</label><div class="sd-tab-content docutils" id="sd-tab-item-3-content">
+<p>Elucidate 3D structures from IR/Raman/UV-Vis or NMR spectra (<code class="docutils literal notranslate"><span class="pre">DiffSpectra</span></code>, <code class="docutils literal notranslate"><span class="pre">ChefNMR</span></code>), or redesign ligands around transition-metal centers (<code class="docutils literal notranslate"><span class="pre">LigandDiff</span></code>, <code class="docutils literal notranslate"><span class="pre">multi-LigandDiff</span></code>):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Spectra-to-3D elucidation</span>
 MolCraftDiff<span class="w"> </span>generate<span class="w"> </span>examples/chefnmr_generate.yaml<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>interference.output_path<span class="o">=</span>chefnmr_out
+
+<span class="c1"># Transition-metal ligand generation</span>
+MolCraftDiff<span class="w"> </span>generate<span class="w"> </span>examples/ligandiff_generate.yaml<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>interference.output_path<span class="o">=</span>ligandiff_out
 </pre></div>
 </div>
 </div>
 </div>
 </section>
 <hr class="docutils" />
-<section id="part-3-inspecting-customising-any-bundled-config">
-<span id="part-3-inspecting--customising-any-bundled-config"></span><h2>Part 3: Inspecting &amp; Customising Any Bundled Config<a class="headerlink" href="#part-3-inspecting-customising-any-bundled-config" title="Link to this heading">¶</a></h2>
+<section id="part-4-inspecting-customising-any-bundled-config">
+<span id="part-4-inspecting--customising-any-bundled-config"></span><h2>Part 4: Inspecting &amp; Customising Any Bundled Config<a class="headerlink" href="#part-4-inspecting-customising-any-bundled-config" title="Link to this heading">¶</a></h2>
 <p>Every bundled example is a standard Hydra YAML built on <code class="docutils literal notranslate"><span class="pre">src/MolecularDiffusion/configs/</span></code>. To inspect or adapt one for your own dataset or checkpoint:</p>
 <ol class="arabic simple">
 <li><p>Copy it locally: <code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">zoo</span> <span class="pre">config</span> <span class="pre">&lt;name&gt;.yaml</span> <span class="pre">.</span></code></p></li>
@@ -676,7 +696,7 @@ MolCraftDiff<span class="w"> </span>generate<span class="w"> </span>examples/che
 </section>
 <section id="verify-the-result">
 <h2>Verify the Result<a class="headerlink" href="#verify-the-result" title="Link to this heading">¶</a></h2>
-<p>Run <code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">zoo</span> <span class="pre">status</span></code> to confirm your cached weights pass SHA-256 verification, and run <code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">analyze</span> <span class="pre">metrics</span> <span class="pre">&lt;output_path&gt;/</span> <span class="pre">--metrics</span> <span class="pre">core</span></code> (or <code class="docutils literal notranslate"><span class="pre">--metrics</span> <span class="pre">sbdd</span></code> / <code class="docutils literal notranslate"><span class="pre">--metrics</span> <span class="pre">conformer</span></code>) to validate your generated 3D structures.</p>
+<p>Run <code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">analyze</span> <span class="pre">metrics</span> <span class="pre">&lt;output_path&gt;/</span> <span class="pre">--metrics</span> <span class="pre">core</span></code> (or <code class="docutils literal notranslate"><span class="pre">--metrics</span> <span class="pre">sbdd</span></code> / <code class="docutils literal notranslate"><span class="pre">--metrics</span> <span class="pre">conformer</span></code>) to validate your generated 3D structures.</p>
 </section>
 </section>
 
@@ -754,9 +774,10 @@ MolCraftDiff<span class="w"> </span>generate<span class="w"> </span>examples/che
             <ul>
 <li><a class="reference internal" href="#">Tutorial 11: Model Zoo &amp; Multi-Architecture Workflows</a><ul>
 <li><a class="reference internal" href="#at-a-glance">At a Glance</a></li>
-<li><a class="reference internal" href="#part-1-model-zoo-essentials-molcraftdiff-zoo">Part 1: Model Zoo Essentials (<code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">zoo</span></code>)</a></li>
-<li><a class="reference internal" href="#part-2-domain-by-domain-recipes">Part 2: Domain-by-Domain Recipes</a></li>
-<li><a class="reference internal" href="#part-3-inspecting-customising-any-bundled-config">Part 3: Inspecting &amp; Customising Any Bundled Config</a></li>
+<li><a class="reference internal" href="#part-1-public-mit-weights-available-today-zero-token">Part 1: Public MIT Weights (Available Today — Zero Token)</a></li>
+<li><a class="reference internal" href="#part-2-model-zoo-essentials-molcraftdiff-zoo">Part 2: Model Zoo Essentials (<code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">zoo</span></code>)</a></li>
+<li><a class="reference internal" href="#part-3-domain-by-domain-recipes-open-license-architectures">Part 3: Domain-by-Domain Recipes (Open-License Architectures)</a></li>
+<li><a class="reference internal" href="#part-4-inspecting-customising-any-bundled-config">Part 4: Inspecting &amp; Customising Any Bundled Config</a></li>
 <li><a class="reference internal" href="#verify-the-result">Verify the Result</a></li>
 </ul>
 </li>
