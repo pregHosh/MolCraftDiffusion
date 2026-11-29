@@ -103,8 +103,12 @@ html_css_files = ["custom.css"]
 html_extra_path = ["google093a72c24f91da74.html"]
 
 html_meta = {
-    "description": "MolCraftDiffusion is a modular platform for 3D molecular generation, property prediction, and evaluation across 35+ architectures.",
-    "keywords": "MolCraftDiffusion, 3D molecular generation, molecular design, diffusion models, flow matching, structure-based drug design, transition states, conformer generation, computational chemistry, cheminformatics",
+    "description": "MolCraftDiffusion is a modular open-source platform for 3D molecular generation (diffusion, flow matching, SBDD, conformers, transition states, spectra), property prediction, and automated evaluation across 35+ architectures.",
+    "keywords": "MolCraftDiffusion, 3D molecular generation, molecular design, diffusion models, flow matching, structure-based drug design, SBDD, conformer generation, transition state generation, equivariant neural networks, inverse design, computational chemistry, cheminformatics, drug discovery, PyTorch Geometric",
+    "twitter:card": "summary_large_image",
+    "twitter:title": "MolCraftDiffusion — Modular 3D Molecular Generation Platform",
+    "twitter:description": "35+ 3D molecular diffusion & flow-matching architectures across 8+ computational chemistry domains behind one Hydra CLI.",
+    "twitter:image": "https://raw.githubusercontent.com/pregHosh/MolCraftDiffusion/main/images/overview.png",
 }
 
 # Link checking is part of documentation CI. Avoid anchor checks because many
