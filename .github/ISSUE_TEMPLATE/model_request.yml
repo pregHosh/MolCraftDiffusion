@@ -1,0 +1,62 @@
+name: Model Integration Request
+description: Propose a new 3D molecular generation or prediction architecture for MolCraftDiffusion
+title: "[Model]: "
+labels: ["enhancement", "model-integration"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Want to see a 3D molecular model (or your own paper!) integrated into MolCraftDiffusion?
+        Because models plug in via Hydra `_target_` configs without modifying core code, new architectures can be added cleanly in a single PR.
+  - type: input
+    id: model_name
+    attributes:
+      label: Model / Paper Name
+      placeholder: "e.g., FlowMol3 / TABASCO / MyModel3D"
+    validations:
+      required: true
+  - type: input
+    id: paper_url
+    attributes:
+      label: Paper URL (DOI / arXiv / ChemRxiv)
+      placeholder: "https://arxiv.org/abs/..."
+    validations:
+      required: true
+  - type: input
+    id: repo_url
+    attributes:
+      label: Official Code Repository
+      placeholder: "https://github.com/..."
+    validations:
+      required: false
+  - type: dropdown
+    id: license
+    attributes:
+      label: Upstream Code & Weights License
+      options:
+        - MIT
+        - Apache-2.0
+        - BSD-3-Clause
+        - CC-BY-4.0
+        - Non-commercial / Academic-only (code integration only; no weight redistribution)
+        - No license declared / Unknown
+    validations:
+      required: true
+  - type: dropdown
+    id: data_type
+    attributes:
+      label: Primary 3D Representation
+      options:
+        - pointcloud (3D coordinates + atom types)
+        - pyg (spatial k-NN / radius graph)
+        - graph3d (3D coordinates + explicit bonds + formal charges)
+        - Paired conditional (protein pocket / conformer / TS / spectrum)
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Why this model is valuable & willingness to contribute
+      placeholder: "Describe what chemical domain or capability this adds, whether pretrained checkpoints exist, and whether you'd like to collaborate on a PR."
+    validations:
+      required: false

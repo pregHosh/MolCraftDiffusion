@@ -1,28 +1,56 @@
 # Tutorial 11: Model Zoo & Multi-Architecture Workflows
 
-> **Prerequisites:** [Installation](../installation.md) · **You'll learn:** fetching pretrained weights and reference datasets with `MolCraftDiff zoo`, running bundled `examples/*.yaml` configs, and switching cleanly across bond-explicit `graph3d`, SBDD, ligand/metal, conformer, transition-state, spectra, and synthesizable architectures · **Next:** [Model Architectures](../architectures.md)
+> **Prerequisites:** [Installation](../installation.md) · **You'll learn:** downloading public MIT checkpoints from Hugging Face, using `MolCraftDiff zoo`, and switching cleanly across bond-explicit `graph3d`, SBDD, ligand/metal, conformer, transition-state, and spectra architectures · **Next:** [Model Architectures](../architectures.md)
 
 ## At a Glance
 
 | | |
 | :--- | :--- |
-| **Objective** | Run any pretrained 3D generative architecture in MolCraftDiffusion without writing a config from scratch. |
+| **Objective** | Run any 3D generative architecture in MolCraftDiffusion using one unified Hydra CLI. |
 | **You need** | An installed `MolCraftDiff` CLI (and optional extras such as `[sbdd]` or `[analyze]` for domain evaluation). |
-| **Main commands** | `MolCraftDiff zoo list` · `MolCraftDiff zoo fetch --model <name>` · `MolCraftDiff generate examples/<name>.yaml` |
-| **Success looks like** | Pretrained weights cached under `$MOLCRAFT_ASSETS` (default `~/.cache/molcraft/zoo`) and valid 3D outputs generated in one command. |
+| **Main commands** | `huggingface-cli download pregH/MolecularDiffusion ...` · `MolCraftDiff zoo list` · `MolCraftDiff generate ...` |
+| **Success looks like** | Pretrained weights downloaded locally and valid 3D outputs generated + evaluated in one workflow. |
 
-MolCraftDiffusion's **Model Zoo** resolves checkpoints, reference datasets, and runnable `examples/*.yaml` configs **by name**, verified by SHA-256 on every download. Because every model shares the same Hydra engine and CLI, switching between entirely different computational chemistry domains requires only swapping the config.
+Because every architecture in MolCraftDiffusion shares the same Hydra engine and CLI, switching between entirely different computational chemistry domains requires only swapping the config.
+
+:::{note}
+**Public Weights vs. Model Zoo:** MIT-licensed checkpoints for **EDM** (QM9, GEOM-Drugs, FORMED `S1`/`T1` & `SFEnergyScore`, IFLP outpainting), **TABASCO**, **ADiT**, **ShEPhERD**, and **EGCL Guidance/Regressors** are **publicly available today with zero token** on [Hugging Face (`pregH/MolecularDiffusion`)](https://huggingface.co/pregH/MolecularDiffusion). The expanded multi-architecture `MolCraftDiff zoo` bundle will open publicly alongside our upcoming benchmark publication.
+:::
 
 :::{figure} ../asset/figures/multi_arch_zoo_gallery.png
 :alt: Multi-architecture 3D outputs across MolCraftDiffusion domains
 :class: mc-figure
 
-Real 3D outputs across MolCraftDiffusion's Model Zoo domains: protein-pocket SBDD ligands, 3D conformer ensembles, reaction transition states, and transition-metal complexes.
+Real 3D outputs across MolCraftDiffusion domains: protein-pocket SBDD ligands, 3D conformer ensembles, reaction transition states, and transition-metal complexes.
 :::
 
 ---
 
-## Part 1: Model Zoo Essentials (`MolCraftDiff zoo`)
+## Part 1: Public MIT Weights (Available Today — Zero Token)
+
+```bash
+# Download GEOM-Drugs EDM (unconditional / inpaint / outpaint / SILVR)
+huggingface-cli download pregH/MolecularDiffusion \
+    --include "models/EDM_geom/*" --local-dir ./pretrained_hf
+
+# Generate 3D molecules and run structural validity checks
+MolCraftDiff generate docs/cfg_examples/gen_unconditional.yaml \
+    chkpt_directory=./pretrained_hf/models/EDM_geom \
+    interference.num_generate=20 \
+    interference.output_path=edm_out
+
+MolCraftDiff analyze metrics edm_out/
+```
+
+Try this workflow interactively with zero local setup in Google Colab:
+- [01 — 3D Molecular Generation Quickstart (Colab)](https://colab.research.google.com/github/pregHosh/MolCraftDiffusion/blob/main/notebooks/01_quickstart_3d_generation.ipynb)
+- [02 — Controlled Design: CFG & Inpainting (Colab)](https://colab.research.google.com/github/pregHosh/MolCraftDiffusion/blob/main/notebooks/02_controlled_design_cfg_inpaint.ipynb)
+
+---
+
+## Part 2: Model Zoo Essentials (`MolCraftDiff zoo`)
+
+When using the Model Zoo CLI (with access to the zoo registry or local cached bundles), checkpoints, datasets, and runnable `examples/*.yaml` configs resolve **by name** with SHA-256 verification:
 
 ```bash
 # 1. Inspect available models, datasets, and local cache status
@@ -45,7 +73,7 @@ Set `MOLCRAFT_ASSETS=/path/to/shared/zoo` on multi-user workstations or HPC clus
 
 ---
 
-## Part 2: Domain-by-Domain Recipes
+## Part 3: Domain-by-Domain Recipes (Open-License Architectures)
 
 Select the workflow matching your chemistry domain:
 
@@ -55,7 +83,6 @@ Select the workflow matching your chemistry domain:
 Generate 3D coordinates **together with explicit 5-class bond orders and formal charges** (`.sdf` output) using `MiDi`, `FlowMol3`, `JODO`, or `Morph`:
 
 ```bash
-MolCraftDiff zoo fetch --model flowmol3
 MolCraftDiff generate examples/flowmol3_generate.yaml \
     interference.num_generate=50 \
     interference.sdf_per_molecule=true \
@@ -66,11 +93,10 @@ Always keep `interference.sdf_per_molecule: true` (or `tasks.sdf_output_path`) s
 :::
 
 :::{tab-item} SBDD & ShEPhERD 2
-Generate 3D ligands conditioned on a protein pocket (`.pdb`) with `DiffSBDD`, `PMDM`, `KGDiff`, `IPDiff`, `Apo2Mol`, `DiffDec`, `DiffInt`, `DiffPharma`, or `EnsCond`, or condition on 3D shape/ESP/pharmacophores with `ShEPhERD 2` and `DiffSMol`:
+Generate 3D ligands conditioned on a protein pocket (`.pdb`) with `DiffSBDD`, `KGDiff`, `IPDiff`, `DiffDec`, `DiffInt`, `DiffPharma`, or `EnsCond`, or condition on 3D shape/ESP/pharmacophores with `ShEPhERD` and `ShEPhERD 2`:
 
 ```bash
 # Pocket-conditioned SBDD
-MolCraftDiff zoo fetch --model diffsbdd
 MolCraftDiff generate examples/diffsbdd_generate.yaml \
     interference.num_generate=20 \
     interference.output_path=sbdd_out
@@ -83,16 +109,14 @@ See [Tutorial 9 — Analysis & Evaluation](09_analyze.md) for AutoDock Vina dock
 :::
 
 :::{tab-item} Conformers & Transition States
-Sample 3D conformer ensembles from 2D graphs (`LoQI`, `DiTMC`, `ET-Flow`) or locate 3D reaction transition states from reactant + product pairs (`React-OT`, `OA-ReactDiff`, `GoFlow`):
+Sample 3D conformer ensembles from 2D graphs (`LoQI`, `ET-Flow`) or locate 3D reaction transition states from reactant + product pairs (`React-OT`, `OA-ReactDiff`, `GoFlow`):
 
 ```bash
 # 3D conformer generation
-MolCraftDiff zoo fetch --model etflow
 MolCraftDiff generate examples/etflow_generate.yaml \
     interference.output_path=conformers_out
 
 # 3D reaction transition-state generation
-MolCraftDiff zoo fetch --model reactot
 MolCraftDiff generate examples/reactot_generate.yaml \
     interference.output_path=ts_out
 ```
@@ -100,20 +124,17 @@ MolCraftDiff generate examples/reactot_generate.yaml \
 Evaluate generated conformer ensembles against reference geometries with `MolCraftDiff analyze metrics conformers_out/ --metrics conformer` ([Tutorial 9](09_analyze.md)).
 :::
 
-:::{tab-item} Spectra, Synthesis & Metals
-Elucidate 3D structures from NMR/IR/Raman spectra (`ChefNMR`, `DiffSpectra`), assemble synthesizable 3D routes (`SynCoGen`), or generate transition-metal complexes (`LigandDiff`, `multi-LigandDiff`):
+:::{tab-item} Spectra & Metal Complexes
+Elucidate 3D structures from IR/Raman/UV-Vis or NMR spectra (`DiffSpectra`, `ChefNMR`), or redesign ligands around transition-metal centers (`LigandDiff`, `multi-LigandDiff`):
 
 ```bash
-# Synthesizable 3D generation
-MolCraftDiff zoo fetch --model syncogen
-MolCraftDiff generate examples/syncogen_generate.yaml \
-    interference.num_generate=30 \
-    interference.output_path=syncogen_out
-
-# NMR/IR spectra-to-3D elucidation
-MolCraftDiff zoo fetch --model chefnmr
+# Spectra-to-3D elucidation
 MolCraftDiff generate examples/chefnmr_generate.yaml \
     interference.output_path=chefnmr_out
+
+# Transition-metal ligand generation
+MolCraftDiff generate examples/ligandiff_generate.yaml \
+    interference.output_path=ligandiff_out
 ```
 :::
 
@@ -121,7 +142,7 @@ MolCraftDiff generate examples/chefnmr_generate.yaml \
 
 ---
 
-## Part 3: Inspecting & Customising Any Bundled Config
+## Part 4: Inspecting & Customising Any Bundled Config
 
 Every bundled example is a standard Hydra YAML built on `src/MolecularDiffusion/configs/`. To inspect or adapt one for your own dataset or checkpoint:
 
@@ -131,4 +152,4 @@ Every bundled example is a standard Hydra YAML built on `src/MolecularDiffusion/
 
 ## Verify the Result
 
-Run `MolCraftDiff zoo status` to confirm your cached weights pass SHA-256 verification, and run `MolCraftDiff analyze metrics <output_path>/ --metrics core` (or `--metrics sbdd` / `--metrics conformer`) to validate your generated 3D structures.
+Run `MolCraftDiff analyze metrics <output_path>/ --metrics core` (or `--metrics sbdd` / `--metrics conformer`) to validate your generated 3D structures.
