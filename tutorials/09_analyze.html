@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Tutorial 10: Generation Parameter Sweeps" href="10_generation_sweeps.html"><link rel="prev" title="Tutorial 8: Prediction and Evaluation Modes" href="08_eval_predict.html">
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Tutorial 10: Generation Parameter Sweeps" href="10_generation_sweeps.html"><link rel="prev" title="Tutorial 8: Prediction &amp; Evaluation Modes" href="08_eval_predict.html">
         <link rel="canonical" href="https://preghosh.github.io/MolCraftDiffusion/tutorials/09_analyze.html">
         <link rel="prefetch" href="../_static/logo.png" as="image">
 
@@ -15,7 +15,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=e7d56144" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=e473de32" />
     
     
 
@@ -24,26 +24,38 @@
   body {
     --color-code-background: #f2f2f2;
   --color-code-foreground: #1e1e1e;
-  --color-brand-primary: #4A90D9;
-  --color-brand-content: #4A90D9;
-  --font-stack: Inter, sans-serif;
-  --font-stack--monospace: JetBrains Mono, monospace;
+  --color-brand-primary: #3A94D8;
+  --color-brand-content: #2E7DB8;
+  --color-admonition-title--note: #3A94D8;
+  --color-admonition-title-background--note: rgba(58, 148, 216, 0.12);
+  --color-admonition-title--tip: #1F9D7A;
+  --color-admonition-title-background--tip: rgba(31, 157, 122, 0.12);
+  --font-stack: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-stack--monospace: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
   
   }
   @media not print {
     body[data-theme="dark"] {
       --color-code-background: #202020;
   --color-code-foreground: #d0d0d0;
-  --color-brand-primary: #6BAAD9;
-  --color-brand-content: #6BAAD9;
+  --color-brand-primary: #6BB6EB;
+  --color-brand-content: #7CC0EE;
+  --color-admonition-title--note: #6BB6EB;
+  --color-admonition-title-background--note: rgba(107, 182, 235, 0.14);
+  --color-admonition-title--tip: #4AC4A0;
+  --color-admonition-title-background--tip: rgba(74, 196, 160, 0.14);
   
     }
     @media (prefers-color-scheme: dark) {
       body:not([data-theme="light"]) {
         --color-code-background: #202020;
   --color-code-foreground: #d0d0d0;
-  --color-brand-primary: #6BAAD9;
-  --color-brand-content: #6BAAD9;
+  --color-brand-primary: #6BB6EB;
+  --color-brand-content: #7CC0EE;
+  --color-admonition-title--note: #6BB6EB;
+  --color-admonition-title-background--note: rgba(107, 182, 235, 0.14);
+  --color-admonition-title--tip: #4AC4A0;
+  --color-admonition-title-background--tip: rgba(74, 196, 160, 0.14);
   
       }
     }
@@ -210,6 +222,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../architectures.html">Model Architectures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_templates.html">Configuration Templates</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Model Zoo</span></p>
 <ul>
@@ -223,35 +236,24 @@
 <li class="toctree-l1"><a class="reference internal" href="../model_zoo/data.html">Using Zoo Datasets</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../model_zoo/registering.html">Registering Your Own Model</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<p class="caption" role="heading"><span class="caption-text">Tutorials &amp; Guides</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">Tutorials</a><input aria-label="Toggle navigation of Tutorials" checked="" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="00_data_preparation.html">Tutorial 0: Data Preparation &amp; Management</a></li>
-<li class="toctree-l2"><a class="reference internal" href="01_training_diffusion.html">Tutorial 1: Training a Diffusion Model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="02_training_regressor.html">Tutorial 2: Training a Regressor Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="01_training_diffusion.html">Tutorial 1: Training a Diffusion &amp; Generative Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="02_training_regressor.html">Tutorial 2: Training a Property Predictor (Regressor / Classifier)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="03_training_guidance.html">Tutorial 3: Training a Time-Aware Guidance Model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="04_finetuning.html">Tutorial 4: Fine-Tuning a Diffusion Model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="05_generation_overview.html">Tutorial 5: Molecule Generation Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="04_finetuning.html">Tutorial 4: Fine-Tuning &amp; Adaptation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="05_generation_overview.html">Tutorial 5: Generation Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="06_structure_guided.html">Tutorial 6: Structure-Guided Generation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="07_property_directed.html">Tutorial 7: Property-Directed Generation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="08_eval_predict.html">Tutorial 8: Prediction and Evaluation Modes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="08_eval_predict.html">Tutorial 8: Prediction &amp; Evaluation Modes</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Tutorial 9: Analyse Module - 3D Molecular Structure Analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="10_generation_sweeps.html">Tutorial 10: Generation Parameter Sweeps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="11_zoo_and_multi_arch.html">Tutorial 11: Model Zoo &amp; Multi-Architecture Workflows</a></li>
 </ul>
 </li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Applications</span></p>
-<ul>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../applications/index.html">Applications</a><input aria-label="Toggle navigation of Applications" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="../applications/local_chemical_space.html">Application: Local Chemical Space Exploration</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../applications/library_design.html">Application: Library Design with Structure-Directed Generation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../applications/inverse_design.html">Application: Inverse Design</a></li>
-</ul>
-</li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
-<ul>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../workflows/index.html">Workflows</a><input aria-label="Toggle navigation of Workflows" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../workflows/index.html">Workflows</a><input aria-label="Toggle navigation of Workflows" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/generate_and_filter.html">Workflow Example: Generate and Filter</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/transfer_learning.html">Workflow Example: Transfer Learning and Generate</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/conditioned_generation.html">Workflow Example: Conditioned Generation</a></li>
@@ -259,12 +261,14 @@
 <li class="toctree-l2"><a class="reference internal" href="../workflows/visualization.html">Workflow: Visualise the Generated Chemical Space</a></li>
 </ul>
 </li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../applications/index.html">Applications</a><input aria-label="Toggle navigation of Applications" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../applications/local_chemical_space.html">Application: Local Chemical Space Exploration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../applications/library_design.html">Application: Library Design with Structure-Directed Generation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../applications/inverse_design.html">Application: Inverse Design</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Configuration Templates</span></p>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../config_templates.html">Configuration Templates</a></li>
+</li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api.html">API Reference</a><input aria-label="Toggle navigation of API Reference" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../autoapi/MolecularDiffusion/index.html">MolecularDiffusion</a><input aria-label="Toggle navigation of MolecularDiffusion" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -340,6 +344,7 @@
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/diffpharma_data/index.html">MolecularDiffusion.data.integrations.diffpharma_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/diffpharma_prep/index.html">MolecularDiffusion.data.integrations.diffpharma_prep</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/diffsbdd_data/index.html">MolecularDiffusion.data.integrations.diffsbdd_data</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/enscond_data/index.html">MolecularDiffusion.data.integrations.enscond_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/goflow_data/index.html">MolecularDiffusion.data.integrations.goflow_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/kgdiff_data/index.html">MolecularDiffusion.data.integrations.kgdiff_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/oareactdiff_data/index.html">MolecularDiffusion.data.integrations.oareactdiff_data</a></li>
@@ -530,8 +535,8 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section id="tutorial-9-analyse-module-3d-molecular-structure-analysis">
-<h1>Tutorial 9: Analyse Module - 3D Molecular Structure Analysis<a class="headerlink" href="#tutorial-9-analyse-module-3d-molecular-structure-analysis" title="Link to this heading">¶</a></h1>
+          <section class="tex2jax_ignore mathjax_ignore" id="tutorial-9-analyse-module-3d-molecular-structure-analysis">
+<span id="tutorial-9-analyse-module---3d-molecular-structure-analysis"></span><h1>Tutorial 9: Analyse Module - 3D Molecular Structure Analysis<a class="headerlink" href="#tutorial-9-analyse-module-3d-molecular-structure-analysis" title="Link to this heading">¶</a></h1>
 <blockquote>
 <div><p><strong>Prerequisites:</strong> <a class="reference internal" href="05_generation_overview.html"><span class="std std-doc">Tutorial 5 — Generation Overview</span></a> · <strong>You’ll learn:</strong> optimising, validating, comparing, and featurising generated structures · <strong>Next:</strong> <a class="reference internal" href="10_generation_sweeps.html"><span class="std std-doc">Tutorial 10 — Generation Sweeps</span></a></p>
 </div></blockquote>
@@ -602,9 +607,9 @@
 <div><p><strong><code class="docutils literal notranslate"><span class="pre">metrics</span> <span class="pre">--metrics</span> <span class="pre">sbdd</span></code> vs <code class="docutils literal notranslate"><span class="pre">dock</span></code>.</strong> Both use AutoDock Vina. Use
 <code class="docutils literal notranslate"><span class="pre">--metrics</span> <span class="pre">sbdd</span></code> to score <strong>molecules your model generated</strong>: they already
 sit in the pocket frame, so each is boxed on its own coordinates. Use <code class="docutils literal notranslate"><span class="pre">dock</span></code>
-for <strong>any other set of molecules</strong> (an SDF, a SMILES library, a published
-benchmark), which needs one shared pocket box and can report pose RMSD
-against a known crystal pose. See <a class="reference internal" href="#part-3-dock--library-docking-pose-recovery-and-enrichment"><span class="xref myst">Part 3</span></a>.</p>
+for <strong>any other set of molecules</strong> — an SDF, a SMILES library, a published
+benchmark — which needs one shared pocket box and can report pose RMSD
+against a known crystal pose. See <a class="reference internal" href="#part-3-dock-library-docking-pose-recovery-and-enrichment">Part 3</a>.</p>
 </div></blockquote>
 <p>Access the CLI with:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>MolCraftDiff<span class="w"> </span>analyze<span class="w"> </span>--help
@@ -638,7 +643,7 @@ against a known crystal pose. See <a class="reference internal" href="#part-3-do
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">-l,</span> <span class="pre">--level</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">gfn1</span></code></p></td>
-<td><p>Optimisation level: gfn1, gfn2, gfn-ff, mmff94</p></td>
+<td><p>Optimisation level: <code class="docutils literal notranslate"><span class="pre">gfn1</span></code>, <code class="docutils literal notranslate"><span class="pre">gfn2</span></code>, <code class="docutils literal notranslate"><span class="pre">gfn-ff</span></code>, <code class="docutils literal notranslate"><span class="pre">mmff94</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">-c,</span> <span class="pre">--charge</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
@@ -652,6 +657,14 @@ against a known crystal pose. See <a class="reference internal" href="#part-3-do
 <td><p><code class="docutils literal notranslate"><span class="pre">1.3</span></code></p></td>
 <td><p>Covalent radii scale factor</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--csv</span></code></p></td>
+<td><p>None</p></td>
+<td><p>Optional CSV file to filter which XYZ files to optimise</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--filter-column</span></code></p></td>
+<td><p>None</p></td>
+<td><p>Truthy column name in <code class="docutils literal notranslate"><span class="pre">--csv</span></code> selecting molecules to optimise</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -663,16 +676,13 @@ against a known crystal pose. See <a class="reference internal" href="#part-3-do
 </section>
 <hr class="docutils" />
 <section id="part-2-validity-connectivity-metrics">
-<h2>Part 2: Validity &amp; Connectivity Metrics<a class="headerlink" href="#part-2-validity-connectivity-metrics" title="Link to this heading">¶</a></h2>
+<span id="part-2-validity--connectivity-metrics"></span><h2>Part 2: Validity &amp; Connectivity Metrics<a class="headerlink" href="#part-2-validity-connectivity-metrics" title="Link to this heading">¶</a></h2>
 <p>Compute structural validation metrics for generated molecules.</p>
 <section id="id1">
-<h3>Usage<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h3>
+<span id="usage-1"></span><h3>Usage<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h3>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>MolCraftDiff<span class="w"> </span>analyze<span class="w"> </span>metrics<span class="w"> </span>gen_xyz/<span class="w"> </span>--metrics<span class="w"> </span>all
 </pre></div>
 </div>
-<p>The input may be a directory of <code class="docutils literal notranslate"><span class="pre">.xyz</span></code> files <strong>or</strong> an ASE <code class="docutils literal notranslate"><span class="pre">.db</span></code> file. For a
-database, every row is scored and the results carry an <code class="docutils literal notranslate"><span class="pre">ase_db_row_id</span></code> column
-so rows can be joined back to the source database.</p>
 </section>
 <section id="metric-types">
 <h3>Metric Types<a class="headerlink" href="#metric-types" title="Link to this heading">¶</a></h3>
@@ -702,8 +712,11 @@ so rows can be joined back to the source database.</p>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sbdd</span></code></p></td>
 <td><p>AutoDock Vina binding affinity against a protein pocket (needs <code class="docutils literal notranslate"><span class="pre">--receptor</span></code> and the <code class="docutils literal notranslate"><span class="pre">[sbdd]</span></code> extra)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">all</span></code></p></td>
-<td><p>All of the above <strong>except <code class="docutils literal notranslate"><span class="pre">sbdd</span></code></strong>, which needs a receptor and is opt-in</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">conformer</span></code></p></td>
+<td><p>Paired generated-vs-reference metrics: stereo preservation, RMSD/coverage, geometry deviation, strain. <strong>Exclusive</strong> — not part of <code class="docutils literal notranslate"><span class="pre">all</span></code> (see Part 4)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">all</span></code></p></td>
+<td><p>All of the above <strong>except <code class="docutils literal notranslate"><span class="pre">sbdd</span></code> and <code class="docutils literal notranslate"><span class="pre">conformer</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">similarity3d</span></code> runs only when <code class="docutils literal notranslate"><span class="pre">--reference-mol</span></code> is given)</p></td>
 </tr>
 </tbody>
 </table>
@@ -744,7 +757,7 @@ novelty, diversity, the molecular-size statistics, and how many files failed
 to process). Sweeps pick this file up automatically.</p>
 </section>
 <section id="id2">
-<h3>Options<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h3>
+<span id="options-1"></span><h3>Options<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h3>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -756,7 +769,7 @@ to process). Sweeps pick this file up automatically.</p>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">-o,</span> <span class="pre">--output</span></code></p></td>
 <td><p>None</p></td>
-<td><p>Output CSV file</p></td>
+<td><p>Output CSV file (default filenames vary by set, e.g. <code class="docutils literal notranslate"><span class="pre">postbuster_metrics.csv</span></code> for <code class="docutils literal notranslate"><span class="pre">posebuster</span></code>)</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">-m,</span> <span class="pre">--metrics</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">all</span></code></p></td>
@@ -766,63 +779,67 @@ to process). Sweeps pick this file up automatically.</p>
 <td><p>False</p></td>
 <td><p>Recheck topology using RDKit</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--mol-converter</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">xyz2mol</span></code></p></td>
-<td><p>XYZ to mol converter</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--check-neutrality</span></code></p></td>
+<td><p>False</p></td>
+<td><p>Require formal charge sum = 0 during validity checks</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">-s,</span> <span class="pre">--split</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--mol-converter</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xyz2mol</span></code></p></td>
+<td><p>XYZ to mol converter: <code class="docutils literal notranslate"><span class="pre">xyz2mol</span></code> or <code class="docutils literal notranslate"><span class="pre">openbabel</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">-s,</span> <span class="pre">--split</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
 <td><p>Deterministic splits for mean±std summary logging</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">-p,</span> <span class="pre">--portion</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">-p,</span> <span class="pre">--portion</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">1.0</span></code></p></td>
 <td><p>Fraction of XYZ files to process</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--filter</span></code> / <code class="docutils literal notranslate"><span class="pre">--filtered-output</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--filter</span></code> / <code class="docutils literal notranslate"><span class="pre">--filtered-output</span></code></p></td>
 <td><p>None</p></td>
 <td><p>Keep only structures whose column is truthy (e.g. <code class="docutils literal notranslate"><span class="pre">--filter</span> <span class="pre">valid_connected</span></code>), from any metric set. Writes an XYZ directory, or an ASE <code class="docutils literal notranslate"><span class="pre">.db</span></code> when the input was a database.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--train-smiles</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--train-smiles</span></code></p></td>
 <td><p>None</p></td>
 <td><p>Reference SMILES (<code class="docutils literal notranslate"><span class="pre">.txt</span></code> one per line, or <code class="docutils literal notranslate"><span class="pre">.csv</span></code>) to score novelty against; without it novelty is reported as <code class="docutils literal notranslate"><span class="pre">n/a</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--receptor</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--receptor</span></code></p></td>
 <td><p>None</p></td>
 <td><p>Protein receptor for <code class="docutils literal notranslate"><span class="pre">sbdd</span></code>: a <code class="docutils literal notranslate"><span class="pre">.pdbqt</span></code>, or a <code class="docutils literal notranslate"><span class="pre">.pdb</span></code> that meeko prepares</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--ref-ligand</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--ref-ligand</span></code></p></td>
 <td><p>None</p></td>
 <td><p>Reference ligand <code class="docutils literal notranslate"><span class="pre">.sdf</span></code>; its own affinity becomes the bar for <code class="docutils literal notranslate"><span class="pre">high_affinity</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--dock-mode</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--dock-mode</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">dock</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">score</span></code> (in place) / <code class="docutils literal notranslate"><span class="pre">min</span></code> (+ local optimisation) / <code class="docutils literal notranslate"><span class="pre">dock</span></code> (full redock)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--rmsd-threshold</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--rmsd-threshold</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0.5</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">conformer</span></code>: RMSD cutoff (Å) for the coverage metric</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">-c,</span> <span class="pre">--charge</span></code> / <code class="docutils literal notranslate"><span class="pre">-l,</span> <span class="pre">--level</span></code> / <code class="docutils literal notranslate"><span class="pre">--xtb-timeout</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">-c,</span> <span class="pre">--charge</span></code> / <code class="docutils literal notranslate"><span class="pre">-l,</span> <span class="pre">--level</span></code> / <code class="docutils literal notranslate"><span class="pre">--xtb-timeout</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0</span></code> / <code class="docutils literal notranslate"><span class="pre">gfn2</span></code> / <code class="docutils literal notranslate"><span class="pre">120</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">conformer</span></code>: xTB settings for the strain column (ignored when <code class="docutils literal notranslate"><span class="pre">xtb</span></code> is not installed)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">conformer</span></code>: xTB settings (<code class="docutils literal notranslate"><span class="pre">gfn1</span></code>, <code class="docutils literal notranslate"><span class="pre">gfn2</span></code>, <code class="docutils literal notranslate"><span class="pre">gfn-ff</span></code>) for the strain column (ignored when <code class="docutils literal notranslate"><span class="pre">xtb</span></code> is not installed)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--exhaustiveness</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--exhaustiveness</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">8</span></code></p></td>
 <td><p>Vina search effort for <code class="docutils literal notranslate"><span class="pre">--dock-mode</span> <span class="pre">dock</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">-r,</span> <span class="pre">--reference-mol</span></code> / <code class="docutils literal notranslate"><span class="pre">--mol-idx</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">-r,</span> <span class="pre">--reference-mol</span></code> / <code class="docutils literal notranslate"><span class="pre">--mol-idx</span></code></p></td>
 <td><p>None / <code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
 <td><p>Reference <code class="docutils literal notranslate"><span class="pre">.pkl</span></code>/<code class="docutils literal notranslate"><span class="pre">.sdf</span></code> (and index) for <code class="docutils literal notranslate"><span class="pre">similarity3d</span></code>; <code class="docutils literal notranslate"><span class="pre">--mol-idx</span> <span class="pre">-1</span></code> picks a random reference per molecule</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--rdkit-rmsd</span></code> / <code class="docutils literal notranslate"><span class="pre">--rmsd-n-conf</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--rdkit-rmsd</span></code> / <code class="docutils literal notranslate"><span class="pre">--rmsd-n-conf</span></code></p></td>
 <td><p>off / <code class="docutils literal notranslate"><span class="pre">20</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">druglike</span></code>: RMSD of the pose against UFF-optimised RDKit conformers (slow)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--skip-atoms</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--skip-atoms</span></code></p></td>
 <td><p>—</p></td>
 <td><p>Atom indices to skip in validation</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">-t,</span> <span class="pre">--timeout</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">-t,</span> <span class="pre">--timeout</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">10</span></code></p></td>
 <td><p>Timeout per xyz2mol conversion (s)</p></td>
 </tr>
@@ -913,7 +930,7 @@ literature quotes. Requires the <code class="docutils literal notranslate"><span
 <td><p>Fraction of molecules beating <code class="docutils literal notranslate"><span class="pre">--ref-ligand</span></code>’s own affinity</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">success_rate</span></code></p></td>
-<td><p>QED &gt; 0.25 ∧ SA &gt; 0.59 ∧ <code class="docutils literal notranslate"><span class="pre">vina_dock</span></code> &lt; −8.18</p></td>
+<td><p>QED &gt; 0.25 ∧ normalised SA <code class="docutils literal notranslate"><span class="pre">(10</span> <span class="pre">−</span> <span class="pre">SA_score)/9</span> <span class="pre">&gt;</span> <span class="pre">0.59</span></code> ∧ Vina affinity &lt; −8.18 (uses <code class="docutils literal notranslate"><span class="pre">vina_dock</span></code>, <code class="docutils literal notranslate"><span class="pre">vina_min</span></code>, or <code class="docutils literal notranslate"><span class="pre">vina_score</span></code> according to <code class="docutils literal notranslate"><span class="pre">--dock-mode</span></code>)</p></td>
 </tr>
 </tbody>
 </table>
@@ -938,7 +955,7 @@ library, use <code class="docutils literal notranslate"><span class="pre">analyz
 </section>
 <hr class="docutils" />
 <section id="part-3-dock-library-docking-pose-recovery-and-enrichment">
-<h2>Part 3: Dock — Library Docking, Pose Recovery and Enrichment<a class="headerlink" href="#part-3-dock-library-docking-pose-recovery-and-enrichment" title="Link to this heading">¶</a></h2>
+<span id="part-3-dock--library-docking-pose-recovery-and-enrichment"></span><h2>Part 3: Dock — Library Docking, Pose Recovery and Enrichment<a class="headerlink" href="#part-3-dock-library-docking-pose-recovery-and-enrichment" title="Link to this heading">¶</a></h2>
 <p>Dock molecules that did <strong>not</strong> come from a pocket-conditioned model into one
 fixed pocket box. Needs the <code class="docutils literal notranslate"><span class="pre">[sbdd]</span></code> extra (<code class="docutils literal notranslate"><span class="pre">vina</span></code> + <code class="docutils literal notranslate"><span class="pre">meeko</span></code> + <code class="docutils literal notranslate"><span class="pre">gemmi</span></code>).</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>MolCraftDiff<span class="w"> </span>analyze<span class="w"> </span>dock<span class="w"> </span>--receptor<span class="w"> </span>receptor.pdb<span class="w"> </span><span class="se">\</span>
@@ -1069,19 +1086,10 @@ standard sanity check, since the answer is known in advance:</p>
 <p>Returns nothing rather than a fabricated 0.5 when either class is empty.
 Scores are negated internally because Vina affinities are lower-is-better.</p>
 <p><code class="docutils literal notranslate"><span class="pre">log_auc</span></code> is computed by <code class="docutils literal notranslate"><span class="pre">dock_library.log_auc(scores,</span> <span class="pre">labels,</span> <span class="pre">lam=0.001)</span></code>.
-Sort the library by score, let x be the fraction of the library screened and y
-the fraction of actives found, then integrate y against log10(x) from
-<code class="docutils literal notranslate"><span class="pre">lam</span></code> to 1. The log scale weights the first few percent of the list far more
-than the rest. The integral is divided by log10(1/<code class="docutils literal notranslate"><span class="pre">lam</span></code>) and the value for a
-random ranking (0.14462 at <code class="docutils literal notranslate"><span class="pre">lam</span></code> = 0.001) is subtracted, so random scores 0, a
-perfect ranking about 0.855 and the worst possible about -0.145. With fewer
-than 1,000 molecules a warning is logged and <code class="docutils literal notranslate"><span class="pre">lam</span></code> is set to 1/n. <strong>The
-formula is written from memory and is not yet checked against the paper;
-verify it before citing a LogAUC number.</strong> NaN is returned, with a message,
-when there are no actives.</p>
+Sort the library by score, let <span class="math notranslate nohighlight">\(x\)</span> be the fraction of the library screened and <span class="math notranslate nohighlight">\(y\)</span> the fraction of actives found, then integrate <span class="math notranslate nohighlight">\(y\)</span> against <span class="math notranslate nohighlight">\(\log_{10}(x)\)</span> from <code class="docutils literal notranslate"><span class="pre">lam</span></code> to 1. The log scale weights the first few percent of the list far more than the rest. The integral is divided by <span class="math notranslate nohighlight">\(\log_{10}(1/\text{lam})\)</span> and the value for a random ranking (<code class="docutils literal notranslate"><span class="pre">0.14462</span></code> at <code class="docutils literal notranslate"><span class="pre">lam</span> <span class="pre">=</span> <span class="pre">0.001</span></code>) is subtracted, so random scores <code class="docutils literal notranslate"><span class="pre">0</span></code>, a perfect ranking about <code class="docutils literal notranslate"><span class="pre">0.855</span></code>, and the worst possible about <code class="docutils literal notranslate"><span class="pre">-0.145</span></code>. With fewer than 1,000 molecules a warning is logged and <code class="docutils literal notranslate"><span class="pre">lam</span></code> is set to <code class="docutils literal notranslate"><span class="pre">1/n</span></code>. <code class="docutils literal notranslate"><span class="pre">NaN</span></code> is returned, with a message, when there are no actives.</p>
 </section>
 <section id="id3">
-<h3>Options<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h3>
+<span id="options-2"></span><h3>Options<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h3>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1100,34 +1108,38 @@ when there are no actives.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">score</span></code> (in place) / <code class="docutils literal notranslate"><span class="pre">min</span></code> (local opt) / <code class="docutils literal notranslate"><span class="pre">dock</span></code> (full search)</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--exhaustiveness</span></code></p></td>
-<td><p>8</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">8</span></code></p></td>
 <td><p>Vina search effort</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--n-poses</span></code></p></td>
-<td><p>1</p></td>
-<td><p>Poses kept per molecule; &gt; 1 forces a full dock</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+<td><p>Poses kept per molecule; <code class="docutils literal notranslate"><span class="pre">&gt;</span> <span class="pre">1</span></code> forces a full dock</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--rmsd-ref</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--save-poses</span></code></p></td>
+<td><p>off</p></td>
+<td><p>Write docked pose SDF files into <code class="docutils literal notranslate"><span class="pre">--out-dir</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--rmsd-ref</span></code></p></td>
 <td><p>None</p></td>
 <td><p>Crystal pose SDF for pose recovery</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--seed</span></code></p></td>
-<td><p>42</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--seed</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">42</span></code></p></td>
 <td><p>Vina seed — docking is stochastic; vary it to size the noise</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--default-altloc</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--default-altloc</span></code></p></td>
 <td><p>None</p></td>
 <td><p>Altloc to keep, e.g. <code class="docutils literal notranslate"><span class="pre">A</span></code>, when the PDB has alternates</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--allow-bad-res</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--allow-bad-res</span></code></p></td>
 <td><p>off</p></td>
 <td><p>Let meeko accept residues that don’t match its templates</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--out-dir</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--out-dir</span></code></p></td>
 <td><p>next to receptor</p></td>
-<td><p>Where the prepared <code class="docutils literal notranslate"><span class="pre">.pdbqt</span></code> is written</p></td>
+<td><p>Where prepared <code class="docutils literal notranslate"><span class="pre">.pdbqt</span></code> and saved poses are written</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--output</span></code> / <code class="docutils literal notranslate"><span class="pre">-o</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--output</span></code> / <code class="docutils literal notranslate"><span class="pre">-o</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">dock_library.csv</span></code></p></td>
 <td><p>Output CSV; summary JSON lands beside it</p></td>
 </tr>
@@ -1138,20 +1150,9 @@ when there are no actives.</p>
 <section id="two-things-that-will-bite">
 <h3>Two things that will bite<a class="headerlink" href="#two-things-that-will-bite" title="Link to this heading">¶</a></h3>
 <ul class="simple">
-<li><p><strong>Real PDB files fail receptor prep without <code class="docutils literal notranslate"><span class="pre">--default-altloc</span></code>.</strong> meeko
-refuses to guess between alternate conformations and errors with the list of
-offending residues. Pass <code class="docutils literal notranslate"><span class="pre">--default-altloc</span> <span class="pre">A</span></code> to take the first everywhere —
-but check whether any of those residues is near your site before accepting
-that choice silently.</p></li>
-<li><p><strong>One molecule per Vina invocation, no batch parallelism.</strong> Measured on 32
-cores: ~330–840 molecules/hour at <code class="docutils literal notranslate"><span class="pre">--mode</span> <span class="pre">dock</span></code> depending on ligand size, and
-~4,000/hour at <code class="docutils literal notranslate"><span class="pre">--mode</span> <span class="pre">score</span></code>. <code class="docutils literal notranslate"><span class="pre">score</span></code> and <code class="docutils literal notranslate"><span class="pre">min</span></code> evaluate a ligand where it
-already sits, so they apply only to molecules posed in the pocket frame
-(generated ones). A library embedded from SMILES sits at the origin, Vina
-rejects it as outside the grid box, and <code class="docutils literal notranslate"><span class="pre">dock</span></code> is the only mode that works.</p></li>
+<li><p><strong>Real PDB files fail receptor prep without <code class="docutils literal notranslate"><span class="pre">--default-altloc</span></code>.</strong> meeko refuses to guess between alternate conformations and errors with the list of offending residues. Pass <code class="docutils literal notranslate"><span class="pre">--default-altloc</span> <span class="pre">A</span></code> to take the first everywhere — but check whether any of those residues is near your site before accepting that choice silently.</p></li>
+<li><p><strong>One molecule per Vina invocation, no batch parallelism.</strong> Measured on 32 cores: ~330–840 molecules/hour at <code class="docutils literal notranslate"><span class="pre">--mode</span> <span class="pre">dock</span></code> depending on ligand size, and ~4,000/hour at <code class="docutils literal notranslate"><span class="pre">--mode</span> <span class="pre">score</span></code>. <code class="docutils literal notranslate"><span class="pre">score</span></code> and <code class="docutils literal notranslate"><span class="pre">min</span></code> evaluate a ligand where it already sits, so they apply only to molecules posed in the pocket frame (generated ones). A library embedded from SMILES sits at the origin, Vina rejects it as outside the grid box, and <code class="docutils literal notranslate"><span class="pre">dock</span></code> is the only mode that works.</p></li>
 </ul>
-<p>A worked example on a real structure, with the numbers it produced, is in
-<a class="reference internal" href="#../drug_design/GETTING_STARTED.md"><span class="xref myst">docs/drug_design/GETTING_STARTED.md</span></a>.</p>
 </section>
 <section id="bias-check-with-analyze-bias">
 <h3>Bias check with <code class="docutils literal notranslate"><span class="pre">analyze</span> <span class="pre">bias</span></code><a class="headerlink" href="#bias-check-with-analyze-bias" title="Link to this heading">¶</a></h3>
@@ -1199,8 +1200,7 @@ stops.</p>
 <p>A warning is logged when the top-k mean is more than <code class="docutils literal notranslate"><span class="pre">--sd-flag</span></code> pool standard
 deviations above the pool mean (default 0.5) and the permutation p is below
 0.01, for heavy atoms or logP; when the charged share differs from the pool’s
-by more than 20 percentage points; and when |Spearman| of score against a
-property exceeds 0.5. The 0.5 SD cut-off is a conventional “medium effect”
+by more than 20 percentage points; and when <code class="docutils literal notranslate"><span class="pre">|Spearman|</span></code> of score against heavy atoms or logP exceeds <code class="docutils literal notranslate"><span class="pre">0.5</span></code>. The 0.5 SD cut-off is a conventional “medium effect”
 default, not calibrated on this domain. The command is a diagnostic and never
 exits non-zero. A biased library makes the pool itself biased, so the
 comparison is only as good as the pool.</p>
@@ -1290,11 +1290,11 @@ ordering is not guaranteed to agree and <strong>stereo columns are not emitted</
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rs_ok</span></code>, <code class="docutils literal notranslate"><span class="pre">ez_ok</span></code>, <code class="docutils literal notranslate"><span class="pre">n_stereocentres</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rs_ok</span></code>, <code class="docutils literal notranslate"><span class="pre">ez_ok</span></code>, <code class="docutils literal notranslate"><span class="pre">n_stereocentres</span></code>, <code class="docutils literal notranslate"><span class="pre">n_stereobonds</span></code></p></td>
 <td><p>Stereochemistry preserved vs the reference (layout 1 only). All-or-nothing per molecule; the reference’s <strong>full enantiomer counts as correct</strong>, matching the convention the conformer literature reports. <code class="docutils literal notranslate"><span class="pre">None</span></code> when the reference has no stereochemistry of that kind — never 0.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rmsd</span></code></p></td>
-<td><p>Read from <code class="docutils literal notranslate"><span class="pre">conformers.csv</span></code> (heavy-atom, symmetry-corrected), not recomputed</p></td>
+<td><p>Heavy-atom symmetry-corrected RMSD: read from <code class="docutils literal notranslate"><span class="pre">conformers.csv</span></code> in layout 1 (SDF pairs), or computed directly between unoptimised and <code class="docutils literal notranslate"><span class="pre">*_opt.xyz</span></code> pairs in layout 2</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bond_length_mean</span></code>, <code class="docutils literal notranslate"><span class="pre">bond_angle_mean</span></code>, <code class="docutils literal notranslate"><span class="pre">torsion_angle_mean</span></code></p></td>
 <td><p>Mean paired deviation, weighted across bond/angle/torsion types</p></td>
@@ -1303,18 +1303,15 @@ ordering is not guaranteed to agree and <strong>stereo columns are not emitted</
 <td><p>MMFF94 energy drop on relaxation — always available</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">xtb_strain_kcal</span></code></p></td>
-<td><p>Same at the xTB level. Empty with a warning when the <code class="docutils literal notranslate"><span class="pre">xtb</span></code> binary is not on <code class="docutils literal notranslate"><span class="pre">PATH</span></code>; never a fabricated number</p></td>
+<td><p>Same at the xTB level (layout 1 only when <code class="docutils literal notranslate"><span class="pre">xtb</span></code> is on <code class="docutils literal notranslate"><span class="pre">PATH</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> in layout 2, where <code class="docutils literal notranslate"><span class="pre">energy_diff_kcal</span></code> reports the paired energy difference)</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 </section>
 <section id="id4">
-<h3>Output<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h3>
-<p><code class="docutils literal notranslate"><span class="pre">conformer_metrics.csv</span></code> (one row per conformer) plus a
-<code class="docutils literal notranslate"><span class="pre">conformer_metrics_summary.json</span></code> with <code class="docutils literal notranslate"><span class="pre">rs_score</span></code>, <code class="docutils literal notranslate"><span class="pre">ez_score</span></code>, <code class="docutils literal notranslate"><span class="pre">n_rs_scored</span></code>,
-<code class="docutils literal notranslate"><span class="pre">n_skipped</span></code>, <code class="docutils literal notranslate"><span class="pre">rmsd_median</span></code>, <code class="docutils literal notranslate"><span class="pre">rmsd_best_per_mol_mean</span></code>,
-<code class="docutils literal notranslate"><span class="pre">coverage_at_threshold</span></code>, and the geometry / strain means.</p>
+<span id="output-1"></span><h3>Output<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">conformer_metrics.csv</span></code> (one row per conformer) plus a <code class="docutils literal notranslate"><span class="pre">conformer_metrics_summary.json</span></code> with <code class="docutils literal notranslate"><span class="pre">rs_score</span></code>, <code class="docutils literal notranslate"><span class="pre">ez_score</span></code>, <code class="docutils literal notranslate"><span class="pre">n_rs_scored</span></code>, <code class="docutils literal notranslate"><span class="pre">n_ez_scored</span></code>, <code class="docutils literal notranslate"><span class="pre">n_skipped</span></code>, <code class="docutils literal notranslate"><span class="pre">rmsd_median</span></code>, <code class="docutils literal notranslate"><span class="pre">rmsd_best_per_mol_mean</span></code>, <code class="docutils literal notranslate"><span class="pre">coverage_at_threshold</span></code>, and geometry / strain means and medians.</p>
 </section>
 </section>
 <hr class="docutils" />
@@ -1322,13 +1319,48 @@ ordering is not guaranteed to agree and <strong>stereo columns are not emitted</
 <h2>Part 5: XYZ to SMILES Conversion<a class="headerlink" href="#part-5-xyz-to-smiles-conversion" title="Link to this heading">¶</a></h2>
 <p>Convert 3D XYZ files to 2D SMILES and extract molecular fingerprints.</p>
 <section id="id5">
-<h3>Usage<a class="headerlink" href="#id5" title="Link to this heading">¶</a></h3>
+<span id="usage-2"></span><h3>Usage<a class="headerlink" href="#id5" title="Link to this heading">¶</a></h3>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>MolCraftDiff<span class="w"> </span>analyze<span class="w"> </span>xyz2mol<span class="w"> </span>gen_xyz/<span class="w"> </span>--bits<span class="w"> </span><span class="m">2048</span>
 </pre></div>
 </div>
 </section>
+<section id="id6">
+<span id="options-3"></span><h3>Options<a class="headerlink" href="#id6" title="Link to this heading">¶</a></h3>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">-i,</span> <span class="pre">--input-csv</span></code></p></td>
+<td><p>None</p></td>
+<td><p>Optional CSV of pre-filtered filenames to convert</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">-l,</span> <span class="pre">--label</span></code></p></td>
+<td><p>None</p></td>
+<td><p>Optional label prefix for output tracking</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">-t,</span> <span class="pre">--timeout</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">30</span></code></p></td>
+<td><p>Per-molecule conversion timeout (s)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">-b,</span> <span class="pre">--bits</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">2048</span></code></p></td>
+<td><p>Morgan fingerprint length</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">-v,</span> <span class="pre">--verbose</span></code></p></td>
+<td><p>False</p></td>
+<td><p>Verbose per-file logging</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
 <section id="output-files-in-xyz-dir-2d-reprs">
-<h3>Output Files (in <code class="docutils literal notranslate"><span class="pre">xyz_dir/2d_reprs/</span></code>)<a class="headerlink" href="#output-files-in-xyz-dir-2d-reprs" title="Link to this heading">¶</a></h3>
+<span id="output-files-in-xyz_dir2d_reprs"></span><h3>Output Files (in <code class="docutils literal notranslate"><span class="pre">xyz_dir/2d_reprs/</span></code>)<a class="headerlink" href="#output-files-in-xyz-dir-2d-reprs" title="Link to this heading">¶</a></h3>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1340,13 +1372,16 @@ ordering is not guaranteed to agree and <strong>stereo columns are not emitted</
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">smiles_processed.csv</span></code></p></td>
 <td><p>Filename → SMILES mapping</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fingerprints.npy</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">smiles_cleaned.txt</span></code></p></td>
+<td><p>Deduplicated valid SMILES list</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fingerprints.npy</span></code></p></td>
 <td><p>Morgan fingerprints array</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">scaffolds.txt</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">scaffolds.txt</span></code></p></td>
 <td><p>Murcko scaffolds</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">substructures.json</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">substructures.json</span></code></p></td>
 <td><p>Substructure counts</p></td>
 </tr>
 </tbody>
@@ -1356,23 +1391,23 @@ ordering is not guaranteed to agree and <strong>stereo columns are not emitted</
 </section>
 <hr class="docutils" />
 <section id="part-6-xtb-electronic-properties">
-<h2>Part 6: XTB Electronic Properties<a class="headerlink" href="#part-6-xtb-electronic-properties" title="Link to this heading">¶</a></h2>
-<p>Compute quantum-chemical descriptors at GFN-xTB level using morfeus.</p>
-<section id="id6">
-<h3>Usage<a class="headerlink" href="#id6" title="Link to this heading">¶</a></h3>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Basic energy properties</span>
+<h2>Part 6: xTB Electronic Properties<a class="headerlink" href="#part-6-xtb-electronic-properties" title="Link to this heading">¶</a></h2>
+<p>Compute quantum-chemical descriptors at GFN1/GFN2-xTB level via <code class="docutils literal notranslate"><span class="pre">xtb-python</span></code> (<code class="docutils literal notranslate"><span class="pre">conda</span> <span class="pre">install</span> <span class="pre">-c</span> <span class="pre">conda-forge</span> <span class="pre">xtb-python</span></code>) or at PTB level via the <code class="docutils literal notranslate"><span class="pre">xtb</span></code> binary. Accepts an XYZ directory or an ASE <code class="docutils literal notranslate"><span class="pre">.db</span></code>.</p>
+<section id="id7">
+<span id="usage-3"></span><h3>Usage<a class="headerlink" href="#id7" title="Link to this heading">¶</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Basic energy properties (HOMO, LUMO, gap)</span>
 MolCraftDiff<span class="w"> </span>analyze<span class="w"> </span>xtb-electronic<span class="w"> </span>gen_xyz/<span class="w"> </span>-p<span class="w"> </span>energy
 
-<span class="c1"># All properties with JSON output</span>
-MolCraftDiff<span class="w"> </span>analyze<span class="w"> </span>xtb-electronic<span class="w"> </span>gen_xyz/<span class="w"> </span>-p<span class="w"> </span>all<span class="w"> </span>-f<span class="w"> </span>json<span class="w"> </span>-o<span class="w"> </span>results.json
+<span class="c1"># Multiple groups with implicit ALPB solvation and JSON output</span>
+MolCraftDiff<span class="w"> </span>analyze<span class="w"> </span>xtb-electronic<span class="w"> </span>gen_xyz/<span class="w"> </span>-p<span class="w"> </span>energy<span class="w"> </span>-p<span class="w"> </span>dipole<span class="w"> </span>--solvent<span class="w"> </span>water<span class="w"> </span>-f<span class="w"> </span>json<span class="w"> </span>-o<span class="w"> </span>results.json
 
-<span class="c1"># ASE database for downstream analysis</span>
+<span class="c1"># All properties written to an ASE database (or annotate an input .db in place with --annotate-db)</span>
 MolCraftDiff<span class="w"> </span>analyze<span class="w"> </span>xtb-electronic<span class="w"> </span>gen_xyz/<span class="w"> </span>-p<span class="w"> </span>all<span class="w"> </span>-f<span class="w"> </span>ase<span class="w"> </span>-o<span class="w"> </span>results.db
 </pre></div>
 </div>
 </section>
-<section id="property-groups">
-<h3>Property Groups<a class="headerlink" href="#property-groups" title="Link to this heading">¶</a></h3>
+<section id="property-groups-p-properties">
+<span id="property-groups--p----properties"></span><h3>Property Groups (<code class="docutils literal notranslate"><span class="pre">-p</span> <span class="pre">/</span> <span class="pre">--properties</span></code>)<a class="headerlink" href="#property-groups-p-properties" title="Link to this heading">¶</a></h3>
 <p><strong>Molecular-level:</strong></p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
@@ -1383,19 +1418,16 @@ MolCraftDiff<span class="w"> </span>analyze<span class="w"> </span>xtb-electroni
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">energy</span></code></p></td>
-<td><p>HOMO, LUMO, HOMO-LUMO gap</p></td>
+<td><p>Total energy, HOMO, LUMO, HOMO–LUMO gap</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dipole</span></code></p></td>
 <td><p>Dipole vector and magnitude</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">reactivity</span></code></p></td>
-<td><p>Ionisation potential, electron affinity</p></td>
+<td><p>Vertical ionisation potential, electron affinity <em>(GFN1/2 only)</em></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">global</span></code></p></td>
-<td><p>Electrophilicity, nucleophilicity, fugalities</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">solvation</span></code></p></td>
-<td><p>Solvation energy, H-bond correction (requires <code class="docutils literal notranslate"><span class="pre">--solvent</span></code>)</p></td>
+<td><p>Electrophilicity, nucleophilicity, chemical potential/hardness <em>(GFN1/2 only)</em></p></td>
 </tr>
 </tbody>
 </table>
@@ -1413,7 +1445,7 @@ MolCraftDiff<span class="w"> </span>analyze<span class="w"> </span>xtb-electroni
 <td><p>Mulliken atomic charges</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fukui</span></code></p></td>
-<td><p>Fukui indices (f⁺, f⁻, radical, dual)</p></td>
+<td><p>Fukui indices (<span class="math notranslate nohighlight">\(f^+\)</span>, <span class="math notranslate nohighlight">\(f^-\)</span>, radical, dual) <em>(GFN1/2 only)</em></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bond_orders</span></code></p></td>
 <td><p>Wiberg bond orders</p></td>
@@ -1421,6 +1453,7 @@ MolCraftDiff<span class="w"> </span>analyze<span class="w"> </span>xtb-electroni
 </tbody>
 </table>
 </div>
+<p>Pass <code class="docutils literal notranslate"><span class="pre">-p</span> <span class="pre">all</span></code> to compute every supported group for the chosen method (<code class="docutils literal notranslate"><span class="pre">ptb</span></code> supports <code class="docutils literal notranslate"><span class="pre">energy</span></code>, <code class="docutils literal notranslate"><span class="pre">dipole</span></code>, <code class="docutils literal notranslate"><span class="pre">charges</span></code>, and <code class="docutils literal notranslate"><span class="pre">bond_orders</span></code>). Use <code class="docutils literal notranslate"><span class="pre">--solvent</span> <span class="pre">&lt;name&gt;</span></code> (e.g. <code class="docutils literal notranslate"><span class="pre">water</span></code>, <code class="docutils literal notranslate"><span class="pre">thf</span></code>, <code class="docutils literal notranslate"><span class="pre">chcl3</span></code>) to evaluate the requested groups under ALPB implicit solvation — there is no separate <code class="docutils literal notranslate"><span class="pre">-p</span> <span class="pre">solvation</span></code> group.</p>
 </section>
 <section id="output-formats">
 <h3>Output Formats<a class="headerlink" href="#output-formats" title="Link to this heading">¶</a></h3>
@@ -1439,7 +1472,7 @@ MolCraftDiff<span class="w"> </span>analyze<span class="w"> </span>xtb-electroni
 <td><p>Full data including atomic-level properties</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ase</span></code></p></td>
-<td><p>ASE database with properties in atoms.info/arrays</p></td>
+<td><p>ASE database with properties in <code class="docutils literal notranslate"><span class="pre">atoms.info</span></code>/<code class="docutils literal notranslate"><span class="pre">atoms.arrays</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">all</span></code></p></td>
 <td><p>Generate all three formats</p></td>
@@ -1448,8 +1481,8 @@ MolCraftDiff<span class="w"> </span>analyze<span class="w"> </span>xtb-electroni
 </table>
 </div>
 </section>
-<section id="id7">
-<h3>Options<a class="headerlink" href="#id7" title="Link to this heading">¶</a></h3>
+<section id="id8">
+<span id="options-4"></span><h3>Options<a class="headerlink" href="#id8" title="Link to this heading">¶</a></h3>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1459,37 +1492,37 @@ MolCraftDiff<span class="w"> </span>analyze<span class="w"> </span>xtb-electroni
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">-m,</span> <span class="pre">--method</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">2</span></code></p></td>
-<td><p>XTB method: 1=GFN1, 2=GFN2, ptb=PTB</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">-o,</span> <span class="pre">--output</span></code></p></td>
+<td><p>auto</p></td>
+<td><p>Output file path or stem</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">-c,</span> <span class="pre">--charge</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">-m,</span> <span class="pre">--method</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">2</span></code></p></td>
+<td><p>xTB method: <code class="docutils literal notranslate"><span class="pre">1</span></code> (GFN1), <code class="docutils literal notranslate"><span class="pre">2</span></code> (GFN2), or <code class="docutils literal notranslate"><span class="pre">ptb</span></code> (PTB)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">-c,</span> <span class="pre">--charge</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
 <td><p>Molecular charge</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--n-unpaired</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--n-unpaired</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
 <td><p>Number of unpaired electrons</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--auto-charge</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--auto-charge</span></code></p></td>
 <td><p>False</p></td>
 <td><p>For PTB neutral singlets with odd electrons, infer ±1 charge from the XYZ</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">-s,</span> <span class="pre">--solvent</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">-s,</span> <span class="pre">--solvent</span></code></p></td>
 <td><p>None</p></td>
-<td><p>Solvent for the <code class="docutils literal notranslate"><span class="pre">solvation</span></code> group (e.g. <code class="docutils literal notranslate"><span class="pre">water</span></code>, <code class="docutils literal notranslate"><span class="pre">thf</span></code>, <code class="docutils literal notranslate"><span class="pre">chcl3</span></code>)</p></td>
+<td><p>ALPB implicit solvent applied to the xTB calculation (e.g. <code class="docutils literal notranslate"><span class="pre">water</span></code>, <code class="docutils literal notranslate"><span class="pre">thf</span></code>, <code class="docutils literal notranslate"><span class="pre">chcl3</span></code>)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">-p,</span> <span class="pre">--properties</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">-p,</span> <span class="pre">--properties</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">energy</span></code></p></td>
-<td><p>Property groups to compute</p></td>
+<td><p>Repeatable property group(s): <code class="docutils literal notranslate"><span class="pre">energy</span></code>, <code class="docutils literal notranslate"><span class="pre">dipole</span></code>, <code class="docutils literal notranslate"><span class="pre">reactivity</span></code>, <code class="docutils literal notranslate"><span class="pre">global</span></code>, <code class="docutils literal notranslate"><span class="pre">charges</span></code>, <code class="docutils literal notranslate"><span class="pre">fukui</span></code>, <code class="docutils literal notranslate"><span class="pre">bond_orders</span></code>, <code class="docutils literal notranslate"><span class="pre">all</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">-f,</span> <span class="pre">--format</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">-f,</span> <span class="pre">--format</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">csv</span></code></p></td>
-<td><p>Output format</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--corrected/--no-corrected</span></code></p></td>
-<td><p>True</p></td>
-<td><p>Apply empirical IP/EA correction</p></td>
+<td><p>Output format: <code class="docutils literal notranslate"><span class="pre">csv</span></code>, <code class="docutils literal notranslate"><span class="pre">json</span></code>, <code class="docutils literal notranslate"><span class="pre">ase</span></code>, <code class="docutils literal notranslate"><span class="pre">all</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--annotate-db</span></code></p></td>
 <td><p>False</p></td>
@@ -1497,22 +1530,52 @@ MolCraftDiff<span class="w"> </span>analyze<span class="w"> </span>xtb-electroni
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">-j,</span> <span class="pre">--n-jobs</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
-<td><p>Parallel jobs</p></td>
+<td><p>Parallel workers</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">-t,</span> <span class="pre">--timeout</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">120</span></code></p></td>
 <td><p>Timeout per molecule (s)</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">-v,</span> <span class="pre">--verbose</span></code></p></td>
+<td><p>False</p></td>
+<td><p>Verbose logging</p></td>
+</tr>
 </tbody>
 </table>
 </div>
+<p><em>(Note: <code class="docutils literal notranslate"><span class="pre">--corrected/--no-corrected</span></code> is accepted for backwards CLI compatibility and has no effect.)</em></p>
 </section>
 </section>
 <hr class="docutils" />
 <section id="part-7-featurise-fixed-size-molecular-vectors">
-<h2>Part 7: Featurise — Fixed-Size Molecular Vectors<a class="headerlink" href="#part-7-featurise-fixed-size-molecular-vectors" title="Link to this heading">¶</a></h2>
-<p>Convert a directory of XYZ files into a fixed-size feature matrix for downstream
-machine learning (clustering, regression, dimensionality reduction, etc.).</p>
+<span id="part-7-featurise--fixed-size-molecular-vectors"></span><h2>Part 7: Featurise — Fixed-Size Molecular Vectors<a class="headerlink" href="#part-7-featurise-fixed-size-molecular-vectors" title="Link to this heading">¶</a></h2>
+<p>Convert a directory of structure files (<code class="docutils literal notranslate"><span class="pre">.xyz</span></code>, <code class="docutils literal notranslate"><span class="pre">.extxyz</span></code>, <code class="docutils literal notranslate"><span class="pre">.sdf</span></code>, <code class="docutils literal notranslate"><span class="pre">.mol</span></code>, <code class="docutils literal notranslate"><span class="pre">.mol2</span></code>, <code class="docutils literal notranslate"><span class="pre">.pdb</span></code>, <code class="docutils literal notranslate"><span class="pre">.cif</span></code>, <code class="docutils literal notranslate"><span class="pre">.traj</span></code>) into a fixed-size feature matrix for downstream machine learning (clustering, regression, dimensionality reduction, etc.).</p>
+<section id="common-options">
+<h3>Common Options<a class="headerlink" href="#common-options" title="Link to this heading">¶</a></h3>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">-b,</span> <span class="pre">--backend</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">soap</span></code></p></td>
+<td><p>Embedding backend: <code class="docutils literal notranslate"><span class="pre">soap</span></code>, <code class="docutils literal notranslate"><span class="pre">uma</span></code>, or <code class="docutils literal notranslate"><span class="pre">ssl3d</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">-o,</span> <span class="pre">--output</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;input_dir&gt;/features</span></code></p></td>
+<td><p>Output stem (writes <code class="docutils literal notranslate"><span class="pre">.npy</span></code>, <code class="docutils literal notranslate"><span class="pre">.csv</span></code>, <code class="docutils literal notranslate"><span class="pre">_meta.json</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">-r,</span> <span class="pre">--recursive</span></code></p></td>
+<td><p>False</p></td>
+<td><p>Recursively scan subdirectories for structure files</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 <p>Three backends are available:</p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
@@ -1538,8 +1601,9 @@ machine learning (clustering, regression, dimensionality reduction, etc.).</p>
 </tbody>
 </table>
 </div>
-<section id="id8">
-<h3>Usage<a class="headerlink" href="#id8" title="Link to this heading">¶</a></h3>
+</section>
+<section id="id9">
+<span id="usage-4"></span><h3>Usage<a class="headerlink" href="#id9" title="Link to this heading">¶</a></h3>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># SOAP (default) — uses the built-in species list</span>
 MolCraftDiff<span class="w"> </span>analyze<span class="w"> </span>featurize<span class="w"> </span>gen_xyz/
 
@@ -1818,8 +1882,8 @@ MolCraftDiff<span class="w"> </span>analyze<span class="w"> </span>featurize<spa
 </div>
 </section>
 <hr class="docutils" />
-<section id="id9">
-<h2>Python API<a class="headerlink" href="#id9" title="Link to this heading">¶</a></h2>
+<section id="id10">
+<span id="python-api-1"></span><h2>Python API<a class="headerlink" href="#id10" title="Link to this heading">¶</a></h2>
 <p>The analysis functions are also available programmatically:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">MolecularDiffusion.runmodes.analyze</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">optimize_molecule</span><span class="p">,</span>
@@ -1887,7 +1951,7 @@ MolCraftDiff<span class="w"> </span>analyze<span class="w"> </span>featurize<spa
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Tutorial 8: Prediction and Evaluation Modes</div>
+                <div class="title">Tutorial 8: Prediction &amp; Evaluation Modes</div>
                 
               </div>
             </a>
@@ -1895,7 +1959,7 @@ MolCraftDiff<span class="w"> </span>analyze<span class="w"> </span>featurize<spa
         <div class="bottom-of-page">
           <div class="left-details">
             <div class="copyright">
-                Copyright &#169; 2025, pregHosh
+                Copyright &#169; 2025-2026, pregHosh
             </div>
             Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
             
@@ -1974,18 +2038,20 @@ MolCraftDiff<span class="w"> </span>analyze<span class="w"> </span>featurize<spa
 </li>
 <li><a class="reference internal" href="#part-5-xyz-to-smiles-conversion">Part 5: XYZ to SMILES Conversion</a><ul>
 <li><a class="reference internal" href="#id5">Usage</a></li>
+<li><a class="reference internal" href="#id6">Options</a></li>
 <li><a class="reference internal" href="#output-files-in-xyz-dir-2d-reprs">Output Files (in <code class="docutils literal notranslate"><span class="pre">xyz_dir/2d_reprs/</span></code>)</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#part-6-xtb-electronic-properties">Part 6: XTB Electronic Properties</a><ul>
-<li><a class="reference internal" href="#id6">Usage</a></li>
-<li><a class="reference internal" href="#property-groups">Property Groups</a></li>
+<li><a class="reference internal" href="#part-6-xtb-electronic-properties">Part 6: xTB Electronic Properties</a><ul>
+<li><a class="reference internal" href="#id7">Usage</a></li>
+<li><a class="reference internal" href="#property-groups-p-properties">Property Groups (<code class="docutils literal notranslate"><span class="pre">-p</span> <span class="pre">/</span> <span class="pre">--properties</span></code>)</a></li>
 <li><a class="reference internal" href="#output-formats">Output Formats</a></li>
-<li><a class="reference internal" href="#id7">Options</a></li>
+<li><a class="reference internal" href="#id8">Options</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#part-7-featurise-fixed-size-molecular-vectors">Part 7: Featurise — Fixed-Size Molecular Vectors</a><ul>
-<li><a class="reference internal" href="#id8">Usage</a></li>
+<li><a class="reference internal" href="#common-options">Common Options</a></li>
+<li><a class="reference internal" href="#id9">Usage</a></li>
 <li><a class="reference internal" href="#soap-options">SOAP Options</a></li>
 <li><a class="reference internal" href="#uma-options">UMA Options</a></li>
 <li><a class="reference internal" href="#ssl3d-options">SSL3D Options</a></li>
@@ -1995,7 +2061,7 @@ MolCraftDiff<span class="w"> </span>analyze<span class="w"> </span>featurize<spa
 </ul>
 </li>
 <li><a class="reference internal" href="#example-workflow">Example Workflow</a></li>
-<li><a class="reference internal" href="#id9">Python API</a></li>
+<li><a class="reference internal" href="#id10">Python API</a></li>
 <li><a class="reference internal" href="#verify-the-result">Verify the Result</a></li>
 <li><a class="reference internal" href="#troubleshooting">Troubleshooting</a></li>
 </ul>
@@ -2016,5 +2082,7 @@ MolCraftDiff<span class="w"> </span>analyze<span class="w"> </span>featurize<spa
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     </body>
 </html>

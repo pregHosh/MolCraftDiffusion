@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Tutorial 4: Fine-Tuning a Diffusion Model" href="04_finetuning.html"><link rel="prev" title="Tutorial 2: Training a Regressor Model" href="02_training_regressor.html">
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Tutorial 4: Fine-Tuning &amp; Adaptation" href="04_finetuning.html"><link rel="prev" title="Tutorial 2: Training a Property Predictor (Regressor / Classifier)" href="02_training_regressor.html">
         <link rel="canonical" href="https://preghosh.github.io/MolCraftDiffusion/tutorials/03_training_guidance.html">
         <link rel="prefetch" href="../_static/logo.png" as="image">
 
@@ -15,7 +15,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=e7d56144" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=e473de32" />
     
     
 
@@ -24,26 +24,38 @@
   body {
     --color-code-background: #f2f2f2;
   --color-code-foreground: #1e1e1e;
-  --color-brand-primary: #4A90D9;
-  --color-brand-content: #4A90D9;
-  --font-stack: Inter, sans-serif;
-  --font-stack--monospace: JetBrains Mono, monospace;
+  --color-brand-primary: #3A94D8;
+  --color-brand-content: #2E7DB8;
+  --color-admonition-title--note: #3A94D8;
+  --color-admonition-title-background--note: rgba(58, 148, 216, 0.12);
+  --color-admonition-title--tip: #1F9D7A;
+  --color-admonition-title-background--tip: rgba(31, 157, 122, 0.12);
+  --font-stack: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-stack--monospace: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
   
   }
   @media not print {
     body[data-theme="dark"] {
       --color-code-background: #202020;
   --color-code-foreground: #d0d0d0;
-  --color-brand-primary: #6BAAD9;
-  --color-brand-content: #6BAAD9;
+  --color-brand-primary: #6BB6EB;
+  --color-brand-content: #7CC0EE;
+  --color-admonition-title--note: #6BB6EB;
+  --color-admonition-title-background--note: rgba(107, 182, 235, 0.14);
+  --color-admonition-title--tip: #4AC4A0;
+  --color-admonition-title-background--tip: rgba(74, 196, 160, 0.14);
   
     }
     @media (prefers-color-scheme: dark) {
       body:not([data-theme="light"]) {
         --color-code-background: #202020;
   --color-code-foreground: #d0d0d0;
-  --color-brand-primary: #6BAAD9;
-  --color-brand-content: #6BAAD9;
+  --color-brand-primary: #6BB6EB;
+  --color-brand-content: #7CC0EE;
+  --color-admonition-title--note: #6BB6EB;
+  --color-admonition-title-background--note: rgba(107, 182, 235, 0.14);
+  --color-admonition-title--tip: #4AC4A0;
+  --color-admonition-title-background--tip: rgba(74, 196, 160, 0.14);
   
       }
     }
@@ -210,6 +222,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../architectures.html">Model Architectures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_templates.html">Configuration Templates</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Model Zoo</span></p>
 <ul>
@@ -223,35 +236,24 @@
 <li class="toctree-l1"><a class="reference internal" href="../model_zoo/data.html">Using Zoo Datasets</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../model_zoo/registering.html">Registering Your Own Model</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<p class="caption" role="heading"><span class="caption-text">Tutorials &amp; Guides</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">Tutorials</a><input aria-label="Toggle navigation of Tutorials" checked="" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="00_data_preparation.html">Tutorial 0: Data Preparation &amp; Management</a></li>
-<li class="toctree-l2"><a class="reference internal" href="01_training_diffusion.html">Tutorial 1: Training a Diffusion Model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="02_training_regressor.html">Tutorial 2: Training a Regressor Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="01_training_diffusion.html">Tutorial 1: Training a Diffusion &amp; Generative Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="02_training_regressor.html">Tutorial 2: Training a Property Predictor (Regressor / Classifier)</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Tutorial 3: Training a Time-Aware Guidance Model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="04_finetuning.html">Tutorial 4: Fine-Tuning a Diffusion Model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="05_generation_overview.html">Tutorial 5: Molecule Generation Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="04_finetuning.html">Tutorial 4: Fine-Tuning &amp; Adaptation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="05_generation_overview.html">Tutorial 5: Generation Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="06_structure_guided.html">Tutorial 6: Structure-Guided Generation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="07_property_directed.html">Tutorial 7: Property-Directed Generation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="08_eval_predict.html">Tutorial 8: Prediction and Evaluation Modes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="08_eval_predict.html">Tutorial 8: Prediction &amp; Evaluation Modes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="09_analyze.html">Tutorial 9: Analyse Module - 3D Molecular Structure Analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="10_generation_sweeps.html">Tutorial 10: Generation Parameter Sweeps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="11_zoo_and_multi_arch.html">Tutorial 11: Model Zoo &amp; Multi-Architecture Workflows</a></li>
 </ul>
 </li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Applications</span></p>
-<ul>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../applications/index.html">Applications</a><input aria-label="Toggle navigation of Applications" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="../applications/local_chemical_space.html">Application: Local Chemical Space Exploration</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../applications/library_design.html">Application: Library Design with Structure-Directed Generation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../applications/inverse_design.html">Application: Inverse Design</a></li>
-</ul>
-</li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
-<ul>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../workflows/index.html">Workflows</a><input aria-label="Toggle navigation of Workflows" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../workflows/index.html">Workflows</a><input aria-label="Toggle navigation of Workflows" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/generate_and_filter.html">Workflow Example: Generate and Filter</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/transfer_learning.html">Workflow Example: Transfer Learning and Generate</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/conditioned_generation.html">Workflow Example: Conditioned Generation</a></li>
@@ -259,12 +261,14 @@
 <li class="toctree-l2"><a class="reference internal" href="../workflows/visualization.html">Workflow: Visualise the Generated Chemical Space</a></li>
 </ul>
 </li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../applications/index.html">Applications</a><input aria-label="Toggle navigation of Applications" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../applications/local_chemical_space.html">Application: Local Chemical Space Exploration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../applications/library_design.html">Application: Library Design with Structure-Directed Generation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../applications/inverse_design.html">Application: Inverse Design</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Configuration Templates</span></p>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../config_templates.html">Configuration Templates</a></li>
+</li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api.html">API Reference</a><input aria-label="Toggle navigation of API Reference" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../autoapi/MolecularDiffusion/index.html">MolecularDiffusion</a><input aria-label="Toggle navigation of MolecularDiffusion" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -340,6 +344,7 @@
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/diffpharma_data/index.html">MolecularDiffusion.data.integrations.diffpharma_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/diffpharma_prep/index.html">MolecularDiffusion.data.integrations.diffpharma_prep</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/diffsbdd_data/index.html">MolecularDiffusion.data.integrations.diffsbdd_data</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/enscond_data/index.html">MolecularDiffusion.data.integrations.enscond_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/goflow_data/index.html">MolecularDiffusion.data.integrations.goflow_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/kgdiff_data/index.html">MolecularDiffusion.data.integrations.kgdiff_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/oareactdiff_data/index.html">MolecularDiffusion.data.integrations.oareactdiff_data</a></li>
@@ -530,10 +535,10 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section id="tutorial-3-training-a-time-aware-guidance-model">
+          <section class="tex2jax_ignore mathjax_ignore" id="tutorial-3-training-a-time-aware-guidance-model">
 <h1>Tutorial 3: Training a Time-Aware Guidance Model<a class="headerlink" href="#tutorial-3-training-a-time-aware-guidance-model" title="Link to this heading">¶</a></h1>
 <blockquote>
-<div><p><strong>Prerequisites:</strong> <a class="reference internal" href="02_training_regressor.html"><span class="std std-doc">Tutorial 2 — Training a Regressor</span></a> · <strong>You’ll learn:</strong> training a time-aware regressor on noisy data for gradient guidance · <strong>Next:</strong> <a class="reference internal" href="04_finetuning.html"><span class="std std-doc">Tutorial 4 — Fine-Tuning</span></a></p>
+<div><p><strong>Prerequisites:</strong> <a class="reference internal" href="02_training_regressor.html"><span class="std std-doc">Tutorial 2 — Training a Property Predictor</span></a> · <strong>You’ll learn:</strong> training a time-aware regressor on noisy geometries (<code class="docutils literal notranslate"><span class="pre">guidance</span></code>, <code class="docutils literal notranslate"><span class="pre">guidance_esen</span></code>) for gradient guidance · <strong>Next:</strong> <a class="reference internal" href="04_finetuning.html"><span class="std std-doc">Tutorial 4 — Fine-Tuning</span></a></p>
 </div></blockquote>
 <section id="at-a-glance">
 <h2>At a Glance<a class="headerlink" href="#at-a-glance" title="Link to this heading">¶</a></h2>
@@ -546,65 +551,64 @@
 </thead>
 <tbody>
 <tr class="row-even"><td class="text-left"><p><strong>Objective</strong></p></td>
-<td class="text-left"><p>Train a time-aware property model for gradient-guided generation.</p></td>
+<td class="text-left"><p>Train a time-aware property predictor on diffused structures to steer generation via Gradient Guidance (GG).</p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><strong>You need</strong></p></td>
-<td class="text-left"><p>A labelled dataset and the noise schedule used by the base generator.</p></td>
+<td class="text-left"><p>A labelled ASE database and the noise schedule used by your base diffusion generator.</p></td>
 </tr>
 <tr class="row-even"><td class="text-left"><p><strong>Main command</strong></p></td>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">train</span> <span class="pre">my_guidance_run.yaml</span></code></p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><strong>Success looks like</strong></p></td>
-<td class="text-left"><p>A guidance checkpoint whose diffusion schedule matches the base model.</p></td>
+<td class="text-left"><p>A guidance checkpoint whose <code class="docutils literal notranslate"><span class="pre">diffusion_steps</span></code> and noise parameters match the base generator.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>Training a guidance model is very similar to training a standard regressor (Tutorial 02), with one key difference: <strong>the model is trained on noisy data.</strong></p>
-<p>This process makes the model “time-aware,” meaning it learns to predict properties of a molecule at various stages of the diffusion denoising process (from noisy to clean). This is the crucial feature that allows it to effectively guide a generative model.</p>
+<p>Training a guidance model mirrors training a standard regressor (<a class="reference internal" href="02_training_regressor.html"><span class="std std-doc">Tutorial 2</span></a>) with one crucial difference: <strong>each training batch is corrupted to a random diffusion timestep <span class="math notranslate nohighlight">\(t \in [0, t_{\max}]\)</span></strong>, so the model learns to predict properties — and supply meaningful coordinate/feature gradients — along the denoising trajectory.</p>
 </section>
-<section id="configuration">
-<h2>Configuration<a class="headerlink" href="#configuration" title="Link to this heading">¶</a></h2>
-<p>We use the exact same override-only configuration workflow introduced in <strong><a class="reference internal" href="01_training_diffusion.html"><span class="std std-doc">Tutorial 1: Training a Diffusion Model</span></a></strong>, but we load the <code class="docutils literal notranslate"><span class="pre">guidance</span></code> tasks and <code class="docutils literal notranslate"><span class="pre">regression</span></code> trainer templates via the <code class="docutils literal notranslate"><span class="pre">defaults</span></code> list.</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># Inside my_guidance_run.yaml</span>
-<span class="nt">defaults</span><span class="p">:</span>
+<hr class="docutils" />
+<section id="choosing-a-guidance-task-config">
+<h2>Choosing a Guidance Task Config<a class="headerlink" href="#choosing-a-guidance-task-config" title="Link to this heading">¶</a></h2>
+<p>MolCraftDiffusion provides two time-aware guidance configs matching different equivariant backbones:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks:</span></code> config</p></th>
+<th class="head text-left"><p>Backbone</p></th>
+<th class="head text-left"><p>Required <code class="docutils literal notranslate"><span class="pre">data.data_type</span></code></p></th>
+<th class="head text-left"><p>Notes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">guidance</span></code> <em>(default)</em></p></td>
+<td class="text-left"><p>EGCL</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">pyg</span></code></p></td>
+<td class="text-left"><p>Standard PyG guidance model.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">guidance_esen</span></code></p></td>
+<td class="text-left"><p>eSEN</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">pyg</span></code></p></td>
+<td class="text-left"><p>Equivariant spherical-channel guidance. <strong>Must keep <code class="docutils literal notranslate"><span class="pre">sphere_embedding_type:</span> <span class="pre">&quot;mlp&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;gaussian&quot;</span></code></strong> so gradients differentiate cleanly with respect to 3D coordinates.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">defaults</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">data</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mol_dataset</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">tasks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">guidance</span><span class="w">      </span><span class="c1"># Use the guidance task configuration</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">logger</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">wandb</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">trainer</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">regression</span><span class="w">  </span><span class="c1"># The regression trainer is a good starting point</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">tasks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">guidance</span><span class="w">        </span><span class="c1"># or: guidance_esen (pyg)</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">engine</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lightning</span><span class="w">      </span><span class="c1"># or: engine: original</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">logger</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">default</span><span class="w">        </span><span class="c1"># or: logger: wandb</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">trainer</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">regression</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">_self_</span>
 </pre></div>
 </div>
 </section>
+<hr class="docutils" />
 <section id="key-parameters-for-guidance">
 <h2>Key Parameters for Guidance<a class="headerlink" href="#key-parameters-for-guidance" title="Link to this heading">¶</a></h2>
-<p>Most settings are identical to the regressor setup. The main difference is the addition of “Noise Injection” parameters.</p>
-<section id="essential-paths">
-<h3>Essential Paths<a class="headerlink" href="#essential-paths" title="Link to this heading">¶</a></h3>
-<div class="table-wrapper colwidths-auto docutils container">
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head text-left"><p>Parameter</p></th>
-<th class="head text-left"><p>Example Override</p></th>
-<th class="head text-left"><p>Description</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">trainer.output_path</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">trainer:</span> <span class="pre">{output_path:</span> <span class="pre">&quot;results/my_guidance&quot;}</span></code></p></td>
-<td class="text-left"><p><strong>CRITICAL:</strong> Where your trained guidance model is saved.</p></td>
-</tr>
-<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">data.ase_db_path</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">data:</span> <span class="pre">{ase_db_path:</span> <span class="pre">&quot;data/my_dataset.db&quot;}</span></code></p></td>
-<td class="text-left"><p>Path to your compiled ASE database.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><em>(Note: Data caching and preparation work identically to the standard diffusion and regression pipelines. See <a class="reference internal" href="00_data_preparation.html"><span class="std std-doc">Tutorial 0</span></a> and <a class="reference internal" href="01_training_diffusion.html"><span class="std std-doc">Tutorial 1</span></a>.)</em></p>
-</section>
-<section id="data-settings">
-<h3>Data Settings<a class="headerlink" href="#data-settings" title="Link to this heading">¶</a></h3>
+<section id="essential-paths-data-settings">
+<span id="essential-paths--data-settings"></span><h3>Essential Paths &amp; Data Settings<a class="headerlink" href="#essential-paths-data-settings" title="Link to this heading">¶</a></h3>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -614,20 +618,32 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">data.batch_size</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">data:</span> <span class="pre">{batch_size:</span> <span class="pre">128}</span></code></p></td>
-<td class="text-left"><p>A larger batch size can often be used for this task.</p></td>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">trainer.output_path</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">&quot;training_outputs/my_guidance&quot;</span></code></p></td>
+<td class="text-left"><p><strong>Required:</strong> Output directory for logs and checkpoints.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">data.ase_db_path</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">&quot;data/my_dataset.db&quot;</span></code></p></td>
+<td class="text-left"><p>Compiled ASE database with property labels.</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">data.dataset_name</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">&quot;my_guidance_pyg&quot;</span></code></p></td>
+<td class="text-left"><p>Unique cache name matching your chosen <code class="docutils literal notranslate"><span class="pre">data_type</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">data.data_type</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">data:</span> <span class="pre">{data_type:</span> <span class="pre">&quot;pyg&quot;}</span></code></p></td>
-<td class="text-left"><p><strong>CRITICAL:</strong> For regression and guidance tasks, the data type must be set to <code class="docutils literal notranslate"><span class="pre">pyg</span></code>.</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">&quot;pyg&quot;</span></code></p></td>
+<td class="text-left"><p><strong>Required:</strong> <code class="docutils literal notranslate"><span class="pre">&quot;pyg&quot;</span></code> for <code class="docutils literal notranslate"><span class="pre">guidance</span></code> and <code class="docutils literal notranslate"><span class="pre">guidance_esen</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">data.batch_size</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">128</span></code></p></td>
+<td class="text-left"><p>Larger batches stabilise noisy-timestep gradients.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 </section>
-<section id="guidance-task-hyperparameters">
-<h3>Guidance Task Hyperparameters<a class="headerlink" href="#guidance-task-hyperparameters" title="Link to this heading">¶</a></h3>
+<section id="architecture-noise-injection-settings">
+<span id="architecture--noise-injection-settings"></span><h3>Architecture &amp; Noise-Injection Settings<a class="headerlink" href="#architecture-noise-injection-settings" title="Link to this heading">¶</a></h3>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -638,61 +654,51 @@
 </thead>
 <tbody>
 <tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks.task_learn</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks:</span> <span class="pre">{task_learn:</span> <span class="pre">[&quot;S1_exc&quot;]}</span></code></p></td>
-<td class="text-left"><p><strong>CRITICAL:</strong> The property from your dataset the model should learn to predict on noisy data.</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[&quot;S1_exc&quot;,</span> <span class="pre">&quot;T1_exc&quot;]</span></code></p></td>
+<td class="text-left"><p><strong>Required:</strong> Target properties to predict on noisy geometries.</p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks.hidden_size</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks:</span> <span class="pre">{hidden_size:</span> <span class="pre">512}</span></code></p></td>
-<td class="text-left"><p>A wider model (<code class="docutils literal notranslate"><span class="pre">512</span></code>) is often a good choice.</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">512</span></code></p></td>
+<td class="text-left"><p>Hidden width (EGCL default: <code class="docutils literal notranslate"><span class="pre">num_layers:</span> <span class="pre">1</span></code>, <code class="docutils literal notranslate"><span class="pre">num_sublayers:</span> <span class="pre">4</span></code>).</p></td>
 </tr>
-<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks.num_layers</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks:</span> <span class="pre">{num_layers:</span> <span class="pre">1}</span></code></p></td>
-<td class="text-left"><p>For property prediction, it is preferred to have just one block of EGCL.</p></td>
-</tr>
-<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks.num_sublayers</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks:</span> <span class="pre">{num_sublayers:</span> <span class="pre">4}</span></code></p></td>
-<td class="text-left"><p>Inside the single EGCL block, use multiple sublayers for a deeper model.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-</section>
-<section id="noise-injection-settings-the-key-difference">
-<h3>Noise Injection Settings (The Key Difference)<a class="headerlink" href="#noise-injection-settings-the-key-difference" title="Link to this heading">¶</a></h3>
-<p>These parameters control how noise is added to the molecules during training.</p>
-<div class="table-wrapper colwidths-auto docutils container">
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head text-left"><p>Parameter</p></th>
-<th class="head text-left"><p>Example Override</p></th>
-<th class="head text-left"><p>Notes / Recommendations</p></th>
-</tr>
-</thead>
-<tbody>
 <tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks.diffusion_steps</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks:</span> <span class="pre">{diffusion_steps:</span> <span class="pre">900}</span></code></p></td>
-<td class="text-left"><p>The number of steps in the diffusion process. <strong>Should match your generative diffusion model.</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">900</span></code></p></td>
+<td class="text-left"><p>Number of diffusion timesteps. <strong>Must match your base generative model.</strong></p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks.nu_arr</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks:</span> <span class="pre">{nu_arr:</span> <span class="pre">[2,</span> <span class="pre">2,</span> <span class="pre">2]}</span></code></p></td>
-<td class="text-left"><p>Powers of the polynomial noise schedule for <code class="docutils literal notranslate"><span class="pre">[coords,</span> <span class="pre">atom</span> <span class="pre">types,</span> <span class="pre">charges]</span></code>. The guidance task builds its noise model from these (there is no named-schedule key here — <code class="docutils literal notranslate"><span class="pre">diffusion_noise_schedule</span></code> is ignored).</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[2,</span> <span class="pre">2,</span> <span class="pre">2]</span></code></p></td>
+<td class="text-left"><p>Polynomial noise schedule powers for <code class="docutils literal notranslate"><span class="pre">[coords,</span> <span class="pre">atom</span> <span class="pre">types,</span> <span class="pre">charges]</span></code> (note: <code class="docutils literal notranslate"><span class="pre">diffusion_noise_schedule</span></code> is ignored by guidance tasks).</p></td>
 </tr>
 <tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks.t_max</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks:</span> <span class="pre">{t_max:</span> <span class="pre">0.7}</span></code></p></td>
-<td class="text-left"><p>The maximum noise timestep (from 0.0 to 1.0) the model will be trained on.</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">0.8</span></code></p></td>
+<td class="text-left"><p>Maximum normalised noise level <span class="math notranslate nohighlight">\(t \in [0, 1]\)</span> seen during training.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks.loss_weighting</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">&quot;linear&quot;</span></code></p></td>
+<td class="text-left"><p>Timestep loss weighting: <code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;linear&quot;</span></code> <em>(default)</em>, or <code class="docutils literal notranslate"><span class="pre">&quot;snr&quot;</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks.norm_values</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[1,</span> <span class="pre">4,</span> <span class="pre">10]</span></code></p></td>
+<td class="text-left"><p>Input scaling <code class="docutils literal notranslate"><span class="pre">[coords,</span> <span class="pre">atom</span> <span class="pre">types,</span> <span class="pre">charges]</span></code> matching the base diffusion model.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks.diffusion_noise_precision</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">1e-5</span></code></p></td>
+<td class="text-left"><p>Precision parameter of the polynomial noise schedule.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 </section>
 </section>
+<hr class="docutils" />
 <section id="putting-it-all-together">
 <h2>Putting It All Together<a class="headerlink" href="#putting-it-all-together" title="Link to this heading">¶</a></h2>
-<p>Here is a complete <code class="docutils literal notranslate"><span class="pre">my_guidance_run.yaml</span></code> example:</p>
+<p>Here is a complete, runnable <code class="docutils literal notranslate"><span class="pre">my_guidance_run.yaml</span></code>:</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">defaults</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">data</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mol_dataset</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">tasks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">guidance</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">logger</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">wandb</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">engine</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lightning</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">logger</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">default</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">trainer</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">regression</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">_self_</span>
 
@@ -703,11 +709,11 @@
 <span class="w">  </span><span class="nt">output_path</span><span class="p">:</span><span class="w"> </span><span class="s">"training_outputs/my_guidance_model"</span>
 <span class="w">  </span><span class="nt">num_epochs</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100</span>
 
-<span class="nt">logger</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">project_wandb</span><span class="p">:</span><span class="w"> </span><span class="s">"My_Guidance_Models"</span>
-
 <span class="nt">data</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">ase_db_path</span><span class="p">:</span><span class="w"> </span><span class="s">"data/my_dataset.db"</span>
+<span class="w">  </span><span class="nt">dataset_name</span><span class="p">:</span><span class="w"> </span><span class="s">"my_guidance_pyg"</span>
 <span class="w">  </span><span class="nt">data_type</span><span class="p">:</span><span class="w"> </span><span class="s">"pyg"</span>
+<span class="w">  </span><span class="nt">atom_vocab</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">H</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">C</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">N</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">O</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">F</span><span class="p p-Indicator">]</span>
 <span class="w">  </span><span class="nt">batch_size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">128</span>
 
 <span class="nt">tasks</span><span class="p">:</span>
@@ -717,9 +723,10 @@
 <span class="w">  </span><span class="nt">num_sublayers</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4</span>
 <span class="w">  </span><span class="nt">diffusion_steps</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">900</span>
 <span class="w">  </span><span class="nt">t_max</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.8</span>
+<span class="w">  </span><span class="nt">loss_weighting</span><span class="p">:</span><span class="w"> </span><span class="s">"linear"</span>
 </pre></div>
 </div>
-<p>Launch the training as usual:</p>
+<p>Launch training:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>MolCraftDiff<span class="w"> </span>train<span class="w"> </span>my_guidance_run.yaml
 </pre></div>
 </div>
@@ -727,20 +734,19 @@
 <hr class="docutils" />
 <section id="verify-the-result">
 <h2>Verify the Result<a class="headerlink" href="#verify-the-result" title="Link to this heading">¶</a></h2>
-<p>Evaluate the guidance checkpoint on a held-out split, then compare its saved <code class="docutils literal notranslate"><span class="pre">diffusion_steps</span></code> and noise schedule with the base generator before using it for sampling.</p>
+<p>Check that validation loss decreases across timesteps and verify that <code class="docutils literal notranslate"><span class="pre">diffusion_steps</span></code>, <code class="docutils literal notranslate"><span class="pre">nu_arr</span></code>, and <code class="docutils literal notranslate"><span class="pre">norm_values</span></code> match the base generative checkpoint before plugging this model into Gradient Guidance.</p>
 </section>
 <section id="troubleshooting">
 <h2>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p>Unstable or meaningless guidance commonly indicates a mismatch in <code class="docutils literal notranslate"><span class="pre">diffusion_steps</span></code> or <code class="docutils literal notranslate"><span class="pre">nu_arr</span></code>.</p></li>
-<li><p>If training behaves like an ordinary regressor, confirm that the <code class="docutils literal notranslate"><span class="pre">guidance</span></code> task—not <code class="docutils literal notranslate"><span class="pre">regression</span></code>—was selected.</p></li>
-<li><p>If a target cannot be loaded, check <code class="docutils literal notranslate"><span class="pre">tasks.task_learn</span></code> against the dataset property names.</p></li>
+<li><p><strong>Unstable or noisy guidance at generation time:</strong> Almost always a mismatch in <code class="docutils literal notranslate"><span class="pre">diffusion_steps</span></code>, <code class="docutils literal notranslate"><span class="pre">nu_arr</span></code>, or <code class="docutils literal notranslate"><span class="pre">norm_values</span></code> relative to the base diffusion model.</p></li>
+<li><p><strong>Zero or NaN gradients with <code class="docutils literal notranslate"><span class="pre">guidance_esen</span></code>:</strong> Confirm <code class="docutils literal notranslate"><span class="pre">tasks.sphere_embedding_type</span></code> is <code class="docutils literal notranslate"><span class="pre">&quot;mlp&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;gaussian&quot;</span></code>.</p></li>
+<li><p><strong>Target not found:</strong> Check <code class="docutils literal notranslate"><span class="pre">tasks.task_learn</span></code> against the exact ASE row keys / CSV column names.</p></li>
 </ul>
 </section>
-<section id="next-steps-property-directed-generation">
-<h2>Next Steps: Property-Directed Generation<a class="headerlink" href="#next-steps-property-directed-generation" title="Link to this heading">¶</a></h2>
-<p>Once your time-aware guidance model is trained, you can use it with <strong>Gradient Guidance (GG)</strong> to steer the diffusion generation process towards molecules with specific properties.</p>
-<p>Learn how to configure your generative model to use this guidance model in <strong><a class="reference internal" href="07_property_directed.html"><span class="std std-doc">Tutorial 7: Property-Directed Generation (CFG/GG)</span></a></strong>.</p>
+<section id="next-steps">
+<h2>Next Steps<a class="headerlink" href="#next-steps" title="Link to this heading">¶</a></h2>
+<p>Deploy your time-aware guidance checkpoint with Gradient Guidance (GG) or hybrid CFG+GG in <strong><a class="reference internal" href="07_property_directed.html"><span class="std std-doc">Tutorial 7: Property-Directed Generation</span></a></strong>.</p>
 </section>
 </section>
 
@@ -754,7 +760,7 @@
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Tutorial 4: Fine-Tuning a Diffusion Model</div>
+                <div class="title">Tutorial 4: Fine-Tuning &amp; Adaptation</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -765,7 +771,7 @@
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Tutorial 2: Training a Regressor Model</div>
+                <div class="title">Tutorial 2: Training a Property Predictor (Regressor / Classifier)</div>
                 
               </div>
             </a>
@@ -773,7 +779,7 @@
         <div class="bottom-of-page">
           <div class="left-details">
             <div class="copyright">
-                Copyright &#169; 2025, pregHosh
+                Copyright &#169; 2025-2026, pregHosh
             </div>
             Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
             
@@ -818,18 +824,16 @@
             <ul>
 <li><a class="reference internal" href="#">Tutorial 3: Training a Time-Aware Guidance Model</a><ul>
 <li><a class="reference internal" href="#at-a-glance">At a Glance</a></li>
-<li><a class="reference internal" href="#configuration">Configuration</a></li>
+<li><a class="reference internal" href="#choosing-a-guidance-task-config">Choosing a Guidance Task Config</a></li>
 <li><a class="reference internal" href="#key-parameters-for-guidance">Key Parameters for Guidance</a><ul>
-<li><a class="reference internal" href="#essential-paths">Essential Paths</a></li>
-<li><a class="reference internal" href="#data-settings">Data Settings</a></li>
-<li><a class="reference internal" href="#guidance-task-hyperparameters">Guidance Task Hyperparameters</a></li>
-<li><a class="reference internal" href="#noise-injection-settings-the-key-difference">Noise Injection Settings (The Key Difference)</a></li>
+<li><a class="reference internal" href="#essential-paths-data-settings">Essential Paths &amp; Data Settings</a></li>
+<li><a class="reference internal" href="#architecture-noise-injection-settings">Architecture &amp; Noise-Injection Settings</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#putting-it-all-together">Putting It All Together</a></li>
 <li><a class="reference internal" href="#verify-the-result">Verify the Result</a></li>
 <li><a class="reference internal" href="#troubleshooting">Troubleshooting</a></li>
-<li><a class="reference internal" href="#next-steps-property-directed-generation">Next Steps: Property-Directed Generation</a></li>
+<li><a class="reference internal" href="#next-steps">Next Steps</a></li>
 </ul>
 </li>
 </ul>
@@ -848,5 +852,7 @@
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     </body>
 </html>

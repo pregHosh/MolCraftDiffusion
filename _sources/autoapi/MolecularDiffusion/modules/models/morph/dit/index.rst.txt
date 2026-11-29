@@ -1,0 +1,480 @@
+MolecularDiffusion.modules.models.morph.dit
+===========================================
+
+.. py:module:: MolecularDiffusion.modules.models.morph.dit
+
+.. autoapi-nested-parse::
+
+   Molecular Diffusion Transformer (DiT) backbone and wrapper for Morph.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.morph.dit.DiTBackboneWithHeads
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.morph.dit.DiTBackbone
+   MolecularDiffusion.modules.models.morph.dit.DiTBlock
+   MolecularDiffusion.modules.models.morph.dit.DiTEmbedding
+   MolecularDiffusion.modules.models.morph.dit.FinalLayer
+   MolecularDiffusion.modules.models.morph.dit.MorphDiTBackboneWithHeads
+   MolecularDiffusion.modules.models.morph.dit.ResidualCoordinateReadout
+   MolecularDiffusion.modules.models.morph.dit.SwiGLU
+   MolecularDiffusion.modules.models.morph.dit.SymmetricEdgeDecoder
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.morph.dit.modulate
+
+
+Module Contents
+---------------
+
+.. py:class:: DiTBackbone(d_input: int, d_cond: int, d_model: int = 512, out_node_nf: int = 256, out_edge_nf: int | None = None, num_layers: int = 8, nhead: int = 16, mlp_ratio: float = 4.0, in_edge_nf: int = 128, rbf_embedding_args: collections.abc.Mapping[str, Any] | None = None, pair_bias_hidden_dim: int = 32, pair_bias_all_layers: bool | None = None, pair_bias_mode: str | None = None, ffn_hidden_dim: int | None = None, ffn_multiple_of: int = 64, qk_norm: bool = True, edge_pair_dim: int | None = None, coordinate_output_init_std: float = 0.0, center_coordinate_output: bool = True, num_atom_types: int | None = 10, lora: collections.abc.Mapping[str, Any] | None = None)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Scalar DiT trunk with per-layer/head geometry scaling and LoRA.
+
+   Initialize Morph DiT backbone.
+
+
+   .. py:method:: decode(h: torch.Tensor, c: torch.Tensor, batch_idx: torch.Tensor, x: torch.Tensor, edge_index: tuple[torch.Tensor, torch.Tensor], e_embed: torch.Tensor, distance_embed: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]
+
+      Project final node latents, clean positions, and symmetric edges.
+
+
+
+   .. py:method:: enable_lora(*, rank: int = 8, alpha: float | None = None, dropout: float = 0.0, targets: tuple[str, ...] | list[str] = LORA_TARGETS, freeze_base: bool = True) -> int
+
+      Replace target Linears in every DiTBlock with ``LoRALinear``.
+
+
+
+   .. py:method:: encode(a_embed: torch.Tensor, x: torch.Tensor, cond: torch.Tensor, batch: torch.Tensor, node_counts: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]
+
+      Project packed node features and graph conditioning.
+
+
+
+   .. py:method:: forward(a_embed: torch.Tensor, x: torch.Tensor, cond: torch.Tensor, edge_index: tuple[torch.Tensor, torch.Tensor], e_embed: torch.Tensor, batch: torch.Tensor, max_seqlen: int, atom_types: torch.Tensor | None = None, node_counts: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]
+
+      Run packed DiT trunk returning ``(h, x_out, e_triu, full_map)``.
+
+
+
+   .. py:method:: merge_lora_() -> DiTBackbone
+
+      Merge all LoRA adapters into base weights in place.
+
+
+
+   .. py:method:: pair_bias_for_layer(pair_bias: torch.Tensor, index: int) -> torch.Tensor | None
+
+      Return scaled or shared pair bias for block ``index``.
+
+
+
+   .. py:method:: set_lora_trainable(trainable: bool = True) -> int
+
+      Toggle ``requires_grad`` on all LoRA low-rank matrices.
+
+
+
+   .. py:method:: train(mode: bool = True) -> DiTBackbone
+
+      Set training mode, unmerging any merged LoRA adapters first.
+
+
+
+   .. py:method:: unmerge_lora_() -> DiTBackbone
+
+      Unmerge all LoRA adapters back into separate adapter deltas.
+
+
+
+   .. py:attribute:: LORA_TARGETS
+      :value: ('qkv', 'proj', 'mlp.gate_value', 'mlp.out_proj')
+
+
+
+   .. py:attribute:: blocks
+
+
+   .. py:attribute:: cond_proj
+
+
+   .. py:attribute:: d_model
+      :value: 512
+
+
+
+   .. py:attribute:: edge_output
+
+
+   .. py:attribute:: final_layer
+
+
+   .. py:property:: has_lora
+      :type: bool
+
+
+      Return whether any ``LoRALinear`` adapters are installed.
+
+
+   .. py:attribute:: input_proj
+
+
+   .. py:attribute:: node_out
+      :type:  torch.nn.Module
+
+
+   .. py:attribute:: out_edge_nf
+      :value: 256
+
+
+
+   .. py:attribute:: out_node_nf
+      :value: 256
+
+
+
+   .. py:attribute:: pair_bias
+
+
+   .. py:attribute:: pair_bias_all_layers
+      :value: True
+
+
+
+   .. py:attribute:: pair_bias_mode
+      :value: ''
+
+
+
+   .. py:attribute:: pos_embedding
+
+
+   .. py:attribute:: pos_out
+
+
+   .. py:attribute:: rbf_embedding
+
+
+.. py:class:: DiTBlock(hidden_dim: int, num_heads: int, mlp_ratio: float = 4.0, ffn_hidden_dim: int | None = None, ffn_multiple_of: int = 64, qk_norm: bool = True)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   adaLN-Zero transformer block with QK RMSNorm and SwiGLU FFN.
+
+   Initialize attention, QK norm, SwiGLU, and adaLN-Zero layers.
+
+
+   .. py:method:: forward(x: torch.Tensor, c: torch.Tensor, batch_idx: torch.Tensor, cu_seqlens: torch.Tensor, max_seqlen: int, pair_bias: torch.Tensor | None = None, atom_mask: torch.Tensor | None = None, dense_slot: torch.Tensor | None = None, *, normalized_attention_input: torch.Tensor | None = None) -> torch.Tensor
+
+      Apply conditioned packed self-attention and gated SwiGLU update.
+
+
+
+   .. py:attribute:: adaLN_modulation
+
+
+   .. py:attribute:: geometry_scale
+      :type:  torch.nn.Parameter
+
+
+   .. py:attribute:: head_dim
+
+
+   .. py:attribute:: hidden_dim
+
+
+   .. py:attribute:: k_norm
+
+
+   .. py:attribute:: mlp
+
+
+   .. py:attribute:: norm1
+
+
+   .. py:attribute:: norm2
+
+
+   .. py:attribute:: num_heads
+
+
+   .. py:attribute:: proj
+
+
+   .. py:attribute:: q_norm
+
+
+   .. py:attribute:: qkv
+
+
+.. py:class:: DiTEmbedding(atom_type_embedding_args: collections.abc.Mapping[str, Any] | MolecularDiffusion.modules.models.morph.layers.Embedding, edge_type_embedding_args: collections.abc.Mapping[str, Any] | MolecularDiffusion.modules.models.morph.layers.Embedding, time_embedding_args: collections.abc.Mapping[str, Any] | MolecularDiffusion.modules.models.morph.layers.TimeEmbedding, node_count_embedding_args: collections.abc.Mapping[str, Any] | MolecularDiffusion.modules.models.morph.layers.ExtrapolatableCountEmbedding, incident_bond_embedding: bool = False)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Input embedding module for atom, edge, time, and node-count channels.
+
+   Initialize token and graph-conditioning embeddings.
+
+
+   .. py:method:: forward(mols: MolecularDiffusion.modules.models.morph.vocab.ChemBatch, t: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]
+
+      Return ``(a_embed, e_embed, cond)``.
+
+
+
+   .. py:attribute:: atom_type_embedding
+
+
+   .. py:attribute:: edge_type_embedding
+
+
+   .. py:attribute:: incident_bond_projection
+      :type:  torch.nn.Linear | None
+      :value: None
+
+
+
+   .. py:attribute:: node_count_embedding
+
+
+   .. py:attribute:: time_embedding
+
+
+.. py:class:: FinalLayer(hidden_dim: int, out_dim: int)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Final adaLN-conditioned projection in packed node layout.
+
+   Initialize non-affine LayerNorm, projection, and adaLN.
+
+
+   .. py:method:: forward(x: torch.Tensor, c: torch.Tensor, batch_idx: torch.Tensor) -> torch.Tensor
+
+      Modulate normalized node features with graph conditioning ``c``.
+
+
+
+   .. py:attribute:: adaLN_modulation
+
+
+   .. py:attribute:: linear
+
+
+   .. py:attribute:: norm_final
+
+
+.. py:class:: MorphDiTBackboneWithHeads(atom_type_embedding_args: collections.abc.Mapping[str, Any] | MolecularDiffusion.modules.models.morph.layers.Embedding, edge_type_embedding_args: collections.abc.Mapping[str, Any] | MolecularDiffusion.modules.models.morph.layers.Embedding, time_embedding_args: collections.abc.Mapping[str, Any] | MolecularDiffusion.modules.models.morph.layers.TimeEmbedding, node_count_embedding_args: collections.abc.Mapping[str, Any] | MolecularDiffusion.modules.models.morph.layers.ExtrapolatableCountEmbedding, backbone_model_args: collections.abc.Mapping[str, Any] | torch.nn.Module, heads_args: collections.abc.Mapping[str, Any] | MolecularDiffusion.modules.models.morph.heads.MultiHeadModule, insertion_head_args: collections.abc.Mapping[str, Any] | torch.nn.Module, ins_edge_head_args: collections.abc.Mapping[str, Any] | MolecularDiffusion.modules.models.morph.heads.InsertionEdgeHead, incident_bond_embedding: bool = False)
+
+   Bases: :py:obj:`MolecularDiffusion.modules.models.morph.heads.InsertionEdgePredictorMixin`, :py:obj:`torch.nn.Module`
+
+
+   Complete Morph model: DiTEmbedding -> DiTBackbone -> Readout Heads.
+
+   Initialize Morph DiT backbone and multi-task readout heads.
+
+
+   .. py:method:: embed_inputs(mols_t: MolecularDiffusion.modules.models.morph.vocab.ChemBatch, t: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]
+
+      Embed molecular tokens and graph conditioning.
+
+
+
+   .. py:method:: forward(mols_t: MolecularDiffusion.modules.models.morph.vocab.ChemBatch, t: torch.Tensor, max_seqlen: int | None = None) -> dict[str, Any]
+
+      Run forward pass through Embedding -> DiTBackbone -> Heads.
+
+
+
+   .. py:method:: freeze_pretrained() -> int
+
+      Freeze pretrained weights while leaving LoRA adapters trainable.
+
+
+
+   .. py:method:: initialize_output_priors(distributions: MolecularDiffusion.modules.models.morph.vocab.Distributions) -> None
+
+      Initialize categorical head biases from empirical distributions.
+
+
+
+   .. py:method:: output_head_modules() -> tuple[torch.nn.Module, ...]
+
+      Return task prediction heads including coordinate readout.
+
+
+
+   .. py:method:: set_output_heads_trainable(trainable: bool = True) -> int
+
+      Toggle ``requires_grad`` on all output heads.
+
+
+
+   .. py:property:: T
+      :type: int
+
+
+      Alias for ``fm_num_timesteps`` for ``GenerativeEvalCallback``.
+
+
+   .. py:attribute:: backbone
+
+
+   .. py:attribute:: embedding_backbone
+
+
+   .. py:attribute:: exact_schedule_integration
+      :type:  bool
+      :value: True
+
+
+
+   .. py:attribute:: fm_num_timesteps
+      :type:  int
+      :value: 100
+
+
+
+   .. py:attribute:: heads
+
+
+   .. py:attribute:: ins_edge_head
+
+
+   .. py:attribute:: ins_noise_scale
+      :type:  float
+      :value: 0.65
+
+
+
+   .. py:attribute:: insertion_head
+
+
+   .. py:attribute:: max_atoms
+      :type:  int
+      :value: 82
+
+
+
+   .. py:attribute:: renoise_insertions
+      :type:  bool
+      :value: True
+
+
+
+   .. py:attribute:: time_strategy
+      :type:  str
+      :value: 'log'
+
+
+
+.. py:class:: ResidualCoordinateReadout(input_dim: int, hidden_dim: int, output_init_std: float = 0.0, center_output: bool = True)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Predict residual clean coordinates and center per graph.
+
+   Initialize RMSNorm, hidden SiLU projection, and output head.
+
+
+   .. py:method:: forward(h: torch.Tensor, x_t: torch.Tensor, batch: torch.Tensor, num_graphs: int) -> torch.Tensor
+
+      Predict clean coordinates with optional per-graph centering.
+
+
+
+   .. py:attribute:: center_output
+      :value: True
+
+
+
+   .. py:attribute:: hidden
+
+
+   .. py:attribute:: norm
+
+
+   .. py:attribute:: output
+
+
+.. py:class:: SwiGLU(in_features: int, hidden_features: int)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Fused SwiGLU feed-forward network.
+
+   Initialize gate/value and output projections.
+
+
+   .. py:method:: forward(x: torch.Tensor) -> torch.Tensor
+
+      Apply SiLU-gated feed-forward projection.
+
+
+
+   .. py:attribute:: gate_value
+
+
+   .. py:attribute:: hidden_features
+
+
+   .. py:attribute:: in_features
+
+
+   .. py:attribute:: out_proj
+
+
+.. py:class:: SymmetricEdgeDecoder(node_dim: int, edge_dim: int, distance_dim: int, output_dim: int, pair_dim: int)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Decode undirected edges from DeepSets-style symmetric pair features.
+
+   Initialize node projection and symmetric pair decoder MLP.
+
+
+   .. py:method:: forward(h: torch.Tensor, edge_index: tuple[torch.Tensor, torch.Tensor], edge_embed: torch.Tensor, distance_embed: torch.Tensor) -> torch.Tensor
+
+      Decode symmetric edge features on upper-triangular edges.
+
+
+
+   .. py:attribute:: node_proj
+
+
+   .. py:attribute:: output
+
+
+.. py:function:: modulate(x: torch.Tensor, shift: torch.Tensor, scale: torch.Tensor, batch_idx: torch.Tensor) -> torch.Tensor
+
+   Apply graph-level adaptive modulation to packed node features.
+
+
+.. py:data:: DiTBackboneWithHeads
+

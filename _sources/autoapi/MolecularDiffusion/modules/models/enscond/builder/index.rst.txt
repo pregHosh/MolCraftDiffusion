@@ -1,0 +1,121 @@
+MolecularDiffusion.modules.models.enscond.builder
+=================================================
+
+.. py:module:: MolecularDiffusion.modules.models.enscond.builder
+
+.. autoapi-nested-parse::
+
+   Graph tensor utilities and RDKit molecule builder for EnsCond.
+
+   Ported from upstream ``enscondflow/util/functional.py``,
+   ``enscondflow/util/rdkit/convert.py``, and ``enscondflow/eval/builder.py``
+   (MIT, commit ``5d557afd61875182d30e4cdfb121951ad7c0fd1c``), without
+   ``more_itertools`` and with worker counts capped at ``OMP_NUM_THREADS`` (<= 4).
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.enscond.builder.MolBuilder
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.enscond.builder.adj_from_edges
+   MolecularDiffusion.modules.models.enscond.builder.adj_from_node_mask
+   MolecularDiffusion.modules.models.enscond.builder.bonds_from_adj
+   MolecularDiffusion.modules.models.enscond.builder.cleanup_bonds
+   MolecularDiffusion.modules.models.enscond.builder.mol_from_atoms
+   MolecularDiffusion.modules.models.enscond.builder.mol_from_smiles
+   MolecularDiffusion.modules.models.enscond.builder.mol_is_valid
+   MolecularDiffusion.modules.models.enscond.builder.one_hot_encode_tensor
+   MolecularDiffusion.modules.models.enscond.builder.pad_arrays
+   MolecularDiffusion.modules.models.enscond.builder.pad_tensors
+   MolecularDiffusion.modules.models.enscond.builder.smiles_from_mol
+
+
+Module Contents
+---------------
+
+.. py:class:: MolBuilder
+
+   Decode ``EnsCond`` tensor predictions into RDKit ``Mol`` objects.
+
+
+   .. py:method:: mols_from_smiles(smiles: list[str], preserve_hs: bool = False, n_workers: int | None = None, batch_size: int = 1000) -> list[rdkit.Chem.rdchem.Mol | None]
+      :staticmethod:
+
+
+      Parse a batch of SMILES strings into RDKit molecules.
+
+
+
+   .. py:method:: mols_from_tensors(atom_dists: torch.Tensor, bond_dists: torch.Tensor | None = None, coords: torch.Tensor | None = None, mask: torch.Tensor | None = None, sanitise: bool = True, n_workers: int | None = None, batch_size: int = 100) -> list[rdkit.Chem.rdchem.Mol | None]
+      :staticmethod:
+
+
+      Convert batched ``(atomics, bonds, coords, mask)`` to RDKit mols.
+
+
+
+.. py:function:: adj_from_edges(edge_indices: torch.Tensor, edge_types: torch.Tensor, n_nodes: int, symmetric: bool = False) -> torch.Tensor
+
+   Materialize dense ``[n_nodes, n_nodes]`` adjacency from sparse edges.
+
+
+.. py:function:: adj_from_node_mask(node_mask: torch.Tensor, self_connect: bool = False) -> torch.Tensor
+
+   Build binary ``[B, N, N]`` pair mask from ``node_mask [B, N]``.
+
+
+.. py:function:: bonds_from_adj(adj_matrix: torch.Tensor, upper_tri: bool = True) -> torch.Tensor
+
+   Extract ``[E, 3]`` or ``[B, E, 3]`` upper-triangular non-zero bonds.
+
+
+.. py:function:: cleanup_bonds(indices: torch.Tensor, types: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]
+
+   Canonicalize ``(indices [E, 2], types [E])`` to upper-triangular.
+
+
+.. py:function:: mol_from_atoms(atomics: numpy.ndarray, bonds: numpy.ndarray | None, coords: numpy.ndarray | None = None, charges: numpy.ndarray | None = None, sanitise: bool = True) -> rdkit.Chem.rdchem.Mol | None
+
+   Build an RDKit ``Mol`` from atomic numbers, 10-class bonds, coords.
+
+
+.. py:function:: mol_from_smiles(smiles: str | None, preserve_hs: bool = True, embed_hs: bool = False) -> rdkit.Chem.rdchem.Mol | None
+
+   Parse ``smiles`` into an RDKit ``Mol`` or ``None``.
+
+
+.. py:function:: mol_is_valid(mol: rdkit.Chem.rdchem.Mol | None, with_hs: bool = True, connected: bool = True) -> bool
+
+   Return True if ``mol`` sanitizes and (optionally) has 1 fragment.
+
+
+.. py:function:: one_hot_encode_tensor(indices: torch.Tensor, vocab_size: int) -> torch.Tensor
+
+   One-hot encode integer ``indices`` into ``[*, vocab_size]``.
+
+
+.. py:function:: pad_arrays(arrays: list[numpy.ndarray]) -> numpy.ndarray
+
+   Zero-pad a list of variable-length numpy arrays into ``[B, L, *]``.
+
+
+.. py:function:: pad_tensors(tensors: list[torch.Tensor]) -> torch.Tensor
+
+   Zero-pad variable-length tensors along dim 0 into ``[B, L, *]``.
+
+
+.. py:function:: smiles_from_mol(mol: rdkit.Chem.rdchem.Mol | None, canonical: bool = True, explicit_hs: bool = False) -> str | None
+
+   Return SMILES string for ``mol`` or ``None`` on failure.
+
+

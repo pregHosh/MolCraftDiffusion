@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Tutorial 8: Prediction and Evaluation Modes" href="08_eval_predict.html"><link rel="prev" title="Tutorial 6: Structure-Guided Generation" href="06_structure_guided.html">
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Tutorial 8: Prediction &amp; Evaluation Modes" href="08_eval_predict.html"><link rel="prev" title="Tutorial 6: Structure-Guided Generation" href="06_structure_guided.html">
         <link rel="canonical" href="https://preghosh.github.io/MolCraftDiffusion/tutorials/07_property_directed.html">
         <link rel="prefetch" href="../_static/logo.png" as="image">
 
@@ -15,7 +15,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=e7d56144" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=e473de32" />
     
     
 
@@ -24,26 +24,38 @@
   body {
     --color-code-background: #f2f2f2;
   --color-code-foreground: #1e1e1e;
-  --color-brand-primary: #4A90D9;
-  --color-brand-content: #4A90D9;
-  --font-stack: Inter, sans-serif;
-  --font-stack--monospace: JetBrains Mono, monospace;
+  --color-brand-primary: #3A94D8;
+  --color-brand-content: #2E7DB8;
+  --color-admonition-title--note: #3A94D8;
+  --color-admonition-title-background--note: rgba(58, 148, 216, 0.12);
+  --color-admonition-title--tip: #1F9D7A;
+  --color-admonition-title-background--tip: rgba(31, 157, 122, 0.12);
+  --font-stack: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-stack--monospace: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
   
   }
   @media not print {
     body[data-theme="dark"] {
       --color-code-background: #202020;
   --color-code-foreground: #d0d0d0;
-  --color-brand-primary: #6BAAD9;
-  --color-brand-content: #6BAAD9;
+  --color-brand-primary: #6BB6EB;
+  --color-brand-content: #7CC0EE;
+  --color-admonition-title--note: #6BB6EB;
+  --color-admonition-title-background--note: rgba(107, 182, 235, 0.14);
+  --color-admonition-title--tip: #4AC4A0;
+  --color-admonition-title-background--tip: rgba(74, 196, 160, 0.14);
   
     }
     @media (prefers-color-scheme: dark) {
       body:not([data-theme="light"]) {
         --color-code-background: #202020;
   --color-code-foreground: #d0d0d0;
-  --color-brand-primary: #6BAAD9;
-  --color-brand-content: #6BAAD9;
+  --color-brand-primary: #6BB6EB;
+  --color-brand-content: #7CC0EE;
+  --color-admonition-title--note: #6BB6EB;
+  --color-admonition-title-background--note: rgba(107, 182, 235, 0.14);
+  --color-admonition-title--tip: #4AC4A0;
+  --color-admonition-title-background--tip: rgba(74, 196, 160, 0.14);
   
       }
     }
@@ -210,6 +222,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../architectures.html">Model Architectures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_templates.html">Configuration Templates</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Model Zoo</span></p>
 <ul>
@@ -223,35 +236,24 @@
 <li class="toctree-l1"><a class="reference internal" href="../model_zoo/data.html">Using Zoo Datasets</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../model_zoo/registering.html">Registering Your Own Model</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<p class="caption" role="heading"><span class="caption-text">Tutorials &amp; Guides</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">Tutorials</a><input aria-label="Toggle navigation of Tutorials" checked="" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="00_data_preparation.html">Tutorial 0: Data Preparation &amp; Management</a></li>
-<li class="toctree-l2"><a class="reference internal" href="01_training_diffusion.html">Tutorial 1: Training a Diffusion Model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="02_training_regressor.html">Tutorial 2: Training a Regressor Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="01_training_diffusion.html">Tutorial 1: Training a Diffusion &amp; Generative Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="02_training_regressor.html">Tutorial 2: Training a Property Predictor (Regressor / Classifier)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="03_training_guidance.html">Tutorial 3: Training a Time-Aware Guidance Model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="04_finetuning.html">Tutorial 4: Fine-Tuning a Diffusion Model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="05_generation_overview.html">Tutorial 5: Molecule Generation Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="04_finetuning.html">Tutorial 4: Fine-Tuning &amp; Adaptation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="05_generation_overview.html">Tutorial 5: Generation Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="06_structure_guided.html">Tutorial 6: Structure-Guided Generation</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Tutorial 7: Property-Directed Generation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="08_eval_predict.html">Tutorial 8: Prediction and Evaluation Modes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="08_eval_predict.html">Tutorial 8: Prediction &amp; Evaluation Modes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="09_analyze.html">Tutorial 9: Analyse Module - 3D Molecular Structure Analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="10_generation_sweeps.html">Tutorial 10: Generation Parameter Sweeps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="11_zoo_and_multi_arch.html">Tutorial 11: Model Zoo &amp; Multi-Architecture Workflows</a></li>
 </ul>
 </li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Applications</span></p>
-<ul>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../applications/index.html">Applications</a><input aria-label="Toggle navigation of Applications" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="../applications/local_chemical_space.html">Application: Local Chemical Space Exploration</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../applications/library_design.html">Application: Library Design with Structure-Directed Generation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../applications/inverse_design.html">Application: Inverse Design</a></li>
-</ul>
-</li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
-<ul>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../workflows/index.html">Workflows</a><input aria-label="Toggle navigation of Workflows" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../workflows/index.html">Workflows</a><input aria-label="Toggle navigation of Workflows" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/generate_and_filter.html">Workflow Example: Generate and Filter</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/transfer_learning.html">Workflow Example: Transfer Learning and Generate</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/conditioned_generation.html">Workflow Example: Conditioned Generation</a></li>
@@ -259,12 +261,14 @@
 <li class="toctree-l2"><a class="reference internal" href="../workflows/visualization.html">Workflow: Visualise the Generated Chemical Space</a></li>
 </ul>
 </li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../applications/index.html">Applications</a><input aria-label="Toggle navigation of Applications" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../applications/local_chemical_space.html">Application: Local Chemical Space Exploration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../applications/library_design.html">Application: Library Design with Structure-Directed Generation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../applications/inverse_design.html">Application: Inverse Design</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Configuration Templates</span></p>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../config_templates.html">Configuration Templates</a></li>
+</li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api.html">API Reference</a><input aria-label="Toggle navigation of API Reference" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../autoapi/MolecularDiffusion/index.html">MolecularDiffusion</a><input aria-label="Toggle navigation of MolecularDiffusion" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -340,6 +344,7 @@
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/diffpharma_data/index.html">MolecularDiffusion.data.integrations.diffpharma_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/diffpharma_prep/index.html">MolecularDiffusion.data.integrations.diffpharma_prep</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/diffsbdd_data/index.html">MolecularDiffusion.data.integrations.diffsbdd_data</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/enscond_data/index.html">MolecularDiffusion.data.integrations.enscond_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/goflow_data/index.html">MolecularDiffusion.data.integrations.goflow_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/kgdiff_data/index.html">MolecularDiffusion.data.integrations.kgdiff_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/oareactdiff_data/index.html">MolecularDiffusion.data.integrations.oareactdiff_data</a></li>
@@ -530,10 +535,10 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section id="tutorial-7-property-directed-generation">
+          <section class="tex2jax_ignore mathjax_ignore" id="tutorial-7-property-directed-generation">
 <h1>Tutorial 7: Property-Directed Generation<a class="headerlink" href="#tutorial-7-property-directed-generation" title="Link to this heading">¶</a></h1>
 <blockquote>
-<div><p><strong>Prerequisites:</strong> <a class="reference internal" href="05_generation_overview.html"><span class="std std-doc">Tutorial 5 — Generation Overview</span></a> (plus a guidance model from <a class="reference internal" href="02_training_regressor.html"><span class="std std-doc">Tutorial 2</span></a>/<a class="reference internal" href="03_training_guidance.html"><span class="std std-doc">Tutorial 3</span></a> for GG) · <strong>You’ll learn:</strong> CFG, Gradient Guidance, and hybrid guidance · <strong>Next:</strong> <a class="reference internal" href="08_eval_predict.html"><span class="std std-doc">Tutorial 8 — Predict &amp; Evaluate</span></a></p>
+<div><p><strong>Prerequisites:</strong> <a class="reference internal" href="05_generation_overview.html"><span class="std std-doc">Tutorial 5 — Generation Overview</span></a> (plus a guidance model from <a class="reference internal" href="03_training_guidance.html"><span class="std std-doc">Tutorial 3</span></a> for GG) · <strong>You’ll learn:</strong> Classifier-Free Guidance (CFG), Gradient Guidance (GG), hybrid CFG+GG, and zero-retraining Bandpass CFG · <strong>Next:</strong> <a class="reference internal" href="08_eval_predict.html"><span class="std std-doc">Tutorial 8 — Predict &amp; Evaluate</span></a></p>
 </div></blockquote>
 <section id="at-a-glance">
 <h2>At a Glance<a class="headerlink" href="#at-a-glance" title="Link to this heading">¶</a></h2>
@@ -546,47 +551,45 @@
 </thead>
 <tbody>
 <tr class="row-even"><td class="text-left"><p><strong>Objective</strong></p></td>
-<td class="text-left"><p>Bias generated molecules towards specified property values.</p></td>
+<td class="text-left"><p>Bias generated 3D molecules towards specified scalar or multi-property targets.</p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><strong>You need</strong></p></td>
-<td class="text-left"><p>A condition-aware base checkpoint and, for gradient guidance, a schedule-compatible guidance checkpoint.</p></td>
+<td class="text-left"><p>A condition-aware base checkpoint (for CFG) and/or a schedule-compatible guidance checkpoint (for GG).</p></td>
 </tr>
 <tr class="row-even"><td class="text-left"><p><strong>Main command</strong></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">generate</span> <span class="pre">my_cfg.yaml</span></code> (or the GG/hybrid config)</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">generate</span> <span class="pre">my_cfg.yaml</span></code> (or GG / hybrid / Bandpass CFG config)</p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><strong>Success looks like</strong></p></td>
-<td class="text-left"><p>Generated XYZ files are produced and downstream predictions shift towards the requested targets.</p></td>
+<td class="text-left"><p>Generated structures shift towards target property values while maintaining high structural validity.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>This tutorial covers advanced generation techniques that steer the process towards desired chemical properties.</p>
+<p>This tutorial covers four property-directed generation methods available through <code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">generate</span></code>:</p>
+<figure class="align-default" id="id2">
+<img alt="Property-directed generation landscape under CFG, Gradient Guidance, and Bandpass CFG" class="mc-figure" src="../_images/property_guidance_landscape.png" />
+<figcaption>
+<p><span class="caption-text">Property-directed steering shifts generated 3D molecules from the unguided prior into a target window or linear polytope (<span class="math notranslate nohighlight">\(Ay \le b\)</span>) using Classifier-Free Guidance (CFG), Gradient Guidance (<span class="math notranslate nohighlight">\(\nabla f(y)\)</span>), and Bandpass CFG physical-strain gating.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<ol class="arabic simple">
+<li><p><strong>Classifier-Free Guidance (CFG)</strong> — amplifies learned conditional distributions (including negative prompting and scheduled scales).</p></li>
+<li><p><strong>Gradient Guidance (GG)</strong> — steers sampling using gradients from an external time-aware guidance model (<a class="reference internal" href="03_training_guidance.html"><span class="std std-doc">Tutorial 3</span></a>).</p></li>
+<li><p><strong>Hybrid CFG + GG</strong> — combines both signals simultaneously (<code class="docutils literal notranslate"><span class="pre">guidance_ver:</span> <span class="pre">&quot;cfg_gg&quot;</span></code>).</p></li>
+<li><p><strong>Zero-Retraining Bandpass CFG (<code class="docutils literal notranslate"><span class="pre">gen_bandpass_cfg</span></code>)</strong> — strided DDPM + late-step unguided denoising + physical strain gating + Early-Accept Best-of-<span class="math notranslate nohighlight">\(K\)</span> for frozen CFG checkpoints.</p></li>
+</ol>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
-<p><strong>Guidance models must match the base diffusion model.</strong> For Gradient Guidance (GG) and hybrid CFG/GG, the guidance model must be trained with the <strong>same <code class="docutils literal notranslate"><span class="pre">diffusion_steps</span></code> and polynomial noise schedule (<code class="docutils literal notranslate"><span class="pre">nu_arr</span></code>)</strong> as the base diffusion model. A mismatch means the guidance model receives noise levels it was never trained on, producing erratic or broken gradients. Check that <code class="docutils literal notranslate"><span class="pre">diffusion_steps</span></code> and <code class="docutils literal notranslate"><span class="pre">nu_arr</span></code> in your guidance config match the base model’s training config exactly.</p>
+<p><strong>Guidance models must match the base diffusion model.</strong> For Gradient Guidance (GG) and hybrid CFG+GG, the guidance checkpoint must share the <strong>same <code class="docutils literal notranslate"><span class="pre">diffusion_steps</span></code>, polynomial noise schedule (<code class="docutils literal notranslate"><span class="pre">nu_arr</span></code>), and <code class="docutils literal notranslate"><span class="pre">norm_values</span></code></strong> as the base generator. A schedule mismatch feeds out-of-distribution noise levels into the guidance head and yields erratic gradients.</p>
 </div>
 </section>
-<section id="contents">
-<h2>Contents<a class="headerlink" href="#contents" title="Link to this heading">¶</a></h2>
-<ol class="arabic simple">
-<li><p><strong>Introduction</strong>: The concept of directing generation with external models or guidance schemes.</p></li>
-<li><p><strong>Classifier-Free Guidance (CFG)</strong>: How to use CFG to amplify the effect of training conditions.</p></li>
-<li><p><strong>Gradient Guidance (GG)</strong>: How to use a trained regressor model (from Tutorial 2) to guide generation towards a specific property value.</p></li>
-<li><p><strong>Hybrid CFG/GG Guidance</strong>: How to combine both CFG and GG for multi-objective guidance.</p></li>
-</ol>
-</section>
 <hr class="docutils" />
-<section id="introduction">
-<h2>1. Introduction<a class="headerlink" href="#introduction" title="Link to this heading">¶</a></h2>
-<p>Property-directed generation allows you to guide the diffusion model to generate molecules with specific desired properties. This is achieved by providing an additional signal to the model during the sampling process. This tutorial covers three main techniques for property-directed generation. You can create your experiment configuration files in any directory, as the base templates are bundled with the package.</p>
-</section>
 <section id="classifier-free-guidance-cfg">
-<h2>2. Classifier-Free Guidance (CFG)<a class="headerlink" href="#classifier-free-guidance-cfg" title="Link to this heading">¶</a></h2>
-<p>Classifier-Free Guidance is a technique that amplifies the learned conditional distribution of the diffusion model. It uses two forward passes of the model: one with the condition and one without. The difference between the two outputs is then used to guide the generation process.</p>
-<section id="configuration">
-<h3>Configuration<a class="headerlink" href="#configuration" title="Link to this heading">¶</a></h3>
-<p>The configuration for CFG typically inherits from the <code class="docutils literal notranslate"><span class="pre">interference:</span> <span class="pre">gen_cfg</span></code> template.</p>
-<p>The <code class="docutils literal notranslate"><span class="pre">gen_cfg</span></code> template already sets these; override only what you need. Note which keys live at the <code class="docutils literal notranslate"><span class="pre">interference</span></code> top level vs. inside <code class="docutils literal notranslate"><span class="pre">condition_configs</span></code>.</p>
+<span id="1-classifier-free-guidance-cfg"></span><h2>1. Classifier-Free Guidance (CFG)<a class="headerlink" href="#classifier-free-guidance-cfg" title="Link to this heading">¶</a></h2>
+<p>CFG runs two denoiser passes per step — conditional and unconditional (or negative-prompted) — and extrapolates along their difference. It requires a base model trained with <code class="docutils literal notranslate"><span class="pre">tasks.condition_names</span></code> and <code class="docutils literal notranslate"><span class="pre">tasks.context_mask_rate</span> <span class="pre">&gt;</span> <span class="pre">0</span></code> (<a class="reference internal" href="01_training_diffusion.html"><span class="std std-doc">Tutorial 1</span></a> / <a class="reference internal" href="04_finetuning.html"><span class="std std-doc">Tutorial 4</span></a>).</p>
+<p><em>(For plain conditional sampling without CFG amplification, use <code class="docutils literal notranslate"><span class="pre">interference:</span> <span class="pre">gen_conditional</span></code> or set <code class="docutils literal notranslate"><span class="pre">task_type:</span> <span class="pre">conditional</span></code>.)</em></p>
+<section id="key-parameters">
+<h3>Key Parameters<a class="headerlink" href="#key-parameters" title="Link to this heading">¶</a></h3>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -598,206 +601,279 @@
 <tbody>
 <tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">task_type</span></code></p></td>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">interference</span></code></p></td>
-<td class="text-left"><p>Must be <code class="docutils literal notranslate"><span class="pre">cfg</span></code> (the template sets this — setting <code class="docutils literal notranslate"><span class="pre">conditional</span></code> instead disables CFG and runs plain conditional sampling).</p></td>
-</tr>
-<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">target_values</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">interference</span></code></p></td>
-<td class="text-left"><p>A list of positive target values for the properties in <code class="docutils literal notranslate"><span class="pre">property_names</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">negative_target_values</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">interference</span></code></p></td>
-<td class="text-left"><p>(Optional) A list used as a “negative prompt” — the model is guided <em>away</em> from these values. Note the plural key, and that it sits at the <code class="docutils literal notranslate"><span class="pre">interference</span></code> top level, <strong>not</strong> in <code class="docutils literal notranslate"><span class="pre">condition_configs</span></code>.</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">cfg</span></code> (set automatically by <code class="docutils literal notranslate"><span class="pre">gen_cfg</span></code>).</p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">property_names</span></code></p></td>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">interference</span></code></p></td>
-<td class="text-left"><p>A list of property names the model was trained on.</p></td>
+<td class="text-left"><p>Property names matching the checkpoint’s <code class="docutils literal notranslate"><span class="pre">condition_names</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">target_values</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">interference</span></code></p></td>
+<td class="text-left"><p>Positive target values corresponding to <code class="docutils literal notranslate"><span class="pre">property_names</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">negative_target_values</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">interference</span></code></p></td>
+<td class="text-left"><p><em>(Optional)</em> Negative prompt values to steer <em>away</em> from. Must be at the <code class="docutils literal notranslate"><span class="pre">interference</span></code> top level (not inside <code class="docutils literal notranslate"><span class="pre">condition_configs</span></code>).</p></td>
 </tr>
 <tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">cfg_scale</span></code></p></td>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">condition_configs</span></code></p></td>
-<td class="text-left"><p>Strength of the guidance; higher pushes harder towards the target properties.</p></td>
+<td class="text-left"><p>Guidance strength; higher pushes harder towards <code class="docutils literal notranslate"><span class="pre">target_values</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">cfg_scale_schedule</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">condition_configs</span></code></p></td>
+<td class="text-left"><p><em>(Optional, PyG DDPM/FM)</em> <code class="docutils literal notranslate"><span class="pre">&quot;linear&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;cosine&quot;</span></code> schedule over denoising time.</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">extra_sum_projection</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">condition_configs</span></code></p></td>
+<td class="text-left"><p><em>(Optional, PyG DDPM)</em> <code class="docutils literal notranslate"><span class="pre">{extra_index,</span> <span class="pre">target}</span></code> to enforce an exact total formal-charge sum.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 </section>
 <section id="example-my-cfg-yaml">
-<h3>Example <code class="docutils literal notranslate"><span class="pre">my_cfg.yaml</span></code><a class="headerlink" href="#example-my-cfg-yaml" title="Link to this heading">¶</a></h3>
+<span id="example-my_cfgyaml"></span><h3>Example <code class="docutils literal notranslate"><span class="pre">my_cfg.yaml</span></code><a class="headerlink" href="#example-my-cfg-yaml" title="Link to this heading">¶</a></h3>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">defaults</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">tasks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">diffusion</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">interference</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gen_cfg</span><span class="w"> </span><span class="c1"># Base template bundled with package</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">interference</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gen_cfg</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">_self_</span>
 
-<span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"akatsuki"</span>
+<span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"my_cfg_run"</span>
 <span class="nt">chkpt_directory</span><span class="p">:</span><span class="w"> </span><span class="s">"models/edm_formed_s1t1/"</span>
-<span class="nt">atom_vocab</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">H</span><span class="p p-Indicator">,</span><span class="nv">B</span><span class="p p-Indicator">,</span><span class="nv">C</span><span class="p p-Indicator">,</span><span class="nv">N</span><span class="p p-Indicator">,</span><span class="nv">O</span><span class="p p-Indicator">,</span><span class="nv">F</span><span class="p p-Indicator">,</span><span class="nv">Al</span><span class="p p-Indicator">,</span><span class="nv">Si</span><span class="p p-Indicator">,</span><span class="nv">P</span><span class="p p-Indicator">,</span><span class="nv">S</span><span class="p p-Indicator">,</span><span class="nv">Cl</span><span class="p p-Indicator">,</span><span class="nv">As</span><span class="p p-Indicator">,</span><span class="nv">Se</span><span class="p p-Indicator">,</span><span class="nv">Br</span><span class="p p-Indicator">,</span><span class="nv">I</span><span class="p p-Indicator">,</span><span class="nv">Hg</span><span class="p p-Indicator">,</span><span class="nv">Bi</span><span class="p p-Indicator">]</span>
-<span class="nt">diffusion_steps</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">600</span>
+<span class="nt">atom_vocab</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">H</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">B</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">C</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">N</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">O</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">F</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Al</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Si</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">P</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">S</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Cl</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">As</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Se</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Br</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">I</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Hg</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Bi</span><span class="p p-Indicator">]</span>
 <span class="nt">seed</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">9</span>
 
 <span class="nt">interference</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">num_generate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100</span>
-<span class="w">  </span><span class="nt">target_values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">3</span><span class="p p-Indicator">,</span><span class="nv">1.5</span><span class="p p-Indicator">]</span>
-<span class="w">  </span><span class="nt">negative_target_values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">1.0</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">3.0</span><span class="p p-Indicator">]</span><span class="w">  </span><span class="c1"># top-level: push away from S1=1.0, T1=3.0</span>
+<span class="w">  </span><span class="nt">target_values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">3.0</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">1.5</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="nt">negative_target_values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">1.0</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">3.0</span><span class="p p-Indicator">]</span><span class="w">   </span><span class="c1"># push away from S1=1.0, T1=3.0</span>
 <span class="w">  </span><span class="nt">property_names</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"S1_exc"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"T1_exc"</span><span class="p p-Indicator">]</span>
-<span class="w">  </span><span class="nt">output_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">generated_mol</span>
+<span class="w">  </span><span class="nt">output_path</span><span class="p">:</span><span class="w"> </span><span class="s">"generated_cfg"</span>
 <span class="w">  </span><span class="nt">condition_configs</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">cfg_scale</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="w">    </span><span class="nt">cfg_scale</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.5</span>
 </pre></div>
 </div>
-</section>
-<section id="running-cfg-generation">
-<h3>Running CFG Generation<a class="headerlink" href="#running-cfg-generation" title="Link to this heading">¶</a></h3>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>MolCraftDiff<span class="w"> </span>generate<span class="w"> </span>my_cfg.yaml
 </pre></div>
 </div>
 </section>
 </section>
+<hr class="docutils" />
 <section id="gradient-guidance-gg">
-<h2>3. Gradient Guidance (GG)<a class="headerlink" href="#gradient-guidance-gg" title="Link to this heading">¶</a></h2>
-<p>Gradient Guidance uses a separate, pre-trained regressor or guidance model (like the one from Tutorial 2 or 3) to estimate the gradient of a desired property with respect to the molecule’s latent representation. This gradient is then used to guide the diffusion process towards molecules with the desired property value.</p>
+<span id="2-gradient-guidance-gg"></span><h2>2. Gradient Guidance (GG)<a class="headerlink" href="#gradient-guidance-gg" title="Link to this heading">¶</a></h2>
+<p>Gradient Guidance uses a time-aware guidance model (<a class="reference internal" href="03_training_guidance.html"><span class="std std-doc">Tutorial 3</span></a>) to backpropagate a scalar objective gradient into the noisy molecular state at each reverse step.</p>
 <section id="id1">
-<h3>Configuration<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h3>
-<p>The configuration for GG typically inherits from the <code class="docutils literal notranslate"><span class="pre">interference:</span> <span class="pre">gen_gg</span></code> template.</p>
+<span id="key-parameters-1"></span><h3>Key Parameters<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h3>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head text-left"><p>Parameter</p></th>
+<th class="head text-left"><p>Where</p></th>
 <th class="head text-left"><p>Description</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">task_type</span></code></p></td>
-<td class="text-left"><p>Must be set to <code class="docutils literal notranslate"><span class="pre">gradient_guidance</span></code>.</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">interference</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">gradient_guidance</span></code>, <code class="docutils literal notranslate"><span class="pre">gg</span></code>, or <code class="docutils literal notranslate"><span class="pre">cfggg</span></code> (all share the GG dispatcher).</p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">target_function</span></code></p></td>
-<td class="text-left"><p>Specifies the guidance model to use. This is configured using Hydra’s instantiation syntax. <code class="docutils literal notranslate"><span class="pre">_target_</span></code> points to a callable class that will be instantiated to guide the generation.</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">condition_configs</span></code></p></td>
+<td class="text-left"><p>Hydra-instantiated callable scoring/guidance object (e.g. packaged <code class="docutils literal notranslate"><span class="pre">MolecularDiffusion.runmodes.gradient_guidance.sf_energy_score.SFEnergyScore</span></code>).</p></td>
 </tr>
-<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">gg_scale</span></code></p></td>
-<td class="text-left"><p>A scaling factor for the gradient.</p></td>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">guidance_ver</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">condition_configs</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">2</span></code> for pure GG, <code class="docutils literal notranslate"><span class="pre">&quot;cfg&quot;</span></code> for CFG-only, or <strong><code class="docutils literal notranslate"><span class="pre">&quot;cfg_gg&quot;</span></code></strong> for hybrid CFG + GG.</p></td>
 </tr>
-<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">max_norm</span></code></p></td>
-<td class="text-left"><p>The maximum norm of the gradient to prevent exploding gradients.</p></td>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">gg_scale</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">condition_configs</span></code></p></td>
+<td class="text-left"><p>Gradient step scale.</p></td>
 </tr>
-<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">scheduler</span></code></p></td>
-<td class="text-left"><p>A learning rate scheduler for the guidance.</p></td>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">max_norm</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">condition_configs</span></code></p></td>
+<td class="text-left"><p>Gradient norm clip threshold to prevent exploding updates.</p></td>
 </tr>
-<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">guidance_at</span></code></p></td>
-<td class="text-left"><p>The timestep at which to start applying the guidance.</p></td>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">scheduler</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">condition_configs</span></code></p></td>
+<td class="text-left"><p>Optional callable schedule <code class="docutils literal notranslate"><span class="pre">fn(t)</span> <span class="pre">-&gt;</span> <span class="pre">scale</span></code>, or <code class="docutils literal notranslate"><span class="pre">null</span></code> for constant <code class="docutils literal notranslate"><span class="pre">gg_scale</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">guidance_stop</span></code></p></td>
-<td class="text-left"><p>The timestep at which to stop applying the guidance.</p></td>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">guidance_at</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">condition_configs</span></code></p></td>
+<td class="text-left"><p>Normalised start fraction in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code> (<code class="docutils literal notranslate"><span class="pre">1.0</span></code> = start of denoising / full noise).</p></td>
 </tr>
-<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">n_backwards</span></code></p></td>
-<td class="text-left"><p>The number of backward steps to take for the guidance.</p></td>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">guidance_stop</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">condition_configs</span></code></p></td>
+<td class="text-left"><p>Normalised stop fraction in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code> (<code class="docutils literal notranslate"><span class="pre">0.0</span></code> = end of denoising / clean).</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">n_backwards</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">condition_configs</span></code></p></td>
+<td class="text-left"><p>Number of inner gradient refinement steps per diffusion step.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 </section>
 <section id="example-my-gg-yaml">
-<h3>Example <code class="docutils literal notranslate"><span class="pre">my_gg.yaml</span></code><a class="headerlink" href="#example-my-gg-yaml" title="Link to this heading">¶</a></h3>
+<span id="example-my_ggyaml"></span><h3>Example <code class="docutils literal notranslate"><span class="pre">my_gg.yaml</span></code><a class="headerlink" href="#example-my-gg-yaml" title="Link to this heading">¶</a></h3>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">defaults</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">tasks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">diffusion</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">interference</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gen_gg</span><span class="w"> </span><span class="c1"># Base template bundled with package</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">interference</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gen_gg</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">_self_</span>
 
-<span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"akatsuki"</span>
+<span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"my_gg_run"</span>
 <span class="nt">chkpt_directory</span><span class="p">:</span><span class="w"> </span><span class="s">"models/edm_formed_s1t1/"</span>
-<span class="nt">atom_vocab</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">H</span><span class="p p-Indicator">,</span><span class="nv">B</span><span class="p p-Indicator">,</span><span class="nv">C</span><span class="p p-Indicator">,</span><span class="nv">N</span><span class="p p-Indicator">,</span><span class="nv">O</span><span class="p p-Indicator">,</span><span class="nv">F</span><span class="p p-Indicator">,</span><span class="nv">Al</span><span class="p p-Indicator">,</span><span class="nv">Si</span><span class="p p-Indicator">,</span><span class="nv">P</span><span class="p p-Indicator">,</span><span class="nv">S</span><span class="p p-Indicator">,</span><span class="nv">Cl</span><span class="p p-Indicator">,</span><span class="nv">As</span><span class="p p-Indicator">,</span><span class="nv">Se</span><span class="p p-Indicator">,</span><span class="nv">Br</span><span class="p p-Indicator">,</span><span class="nv">I</span><span class="p p-Indicator">,</span><span class="nv">Hg</span><span class="p p-Indicator">,</span><span class="nv">Bi</span><span class="p p-Indicator">]</span>
-<span class="nt">diffusion_steps</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">600</span>
+<span class="nt">atom_vocab</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">H</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">B</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">C</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">N</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">O</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">F</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Al</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Si</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">P</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">S</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Cl</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">As</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Se</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Br</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">I</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Hg</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Bi</span><span class="p p-Indicator">]</span>
 <span class="nt">seed</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">9</span>
 
 <span class="nt">interference</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">num_generate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100</span>
-<span class="w">  </span><span class="nt">output_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">generated_mol</span>
+<span class="w">  </span><span class="nt">output_path</span><span class="p">:</span><span class="w"> </span><span class="s">"generated_gg"</span>
 <span class="w">  </span><span class="nt">condition_configs</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">cfg_scale</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
 <span class="w">    </span><span class="nt">target_function</span><span class="p">:</span>
-<span class="w">      </span><span class="nt">_target_</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">scripts.gradient_guidance.sf_energy_score.SFEnergyScore</span>
+<span class="w">      </span><span class="nt">_target_</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MolecularDiffusion.runmodes.gradient_guidance.sf_energy_score.SFEnergyScore</span>
 <span class="w">      </span><span class="nt">_partial_</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-<span class="w">      </span><span class="nt">chkpt_directory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">trained_models/egcl_guidance_s1t1.ckpt</span>
+<span class="w">      </span><span class="nt">chkpt_directory</span><span class="p">:</span><span class="w"> </span><span class="s">"trained_models/egcl_guidance_s1t1.ckpt"</span>
 <span class="w">    </span><span class="nt">gg_scale</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1e-3</span>
 <span class="w">    </span><span class="nt">max_norm</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1e-3</span>
-<span class="w">    </span><span class="nt">scheduler</span><span class="p">:</span>
-<span class="w">      </span><span class="nt">_target_</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">scripts.gradient_guidance.scheduler.CosineAnnealing</span>
-<span class="w">      </span><span class="nt">_partial_</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-<span class="w">      </span><span class="nt">T_max</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1000</span>
-<span class="w">      </span><span class="nt">eta_min</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
+<span class="w">    </span><span class="nt">scheduler</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">null</span>
 <span class="w">    </span><span class="nt">guidance_ver</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
-<span class="w">    </span><span class="nt">guidance_at</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
-<span class="w">    </span><span class="nt">guidance_stop</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
+<span class="w">    </span><span class="nt">guidance_at</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.0</span>
+<span class="w">    </span><span class="nt">guidance_stop</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.0</span>
 <span class="w">    </span><span class="nt">n_backwards</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
 </pre></div>
 </div>
-</section>
-<section id="running-gg-generation">
-<h3>Running GG Generation<a class="headerlink" href="#running-gg-generation" title="Link to this heading">¶</a></h3>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>MolCraftDiff<span class="w"> </span>generate<span class="w"> </span>my_gg.yaml
 </pre></div>
 </div>
 </section>
 </section>
+<hr class="docutils" />
 <section id="hybrid-cfg-gg-guidance">
-<h2>4. Hybrid CFG/GG Guidance<a class="headerlink" href="#hybrid-cfg-gg-guidance" title="Link to this heading">¶</a></h2>
-<p>It is also possible to combine CFG and GG to guide the generation with both the internal conditional model and an external guidance model.</p>
-<section id="id2">
-<h3>Configuration<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h3>
-<p>The configuration for hybrid CFG/GG typically inherits from the <code class="docutils literal notranslate"><span class="pre">interference:</span> <span class="pre">gen_cfggg</span></code> template. It combines the parameters from both CFG and GG.</p>
-</section>
-<section id="example-my-cfggg-yaml">
-<h3>Example <code class="docutils literal notranslate"><span class="pre">my_cfggg.yaml</span></code><a class="headerlink" href="#example-my-cfggg-yaml" title="Link to this heading">¶</a></h3>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">defaults</span><span class="p">:</span>
+<span id="3-hybrid-cfg--gg-guidance"></span><h2>3. Hybrid CFG + GG Guidance<a class="headerlink" href="#hybrid-cfg-gg-guidance" title="Link to this heading">¶</a></h2>
+<p>Combine internal CFG conditioning with an external gradient guidance model by inheriting <code class="docutils literal notranslate"><span class="pre">interference:</span> <span class="pre">gen_cfggg</span></code> and setting <strong><code class="docutils literal notranslate"><span class="pre">guidance_ver:</span> <span class="pre">&quot;cfg_gg&quot;</span></code></strong> (note: leaving <code class="docutils literal notranslate"><span class="pre">guidance_ver:</span> <span class="pre">2</span></code> runs pure GG and ignores <code class="docutils literal notranslate"><span class="pre">cfg_scale</span></code> and <code class="docutils literal notranslate"><span class="pre">negative_target_values</span></code>!):</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># my_cfggg.yaml</span>
+<span class="nt">defaults</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">tasks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">diffusion</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">interference</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gen_cfggg</span><span class="w"> </span><span class="c1"># Base template bundled with package</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">interference</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gen_cfggg</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">_self_</span>
 
-<span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"akatsuki"</span>
-<span class="nt">chkpt_directory</span><span class="p">:</span><span class="w">  </span><span class="s">"models/edm_formed_s1t1/"</span>
-<span class="nt">atom_vocab</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">H</span><span class="p p-Indicator">,</span><span class="nv">B</span><span class="p p-Indicator">,</span><span class="nv">C</span><span class="p p-Indicator">,</span><span class="nv">N</span><span class="p p-Indicator">,</span><span class="nv">O</span><span class="p p-Indicator">,</span><span class="nv">F</span><span class="p p-Indicator">,</span><span class="nv">Al</span><span class="p p-Indicator">,</span><span class="nv">Si</span><span class="p p-Indicator">,</span><span class="nv">P</span><span class="p p-Indicator">,</span><span class="nv">S</span><span class="p p-Indicator">,</span><span class="nv">Cl</span><span class="p p-Indicator">,</span><span class="nv">As</span><span class="p p-Indicator">,</span><span class="nv">Se</span><span class="p p-Indicator">,</span><span class="nv">Br</span><span class="p p-Indicator">,</span><span class="nv">I</span><span class="p p-Indicator">,</span><span class="nv">Hg</span><span class="p p-Indicator">,</span><span class="nv">Bi</span><span class="p p-Indicator">]</span>
-<span class="nt">diffusion_steps</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">600</span>
+<span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"my_cfggg_run"</span>
+<span class="nt">chkpt_directory</span><span class="p">:</span><span class="w"> </span><span class="s">"models/edm_formed_s1t1/"</span>
+<span class="nt">atom_vocab</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">H</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">B</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">C</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">N</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">O</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">F</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Al</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Si</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">P</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">S</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Cl</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">As</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Se</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Br</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">I</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Hg</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Bi</span><span class="p p-Indicator">]</span>
 <span class="nt">seed</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">9</span>
 
 <span class="nt">interference</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">num_generate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100</span>
-<span class="w">  </span><span class="nt">target_values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">3</span><span class="p p-Indicator">,</span><span class="nv">1.5</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="nt">target_values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">3.0</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">1.5</span><span class="p p-Indicator">]</span>
 <span class="w">  </span><span class="nt">property_names</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"S1_exc"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"T1_exc"</span><span class="p p-Indicator">]</span>
-<span class="w">  </span><span class="nt">output_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">generated_mol</span>
+<span class="w">  </span><span class="nt">output_path</span><span class="p">:</span><span class="w"> </span><span class="s">"generated_cfggg"</span>
 <span class="w">  </span><span class="nt">condition_configs</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">cfg_scale</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="w">    </span><span class="nt">cfg_scale</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.0</span>
 <span class="w">    </span><span class="nt">target_function</span><span class="p">:</span>
-<span class="w">      </span><span class="nt">_target_</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">scripts.gradient_guidance.sf_energy_score.SFEnergyScore</span>
+<span class="w">      </span><span class="nt">_target_</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MolecularDiffusion.runmodes.gradient_guidance.sf_energy_score.SFEnergyScore</span>
 <span class="w">      </span><span class="nt">_partial_</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-<span class="w">      </span><span class="nt">chkpt_directory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">trained_models/egcl_guidance_s1t1.ckpt</span>
+<span class="w">      </span><span class="nt">chkpt_directory</span><span class="p">:</span><span class="w"> </span><span class="s">"trained_models/egcl_guidance_s1t1.ckpt"</span>
 <span class="w">    </span><span class="nt">gg_scale</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1e-3</span>
 <span class="w">    </span><span class="nt">max_norm</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1e-3</span>
-<span class="w">    </span><span class="nt">scheduler</span><span class="p">:</span>
-<span class="w">      </span><span class="nt">_target_</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">scripts.gradient_guidance.scheduler.CosineAnnealing</span>
-<span class="w">      </span><span class="nt">_partial_</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-<span class="w">      </span><span class="nt">T_max</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1000</span>
-<span class="w">      </span><span class="nt">eta_min</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
-<span class="w">    </span><span class="nt">guidance_ver</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
-<span class="w">    </span><span class="nt">guidance_at</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
-<span class="w">    </span><span class="nt">guidance_stop</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
+<span class="w">    </span><span class="nt">scheduler</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">null</span>
+<span class="w">    </span><span class="nt">guidance_ver</span><span class="p">:</span><span class="w"> </span><span class="s">"cfg_gg"</span><span class="w">     </span><span class="c1"># REQUIRED for hybrid CFG + GG</span>
+<span class="w">    </span><span class="nt">guidance_at</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.0</span>
+<span class="w">    </span><span class="nt">guidance_stop</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.0</span>
 <span class="w">    </span><span class="nt">n_backwards</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
 </pre></div>
 </div>
-</section>
-<section id="running-hybrid-cfg-gg-generation">
-<h3>Running Hybrid CFG/GG Generation<a class="headerlink" href="#running-hybrid-cfg-gg-generation" title="Link to this heading">¶</a></h3>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>MolCraftDiff<span class="w"> </span>generate<span class="w"> </span>my_cfggg.yaml
 </pre></div>
 </div>
 </section>
+<hr class="docutils" />
+<section id="zero-retraining-high-efficiency-property-guidance-gen-bandpass-cfg">
+<span id="4-zero-retraining-high-efficiency-property-guidance-gen_bandpass_cfg"></span><h2>4. Zero-Retraining High-Efficiency Property Guidance (<code class="docutils literal notranslate"><span class="pre">gen_bandpass_cfg</span></code>)<a class="headerlink" href="#zero-retraining-high-efficiency-property-guidance-gen-bandpass-cfg" title="Link to this heading">¶</a></h2>
+<p>For frozen E(3)-equivariant EDM checkpoints trained with CFG (dense <code class="docutils literal notranslate"><span class="pre">pointcloud</span></code> or <code class="docutils literal notranslate"><span class="pre">pyg</span></code>), the bundled <code class="docutils literal notranslate"><span class="pre">interference:</span> <span class="pre">gen_bandpass_cfg</span></code> preset (<code class="docutils literal notranslate"><span class="pre">edm_egcl_guidance</span></code> v5) increases hit yield and 3D validity while reducing wall-clock cost per hit — without retraining the backbone.</p>
+<p>It combines five opt-in inference-time mechanisms:</p>
+<ul class="simple">
+<li><p><strong>Strided <span class="math notranslate nohighlight">\(\eta=1.0\)</span> DDPM (<code class="docutils literal notranslate"><span class="pre">sampling_steps:</span> <span class="pre">500</span></code>)</strong>: evaluates the variance-preserving reverse kernel on 500 continuous-<span class="math notranslate nohighlight">\(\gamma(t)\)</span> steps (<code class="docutils literal notranslate"><span class="pre">-44%</span></code> NFE/draw vs 900 steps).</p></li>
+<li><p><strong>Late-step unguided 1-NFE denoising (<code class="docutils literal notranslate"><span class="pre">cfg_t_min:</span> <span class="pre">0.25–0.35</span></code>)</strong>: drops the negative CFG branch in the final 25–35% of denoising, cutting NFE and reducing late-step bond/angle distortion.</p></li>
+<li><p><strong>Size-sorted micro-batching + active-slot compaction (<code class="docutils literal notranslate"><span class="pre">batch_size:</span> <span class="pre">8</span></code>, <code class="docutils literal notranslate"><span class="pre">sort_batch_by_size:</span> <span class="pre">true</span></code>)</strong>: cuts <span class="math notranslate nohighlight">\(\mathcal{O}(N_{\max}^2)\)</span> EGNN padding overhead (<code class="docutils literal notranslate"><span class="pre">~1.6×</span></code> speedup).</p></li>
+<li><p><strong>Physical strain &amp; parse gating (<code class="docutils literal notranslate"><span class="pre">require_pdb_parse:</span> <span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">min_aliphatic_ring_pucker_angstrom:</span> <span class="pre">0.05</span></code>, <code class="docutils literal notranslate"><span class="pre">mmff_strain_cap_kcal_per_atom:</span> <span class="pre">3.0</span></code>)</strong>: rejects unparseable, flat-aliphatic-ring, or high-strain candidates before acceptance.</p></li>
+<li><p><strong>Early-Accept Best-of-<span class="math notranslate nohighlight">\(K\)</span> (<code class="docutils literal notranslate"><span class="pre">terminal_best_of_k:</span> <span class="pre">6–8</span></code>)</strong>: terminates each slot as soon as a clean candidate satisfies either a scalar <code class="docutils literal notranslate"><span class="pre">target_window:</span> <span class="pre">[lo,</span> <span class="pre">hi]</span></code> or a multi-property linear polytope <span class="math notranslate nohighlight">\(A y \le b\)</span> (<code class="docutils literal notranslate"><span class="pre">surrogate_inequalities_A</span></code>, <code class="docutils literal notranslate"><span class="pre">surrogate_inequalities_b</span></code>), writing routing telemetry to <code class="docutils literal notranslate"><span class="pre">bandpass_routing_stats.json</span></code>.</p></li>
+</ul>
+<section id="example-scalar-target-window-homolumo-gap">
+<h3>Example: Scalar Target Window (HOMO–LUMO Gap)<a class="headerlink" href="#example-scalar-target-window-homolumo-gap" title="Link to this heading">¶</a></h3>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># my_bandpass_gap.yaml</span>
+<span class="nt">defaults</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">tasks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">diffusion</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">interference</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gen_bandpass_cfg</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">_self_</span>
+
+<span class="nt">chkpt_directory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/path/to/pg_edm_egcl_gap_silu/last.ckpt</span>
+<span class="nt">diffusion_steps</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">900</span>
+
+<span class="nt">tasks</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">condition_names</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">gap</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="nt">diffusion_steps</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">900</span>
+
+<span class="nt">interference</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">num_generate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">32</span>
+<span class="w">  </span><span class="nt">batch_size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8</span>
+<span class="w">  </span><span class="nt">property_names</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">gap</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="nt">target_values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">12.0</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="nt">negative_target_values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">6.0</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="nt">condition_configs</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">cfg_scale</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2.25</span>
+<span class="w">  </span><span class="nt">bandpass_cfg_config</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">surrogate_ckpt_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/path/to/esen_formed_gap.ckpt</span>
+<span class="w">    </span><span class="nt">target_window</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">11.5</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">12.9</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">terminal_best_of_k</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">6</span>
+<span class="w">    </span><span class="nt">cfg_t_min</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.0</span>
+</pre></div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>MolCraftDiff<span class="w"> </span>generate<span class="w"> </span>my_bandpass_gap.yaml
+</pre></div>
+</div>
 </section>
+<section id="example-multi-property-linear-polytope-a-y-le-b-singlet-fission">
+<span id="example-multi-property-linear-polytope--singlet-fission"></span><h3>Example: Multi-Property Linear Polytope <span class="math notranslate nohighlight">\(A y \le b\)</span> (Singlet Fission)<a class="headerlink" href="#example-multi-property-linear-polytope-a-y-le-b-singlet-fission" title="Link to this heading">¶</a></h3>
+<p>For multi-property criteria such as <span class="math notranslate nohighlight">\(S_1 &lt; 3.8\text{ eV}\)</span>, <span class="math notranslate nohighlight">\(T_1 &gt; 1.1\text{ eV}\)</span>, and <span class="math notranslate nohighlight">\(S_1 - 2 T_1 &gt; -1.0\text{ eV}\)</span>, pass <code class="docutils literal notranslate"><span class="pre">surrogate_inequalities_A</span></code> and <code class="docutils literal notranslate"><span class="pre">surrogate_inequalities_b</span></code> with <code class="docutils literal notranslate"><span class="pre">target_window:</span> <span class="pre">[null,</span> <span class="pre">null]</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>MolCraftDiff<span class="w"> </span>generate<span class="w"> </span>my_bandpass_gap.yaml<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="nv">chkpt_directory</span><span class="o">=</span>/path/to/pg_edm_egcl_sf_silu/last.ckpt<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>tasks.condition_names<span class="o">=[</span>energy_score<span class="o">]</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>interference.property_names<span class="o">=[</span>energy_score<span class="o">]</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>interference.target_values<span class="o">=[</span><span class="m">0</span>.0<span class="o">]</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>interference.negative_target_values<span class="o">=[</span>-20.0<span class="o">]</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>interference.condition_configs.cfg_scale<span class="o">=</span><span class="m">1</span>.5<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>interference.bandpass_cfg_config.surrogate_ckpt_path<span class="o">=</span>/path/to/surrogate.ckpt<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>interference.bandpass_cfg_config.target_window<span class="o">=[</span>null,null<span class="o">]</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>interference.bandpass_cfg_config.surrogate_inequalities_A<span class="o">=</span><span class="s1">'[[1.0,0.0],[0.0,-1.0],[-1.0,2.0]]'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>interference.bandpass_cfg_config.surrogate_inequalities_b<span class="o">=</span><span class="s1">'[3.8,-1.1,1.0]'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>interference.bandpass_cfg_config.cfg_t_min<span class="o">=</span><span class="m">0</span>.35<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>interference.bandpass_cfg_config.terminal_best_of_k<span class="o">=</span><span class="m">8</span>
+</pre></div>
+</div>
+</section>
+</section>
+<hr class="docutils" />
+<section id="other-property-directed-workflows-across-the-platform">
+<span id="5-other-property-directed-workflows-across-the-platform"></span><h2>5. Other Property-Directed Workflows Across the Platform<a class="headerlink" href="#other-property-directed-workflows-across-the-platform" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Flow Matching CFG / GG:</strong> <code class="docutils literal notranslate"><span class="pre">diffusion_fm_*</span></code> checkpoints use the same <code class="docutils literal notranslate"><span class="pre">gen_cfg</span></code> / <code class="docutils literal notranslate"><span class="pre">gen_gg</span></code> / <code class="docutils literal notranslate"><span class="pre">gen_cfggg</span></code> presets with <code class="docutils literal notranslate"><span class="pre">sampling_mode:</span> <span class="pre">euler</span></code> or <code class="docutils literal notranslate"><span class="pre">heun</span></code>.</p></li>
+<li><p><strong>SDEdit property optimisation:</strong> <code class="docutils literal notranslate"><span class="pre">interference:</span> <span class="pre">gen_gcdm_optimize</span></code> (<code class="docutils literal notranslate"><span class="pre">examples/gcdm_optimize.yaml</span></code>) refines existing geometries towards target properties.</p></li>
+<li><p><strong>Domain-native conditioning:</strong> <code class="docutils literal notranslate"><span class="pre">diffusion_kgdiff</span></code> (self-guided binding affinity), <code class="docutils literal notranslate"><span class="pre">diffusion_enscond</span></code> (multi-target/off-target ensemble properties), and <code class="docutils literal notranslate"><span class="pre">diffusion_shepherd2</span></code> (3D shape, ESP, and pharmacophore conditioning).</p></li>
+</ul>
+</section>
+<hr class="docutils" />
 <section id="verify-the-result">
 <h2>Verify the Result<a class="headerlink" href="#verify-the-result" title="Link to this heading">¶</a></h2>
-<p>Generation success alone does not establish successful guidance. Predict the target properties for both guided and unguided samples, then compare their distributions and structural-validity rates. The guided distribution should move towards the target without an unacceptable collapse in validity or diversity.</p>
+<p>Predict target properties for both guided and unguided samples (<a class="reference internal" href="08_eval_predict.html"><span class="std std-doc">Tutorial 8</span></a>), then compare property distributions alongside structural validity (<a class="reference internal" href="09_analyze.html"><span class="std std-doc">Tutorial 9</span></a>). Effective guidance shifts the property distribution towards the target without collapsing validity or diversity.</p>
 </section>
 <section id="troubleshooting">
 <h2>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p>If CFG has no effect, confirm that the base checkpoint was trained with the same condition names and a non-zero context mask rate.</p></li>
-<li><p>If gradient guidance is erratic, verify the base and guidance noise schedules before changing guidance strength.</p></li>
-<li><p>If validity collapses, reduce <code class="docutils literal notranslate"><span class="pre">cfg_scale</span></code>, <code class="docutils literal notranslate"><span class="pre">gg_scale</span></code>, or the number of backward guidance steps.</p></li>
+<li><p><strong>CFG has no effect:</strong> Confirm the checkpoint was trained with matching <code class="docutils literal notranslate"><span class="pre">condition_names</span></code> and <code class="docutils literal notranslate"><span class="pre">context_mask_rate</span> <span class="pre">&gt;</span> <span class="pre">0</span></code>.</p></li>
+<li><p><strong>Hybrid CFG+GG ignores <code class="docutils literal notranslate"><span class="pre">cfg_scale</span></code>:</strong> Ensure <code class="docutils literal notranslate"><span class="pre">condition_configs.guidance_ver</span></code> is set to <code class="docutils literal notranslate"><span class="pre">&quot;cfg_gg&quot;</span></code>, not <code class="docutils literal notranslate"><span class="pre">2</span></code>.</p></li>
+<li><p><strong>Hydra instantiation error on <code class="docutils literal notranslate"><span class="pre">scheduler</span></code>:</strong> Set <code class="docutils literal notranslate"><span class="pre">condition_configs.scheduler:</span> <span class="pre">null</span></code> unless you supply a valid importable callable <code class="docutils literal notranslate"><span class="pre">_target_</span></code>.</p></li>
+<li><p><strong>Validity collapses:</strong> Lower <code class="docutils literal notranslate"><span class="pre">cfg_scale</span></code>, <code class="docutils literal notranslate"><span class="pre">gg_scale</span></code>, or <code class="docutils literal notranslate"><span class="pre">n_backwards</span></code>, or enable <code class="docutils literal notranslate"><span class="pre">gen_bandpass_cfg</span></code> with late-step unguided denoising (<code class="docutils literal notranslate"><span class="pre">cfg_t_min:</span> <span class="pre">0.25–0.35</span></code>).</p></li>
 </ul>
 </section>
 </section>
@@ -812,7 +888,7 @@
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Tutorial 8: Prediction and Evaluation Modes</div>
+                <div class="title">Tutorial 8: Prediction &amp; Evaluation Modes</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -831,7 +907,7 @@
         <div class="bottom-of-page">
           <div class="left-details">
             <div class="copyright">
-                Copyright &#169; 2025, pregHosh
+                Copyright &#169; 2025-2026, pregHosh
             </div>
             Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
             
@@ -876,26 +952,23 @@
             <ul>
 <li><a class="reference internal" href="#">Tutorial 7: Property-Directed Generation</a><ul>
 <li><a class="reference internal" href="#at-a-glance">At a Glance</a></li>
-<li><a class="reference internal" href="#contents">Contents</a></li>
-<li><a class="reference internal" href="#introduction">1. Introduction</a></li>
-<li><a class="reference internal" href="#classifier-free-guidance-cfg">2. Classifier-Free Guidance (CFG)</a><ul>
-<li><a class="reference internal" href="#configuration">Configuration</a></li>
+<li><a class="reference internal" href="#classifier-free-guidance-cfg">1. Classifier-Free Guidance (CFG)</a><ul>
+<li><a class="reference internal" href="#key-parameters">Key Parameters</a></li>
 <li><a class="reference internal" href="#example-my-cfg-yaml">Example <code class="docutils literal notranslate"><span class="pre">my_cfg.yaml</span></code></a></li>
-<li><a class="reference internal" href="#running-cfg-generation">Running CFG Generation</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#gradient-guidance-gg">3. Gradient Guidance (GG)</a><ul>
-<li><a class="reference internal" href="#id1">Configuration</a></li>
+<li><a class="reference internal" href="#gradient-guidance-gg">2. Gradient Guidance (GG)</a><ul>
+<li><a class="reference internal" href="#id1">Key Parameters</a></li>
 <li><a class="reference internal" href="#example-my-gg-yaml">Example <code class="docutils literal notranslate"><span class="pre">my_gg.yaml</span></code></a></li>
-<li><a class="reference internal" href="#running-gg-generation">Running GG Generation</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#hybrid-cfg-gg-guidance">4. Hybrid CFG/GG Guidance</a><ul>
-<li><a class="reference internal" href="#id2">Configuration</a></li>
-<li><a class="reference internal" href="#example-my-cfggg-yaml">Example <code class="docutils literal notranslate"><span class="pre">my_cfggg.yaml</span></code></a></li>
-<li><a class="reference internal" href="#running-hybrid-cfg-gg-generation">Running Hybrid CFG/GG Generation</a></li>
+<li><a class="reference internal" href="#hybrid-cfg-gg-guidance">3. Hybrid CFG + GG Guidance</a></li>
+<li><a class="reference internal" href="#zero-retraining-high-efficiency-property-guidance-gen-bandpass-cfg">4. Zero-Retraining High-Efficiency Property Guidance (<code class="docutils literal notranslate"><span class="pre">gen_bandpass_cfg</span></code>)</a><ul>
+<li><a class="reference internal" href="#example-scalar-target-window-homolumo-gap">Example: Scalar Target Window (HOMO–LUMO Gap)</a></li>
+<li><a class="reference internal" href="#example-multi-property-linear-polytope-a-y-le-b-singlet-fission">Example: Multi-Property Linear Polytope <span class="math notranslate nohighlight">\(A y \le b\)</span> (Singlet Fission)</a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#other-property-directed-workflows-across-the-platform">5. Other Property-Directed Workflows Across the Platform</a></li>
 <li><a class="reference internal" href="#verify-the-result">Verify the Result</a></li>
 <li><a class="reference internal" href="#troubleshooting">Troubleshooting</a></li>
 </ul>
@@ -916,5 +989,7 @@
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     </body>
 </html>

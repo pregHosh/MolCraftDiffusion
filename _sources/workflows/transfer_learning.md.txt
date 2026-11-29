@@ -51,22 +51,12 @@ Use this workflow when:
 
 ## Conceptual Flow
 
-```text
-[Pre-trained diffusion model]   <- GEOM foundation or QM9 (do NOT train from scratch)
-            |
-            v
-[Atom-type check: are all target elements in the base vocab?]
-            |  yes                         |  no
-            v                              v
-[Transfer learning on             [Extend vocab + train from
- target-relevant molecules]        scratch — the expensive path]
-            |
-            v
-[Generate molecules in adapted chemical space]
-            |
-            v
-        [Analyse and filter]
-```
+:::{figure} ../asset/figures/wf_transfer_learning.png
+:alt: Transfer learning and fine-tuning decision flow
+:class: mc-figure
+
+Decision flow for transfer learning: check whether all target elements fall inside the pretrained `atom_vocab`, then fine-tune (`load_weights_from` / LoRA) instead of training from scratch whenever possible.
+:::
 
 ## What Changes After Transfer Learning
 

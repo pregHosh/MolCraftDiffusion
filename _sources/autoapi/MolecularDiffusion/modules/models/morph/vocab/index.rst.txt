@@ -1,0 +1,821 @@
+MolecularDiffusion.modules.models.morph.vocab
+=============================================
+
+.. py:module:: MolecularDiffusion.modules.models.morph.vocab
+
+.. autoapi-nested-parse::
+
+   Vocabulary, graph containers, and batching utilities for Morph.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.morph.vocab.BOND_IDX_MAP
+   MolecularDiffusion.modules.models.morph.vocab.EDGE_ALIGNER
+   MolecularDiffusion.modules.models.morph.vocab.IDX_BOND_MAP
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.morph.vocab.BondsBetweenInserted
+   MolecularDiffusion.modules.models.morph.vocab.BondsToExisting
+   MolecularDiffusion.modules.models.morph.vocab.ChemAtomicData
+   MolecularDiffusion.modules.models.morph.vocab.ChemBatch
+   MolecularDiffusion.modules.models.morph.vocab.Distributions
+   MolecularDiffusion.modules.models.morph.vocab.EdgeAligner
+   MolecularDiffusion.modules.models.morph.vocab.InsertedAtoms
+   MolecularDiffusion.modules.models.morph.vocab.InsertionTargets
+   MolecularDiffusion.modules.models.morph.vocab.Representation
+   MolecularDiffusion.modules.models.morph.vocab.Vocab
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.morph.vocab.batch_from_flat
+   MolecularDiffusion.modules.models.morph.vocab.batch_remove_com
+   MolecularDiffusion.modules.models.morph.vocab.batch_translate
+   MolecularDiffusion.modules.models.morph.vocab.batch_unpack
+   MolecularDiffusion.modules.models.morph.vocab.batched_full_to_triu
+   MolecularDiffusion.modules.models.morph.vocab.batched_triu_edge_layout
+   MolecularDiffusion.modules.models.morph.vocab.build_fully_connected_edge_index
+   MolecularDiffusion.modules.models.morph.vocab.chembatch_from_graphs
+   MolecularDiffusion.modules.models.morph.vocab.collate_insertion_targets
+   MolecularDiffusion.modules.models.morph.vocab.complete_graph_layout
+   MolecularDiffusion.modules.models.morph.vocab.compute_token_weights
+   MolecularDiffusion.modules.models.morph.vocab.count_new_atom_edges
+   MolecularDiffusion.modules.models.morph.vocab.evaluation_pair
+   MolecularDiffusion.modules.models.morph.vocab.filter_nodes
+   MolecularDiffusion.modules.models.morph.vocab.insertion_pair_indices
+   MolecularDiffusion.modules.models.morph.vocab.iter_geometry
+   MolecularDiffusion.modules.models.morph.vocab.join_with_atoms
+   MolecularDiffusion.modules.models.morph.vocab.join_with_predicted_edges
+   MolecularDiffusion.modules.models.morph.vocab.make_chem_atomic
+   MolecularDiffusion.modules.models.morph.vocab.make_uniform_type_prior
+   MolecularDiffusion.modules.models.morph.vocab.mol_is_valid
+   MolecularDiffusion.modules.models.morph.vocab.neutral_charge_index
+   MolecularDiffusion.modules.models.morph.vocab.project_distributions_to_representation
+   MolecularDiffusion.modules.models.morph.vocab.project_molecule_to_representation
+   MolecularDiffusion.modules.models.morph.vocab.rdkit_to_token_payload
+   MolecularDiffusion.modules.models.morph.vocab.sample_edge_types
+   MolecularDiffusion.modules.models.morph.vocab.sanitize_mol_correctly
+   MolecularDiffusion.modules.models.morph.vocab.setup_token_weights
+   MolecularDiffusion.modules.models.morph.vocab.tensors_to_rdkit_mol
+   MolecularDiffusion.modules.models.morph.vocab.uniform_n_atoms_range
+   MolecularDiffusion.modules.models.morph.vocab.unsorted_segment_mean
+   MolecularDiffusion.modules.models.morph.vocab.unsorted_segment_mean_and_count
+   MolecularDiffusion.modules.models.morph.vocab.unsorted_segment_sum
+
+
+Module Contents
+---------------
+
+.. py:class:: BondsBetweenInserted
+
+   Bases: :py:obj:`_TensorRecord`
+
+
+   Target or predicted bonds between pairs of newly inserted atoms.
+
+
+   .. py:method:: pair_indices() -> torch.Tensor
+
+      Return ``(2, M)`` stacked ``(src_idx, dst_idx)`` pairs.
+
+
+
+   .. py:attribute:: bond_type
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: dst_idx
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: spawn_dst_idx
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: spawn_src_idx
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: src_idx
+      :type:  torch.Tensor
+
+
+.. py:class:: BondsToExisting
+
+   Bases: :py:obj:`_TensorRecord`
+
+
+   Target or predicted bonds connecting inserted to existing atoms.
+
+
+   .. py:method:: endpoint_pairs() -> torch.Tensor
+
+      Return ``(2, M)`` stacked ``(existing_idx, inserted_idx)`` pairs.
+
+
+
+   .. py:attribute:: bond_type
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: existing_idx
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: inserted_idx
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: spawn_idx
+      :type:  torch.Tensor
+
+
+.. py:class:: ChemAtomicData(positions: torch.Tensor, atom_types: torch.Tensor, charge_types: torch.Tensor | None = None, edge_types: torch.Tensor | None = None, neighbor_list: torch.Tensor | None = None, is_auxiliary: torch.Tensor | None = None, *, extra: dict[str, Any] | None = None, node_extra_keys: collections.abc.Iterable[str] = (), edge_extra_keys: collections.abc.Iterable[str] = (), system_extra_keys: collections.abc.Iterable[str] = (), smiles: str | None = None, contexts: dict[str, ChemAtomicData] | None = None)
+
+   Single-molecule token-index geometric graph container.
+
+   Initialize single-graph Morph atomic data.
+
+
+   .. py:method:: add_edge_property(key: str, value: Any) -> None
+
+      Register an edge-level tensor property.
+
+
+
+   .. py:method:: add_node_property(key: str, value: Any, node_dim: int = 0) -> None
+
+      Register a node-level tensor property.
+
+
+
+   .. py:method:: add_system_property(key: str, value: Any) -> None
+
+      Register a graph-level tensor property.
+
+
+
+   .. py:method:: clone() -> ChemAtomicData
+
+      Deep-clone tensors and context graphs.
+
+
+
+   .. py:method:: filter_nodes(mask: torch.Tensor, node_index_map: torch.Tensor | None = None) -> ChemAtomicData
+
+      Return a graph containing only nodes selected by ``mask``.
+
+
+
+   .. py:method:: from_rdkit(mol: rdkit.Chem.Mol, vocab: Vocab, sanitize: bool = False) -> ChemAtomicData
+      :classmethod:
+
+
+      Construct a graph from an RDKit molecule.
+
+
+
+   .. py:method:: get_edge_types_triu(no_bond_idx: int = 0) -> tuple[torch.Tensor, torch.Tensor]
+
+      Return upper-triangular edge types and ``(2, E_triu)`` indices.
+
+
+
+   .. py:method:: to_rdkit(vocab: Vocab, sanitize: bool = True) -> rdkit.Chem.Mol | None
+
+      Convert this graph to RDKit using ``vocab``.
+
+
+
+   .. py:method:: to_rdkit_mol(atom_tokens: list[str] | tuple[str, ...], edge_tokens: list[str] | tuple[str, ...], charge_tokens: list[str] | tuple[str, ...], sanitize: bool = True, *, implicit_hydrogens: bool | None = None) -> rdkit.Chem.Mol | None
+
+      Convert this graph to an RDKit molecule.
+
+
+
+   .. py:property:: a
+      :type: torch.Tensor
+
+
+      Alias for ``atom_types``.
+
+
+   .. py:property:: c
+      :type: torch.Tensor | None
+
+
+      Alias for ``charge_types``.
+
+
+   .. py:property:: device
+      :type: torch.device
+
+
+      Return device of ``positions``.
+
+
+   .. py:property:: e
+      :type: torch.Tensor | None
+
+
+      Alias for ``edge_types``.
+
+
+   .. py:property:: edge_extra_keys
+      :type: frozenset[str]
+
+
+      Registered edge-level extra keys.
+
+
+   .. py:property:: edge_index
+      :type: torch.Tensor | None
+
+
+      Return PyG-shaped ``(2, E)`` connectivity.
+
+
+   .. py:property:: node_extra_keys
+      :type: frozenset[str]
+
+
+      Registered node-level extra keys.
+
+
+   .. py:property:: num_edges
+      :type: int
+
+
+      Return number of directed edges in the graph.
+
+
+   .. py:property:: num_nodes
+      :type: int
+
+
+      Return number of nodes in the graph.
+
+
+   .. py:property:: system_extra_keys
+      :type: frozenset[str]
+
+
+      Registered graph-level extra keys.
+
+
+   .. py:property:: x
+      :type: torch.Tensor
+
+
+      Alias for ``positions``.
+
+
+.. py:class:: ChemBatch(*, data: dict[str, torch.Tensor], keys: dict[str, set[str]], batch_idx: torch.Tensor, node_counts: torch.Tensor, edge_counts: torch.Tensor, num_graphs: int, max_seqlen: int | None = None, contexts: dict[str, ChemBatch] | None = None)
+
+   A batch of Morph graphs stored as graph-contiguous flat tensors.
+
+   Initialize a flat-tensor molecular batch.
+
+
+   .. py:method:: clone() -> ChemBatch
+
+      Deep-clone all tensors and contexts.
+
+
+
+   .. py:method:: from_data_list(graphs: collections.abc.Iterable[ChemAtomicData]) -> ChemBatch
+      :classmethod:
+
+
+      Collate an iterable of ``ChemAtomicData`` into a ``ChemBatch``.
+
+
+
+   .. py:method:: remove_com(x_mean: torch.Tensor | None = None) -> torch.Tensor
+
+      Remove per-graph center of mass from this batch and its contexts.
+
+
+
+   .. py:method:: to(device: torch.device | str, dtype: torch.dtype | None = None, non_blocking: bool = False) -> ChemBatch
+
+      Return a moved copy of this batch.
+
+
+
+   .. py:method:: to_data_list() -> list[ChemAtomicData]
+
+      Split this batch into per-graph ``ChemAtomicData`` instances.
+
+
+
+   .. py:method:: to_inplace(device: torch.device | str, dtype: torch.dtype | None = None, non_blocking: bool = True) -> ChemBatch
+
+      Move tensors in place to ``device``.
+
+
+
+   .. py:method:: unpack() -> tuple[torch.Tensor, torch.Tensor, torch.Tensor | None, torch.Tensor | None, torch.Tensor, torch.Tensor]
+
+      Return ``(x, a, c, e, edge_index, batch)``.
+
+
+
+   .. py:property:: a
+      :type: torch.Tensor
+
+
+      Alias for ``atom_types``.
+
+
+   .. py:property:: batch
+      :type: torch.Tensor
+
+
+      Return ``(N,)`` graph assignment indices.
+
+
+   .. py:property:: batch_idx
+      :type: torch.Tensor
+
+
+      Return ``(N,)`` graph assignment indices.
+
+
+   .. py:property:: batch_size
+      :type: int
+
+
+      Return number of graphs in the batch.
+
+
+   .. py:property:: c
+      :type: torch.Tensor | None
+
+
+      Alias for ``charge_types``.
+
+
+   .. py:property:: device
+      :type: torch.device
+
+
+      Return device of ``positions``.
+
+
+   .. py:property:: e
+      :type: torch.Tensor | None
+
+
+      Alias for ``edge_types``.
+
+
+   .. py:property:: edge_index
+      :type: torch.Tensor
+
+
+      Return ``(2, E)`` directed connectivity.
+
+
+   .. py:property:: keys
+      :type: dict[str, set[str]]
+
+
+      Return registered key sets by level.
+
+
+   .. py:property:: max_seqlen
+      :type: int
+
+
+      Return maximum node count across graphs in this batch.
+
+
+   .. py:property:: neighbor_list
+      :type: torch.Tensor
+
+
+      Return ``(E, 2)`` neighbor list.
+
+
+   .. py:property:: num_edges
+      :type: int
+
+
+      Return total number of directed edges across all graphs.
+
+
+   .. py:property:: num_edges_per_graph
+      :type: torch.Tensor
+
+
+      Return ``(B,)`` directed edge counts per graph.
+
+
+   .. py:property:: num_graphs
+      :type: int
+
+
+      Return number of graphs in the batch.
+
+
+   .. py:property:: num_nodes
+      :type: int
+
+
+      Return total number of nodes across all graphs.
+
+
+   .. py:property:: num_nodes_per_graph
+      :type: torch.Tensor
+
+
+      Return ``(B,)`` node counts per graph.
+
+
+   .. py:property:: x
+      :type: torch.Tensor
+
+
+      Alias for ``positions``.
+
+
+.. py:class:: Distributions
+
+   Empirical token frequencies, size priors, and coordinate statistics.
+
+
+   .. py:attribute:: atom_type_distribution
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: charge_type_distribution
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: coordinate_std
+      :type:  float
+
+
+   .. py:attribute:: edge_type_distribution
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: n_atoms_distribution
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: pairwise_distance_histogram
+      :type:  torch.Tensor | None
+      :value: None
+
+
+
+   .. py:attribute:: radius_of_gyration_histogram
+      :type:  torch.Tensor | None
+      :value: None
+
+
+
+.. py:class:: EdgeAligner
+
+   Stateless helper for upper-triangle and symmetric edge alignment.
+
+
+   .. py:method:: get_canonical_upper_triangle_with_index(edge_index: torch.Tensor, edge_attr: torch.Tensor, include_diag: bool = False) -> tuple[torch.Tensor, torch.Tensor]
+
+      Return lexically sorted upper-triangle ``(edge_index, attr)``.
+
+
+
+   .. py:method:: symmetrize_edges(edge_index_triu: torch.Tensor, attrs: list[torch.Tensor], num_nodes: int | None = None) -> tuple[torch.Tensor, tuple[torch.Tensor, ...]]
+
+      Mirror upper-triangular edges into lexically sorted full edges.
+
+
+
+.. py:class:: InsertedAtoms
+
+   Flat features of freshly inserted atoms.
+
+
+   .. py:attribute:: a
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: batch
+      :type:  torch.Tensor | None
+      :value: None
+
+
+
+   .. py:attribute:: c
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: x
+      :type:  torch.Tensor
+
+
+.. py:class:: InsertionTargets
+
+   Bases: :py:obj:`_TensorRecord`
+
+
+   Supervision record for pending insertions in one graph or a batch.
+
+
+   .. py:method:: empty(positions: torch.Tensor, atom_types: torch.Tensor, charge_types: torch.Tensor, device: torch.device) -> InsertionTargets
+      :staticmethod:
+
+
+      Create an empty insertion target with zero supervised bonds.
+
+
+
+   .. py:attribute:: atom_types
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: bonds_between_inserted
+      :type:  BondsBetweenInserted
+
+
+   .. py:attribute:: bonds_to_existing
+      :type:  BondsToExisting
+
+
+   .. py:attribute:: charge_types
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: nearest_ins_idx
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: nearest_node_idx
+      :type:  torch.Tensor
+
+
+   .. py:property:: num_nodes
+      :type: int
+
+
+      Return number of future-inserted atoms.
+
+
+   .. py:attribute:: positions
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: spawn_node_idx
+      :type:  torch.Tensor
+
+
+.. py:class:: Representation
+
+   Bases: :py:obj:`str`, :py:obj:`enum.Enum`
+
+
+   Chemical channels exposed to the Morph model.
+
+   Initialize self.  See help(type(self)) for accurate signature.
+
+
+   .. py:attribute:: CHARGED_POINTCLOUD
+      :value: 'charged_pointcloud'
+
+
+
+   .. py:attribute:: GEOMETRIC_GRAPH
+      :value: 'geometric_graph'
+
+
+
+   .. py:attribute:: MOLECULE
+      :value: 'molecule'
+
+
+
+   .. py:attribute:: POINTCLOUD
+      :value: 'pointcloud'
+
+
+
+   .. py:property:: requires_charges
+      :type: bool
+
+
+      Return whether formal-charge prediction/supervision are active.
+
+
+   .. py:property:: requires_topology
+      :type: bool
+
+
+      Return whether runtime edges represent chemical bonds.
+
+
+.. py:class:: Vocab
+
+   Ordered atom, bond, and charge tokens used by integer labels.
+
+
+   .. py:attribute:: atom_tokens
+      :type:  list[str]
+
+
+   .. py:attribute:: charge_tokens
+      :type:  list[str]
+
+
+   .. py:attribute:: edge_tokens
+      :type:  list[str]
+
+
+.. py:function:: batch_from_flat(positions: torch.Tensor, atom_types: torch.Tensor, charge_types: torch.Tensor | None, edge_types: torch.Tensor | None, edge_index: torch.Tensor | None, batch_idx: torch.Tensor, *, num_graphs: int | None = None, node_extras: dict[str, torch.Tensor] | None = None, edge_extras: dict[str, torch.Tensor] | None = None, system_extras: dict[str, torch.Tensor] | None = None, _already_sorted: bool = False, _node_counts: torch.Tensor | None = None, _edge_counts: torch.Tensor | None = None) -> ChemBatch
+
+   Build a graph-contiguous ``ChemBatch`` from flat tensors.
+
+
+.. py:function:: batch_remove_com(batch: ChemBatch, x_mean: torch.Tensor | None = None) -> torch.Tensor
+
+   Remove per-graph coordinate mean, including co-framed contexts.
+
+
+.. py:function:: batch_translate(batch: ChemBatch, translation: torch.Tensor) -> None
+
+   Translate a batch and its geometric contexts by one vector per graph.
+
+
+.. py:function:: batch_unpack(batch: ChemBatch) -> tuple[Any, ...]
+
+   Return ``(x, a, c, e, edge_index, batch_idx)`` from ``batch``.
+
+
+.. py:function:: batched_full_to_triu(edge_index: torch.Tensor | tuple[torch.Tensor, torch.Tensor], batch: torch.Tensor, node_counts: torch.Tensor) -> torch.Tensor
+
+   Map complete directed edges to their batched upper triangles.
+
+
+.. py:function:: batched_triu_edge_layout(edge_index: torch.Tensor | tuple[torch.Tensor, torch.Tensor], batch: torch.Tensor, node_counts: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]
+
+   Return one representative edge per pair and the full-to-triu mapping.
+
+
+.. py:function:: build_fully_connected_edge_index(n: int, device: torch.device | str | None = None) -> torch.Tensor
+
+   Build directed complete edge_index of shape ``(2, N*(N-1))``.
+
+
+.. py:function:: chembatch_from_graphs(graphs: list[ChemAtomicData], *, node_extra_keys: tuple[str, ...] = (), edge_extra_keys: tuple[str, ...] = (), system_extra_keys: tuple[str, ...] = (), attach_smiles: bool = False, context_names: tuple[str, ...] = ()) -> ChemBatch
+
+   Collate a list of ``ChemAtomicData`` graphs and their contexts.
+
+
+.. py:function:: collate_insertion_targets(targets: list[InsertionTargets], current_node_counts: list[int]) -> InsertionTargets
+
+   Concatenate per-graph ``InsertionTargets`` with offset index spaces.
+
+
+.. py:function:: complete_graph_layout(num_nodes: int, device: torch.device | str | None = None) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]
+
+   Return cached complete edges, upper-triangle indices, and mapping.
+
+
+.. py:function:: compute_token_weights(token_list: list[str], distribution: torch.Tensor, special_token_names: list[str], weight_alpha: float = 0.4, type_loss_token_weights: str = 'uniform') -> torch.Tensor
+
+   Compute token class weights with special-token handling.
+
+
+.. py:function:: count_new_atom_edges(mol_batch: ChemBatch, atoms_batch: ChemBatch) -> int
+
+   Return total new upper-triangle edges created by ``join_with_atoms``.
+
+
+.. py:function:: evaluation_pair(source: ChemAtomicData, target: ChemAtomicData | None = None) -> tuple[ChemAtomicData, ChemAtomicData | None]
+
+   Complete a scaffold source graph and mark every input atom retained.
+
+
+.. py:function:: filter_nodes(data: ChemAtomicData | ChemBatch, mask: torch.Tensor) -> ChemAtomicData | ChemBatch
+
+   Keep selected nodes, drop dangling edges, and preserve graph IDs.
+
+
+.. py:function:: insertion_pair_indices(ins_batch: torch.Tensor, spawn_orig_indices: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]
+
+   Build intra-graph upper-triangular inserted-atom pairs.
+
+
+.. py:function:: iter_geometry(graph: Any) -> collections.abc.Iterator[Any]
+
+   Yield a graph/batch and its recursive context graphs.
+
+
+.. py:function:: join_with_atoms(mol_batch: ChemBatch, atoms_batch: ChemBatch, new_edge_types: torch.Tensor) -> ChemBatch
+
+   Join molecules with newly inserted atoms using sampled edge types.
+
+
+.. py:function:: join_with_predicted_edges(mol_batch: ChemBatch, new_atoms_batch: ChemBatch, e_ins: torch.Tensor | None, spawn_node_idx: torch.Tensor, target_node_idx: torch.Tensor, *, e_ins_to_ins: torch.Tensor | None = None, ins_to_ins_src_idx: torch.Tensor | None = None, ins_to_ins_dst_idx: torch.Tensor | None = None, sample_fallback_edge_types: collections.abc.Callable[[int], torch.Tensor] | None = None) -> ChemBatch
+
+   Join molecules with newly inserted atoms using model-predicted edges.
+
+
+.. py:function:: make_chem_atomic(x: torch.Tensor, a: torch.Tensor, c: torch.Tensor | None = None, e: torch.Tensor | None = None, edge_index: torch.Tensor | None = None, **conditions: Any) -> ChemAtomicData
+
+   Build a ``ChemAtomicData`` graph from short-form tensor arguments.
+
+
+.. py:function:: make_uniform_type_prior(distributions: Distributions, vocab: Vocab, mode: Representation) -> Distributions
+
+   Build the representation-aware uniform categorical flow source.
+
+
+.. py:function:: mol_is_valid(mol: rdkit.Chem.Mol | None, allow_radical: bool = False, allow_charged: bool = True) -> bool
+
+   Check RDKit chemical validity without mutating the input molecule.
+
+
+.. py:function:: neutral_charge_index(vocab: Vocab) -> int
+
+   Return index of neutral ``'0'`` charge token, falling back to 0.
+
+
+.. py:function:: project_distributions_to_representation(distributions: Distributions, vocab: Vocab, mode: Representation) -> Distributions
+
+   Project canonical or uniform distributions onto the active mode.
+
+
+.. py:function:: project_molecule_to_representation(mol: ChemAtomicData, vocab: Vocab, mode: Representation) -> ChemAtomicData
+
+   Project canonical ``ChemAtomicData`` onto the run's representation.
+
+
+.. py:function:: rdkit_to_token_payload(mol: rdkit.Chem.Mol, vocab: Vocab, sanitize: bool = False) -> dict[str, torch.Tensor]
+
+   Convert an RDKit molecule with a 3D conformer to Morph token tensors.
+
+
+.. py:function:: sample_edge_types(edge_dist: torch.Tensor, num_edges: int) -> torch.Tensor
+
+   Draw ``num_edges`` edge-type token indices iid from ``edge_dist``.
+
+
+.. py:function:: sanitize_mol_correctly(mol: rdkit.Chem.Mol, *, implicit_hydrogens: bool | None = False) -> rdkit.Chem.Mol | None
+
+   Sanitize molecule in place while respecting explicit/implicit H.
+
+
+.. py:function:: setup_token_weights(vocab: Vocab, distributions: Distributions, weight_alpha: float = 0.4, type_loss_token_weights: str = 'uniform') -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]
+
+   Compute atom, edge, and charge token weights from distributions.
+
+
+.. py:function:: tensors_to_rdkit_mol(atom_types: list[str], coords: numpy.ndarray, charge_types: list[int], edge_types: list[Any], edge_index: list[tuple[int, int]] | list[list[int]], sanitize: bool = True, implicit_hydrogens: bool = False) -> rdkit.Chem.Mol | None
+
+   Construct an RDKit molecule with 3D coordinates, charges, and bonds.
+
+
+.. py:function:: uniform_n_atoms_range(distributions: Distributions, padding: int = 5) -> tuple[int, int]
+
+   Return uniform source-count bounds around the empirical support.
+
+
+.. py:function:: unsorted_segment_mean(data: torch.Tensor, segment_ids: torch.Tensor, num_segments: int) -> torch.Tensor
+
+   Return per-segment mean of ``data`` rows; empty segments yield 0.
+
+
+.. py:function:: unsorted_segment_mean_and_count(data: torch.Tensor, segment_ids: torch.Tensor, num_segments: int) -> tuple[torch.Tensor, torch.Tensor]
+
+   Return per-segment means and unclamped row counts.
+
+
+.. py:function:: unsorted_segment_sum(data: torch.Tensor, segment_ids: torch.Tensor, num_segments: int) -> torch.Tensor
+
+   Sum ``data`` rows into ``num_segments`` buckets.
+
+
+.. py:data:: BOND_IDX_MAP
+   :type:  dict[Any, int]
+
+.. py:data:: EDGE_ALIGNER
+
+.. py:data:: IDX_BOND_MAP
+   :type:  dict[int, Any]
+

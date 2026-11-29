@@ -1,0 +1,341 @@
+MolecularDiffusion.modules.models.morph.integrator
+==================================================
+
+.. py:module:: MolecularDiffusion.modules.models.morph.integrator
+
+.. autoapi-nested-parse::
+
+   Variable-atom CTMC + Euler ODE rate integrator and sampling loop.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.morph.integrator.InsertionStepTrace
+   MolecularDiffusion.modules.models.morph.integrator.IntegrationPredictions
+   MolecularDiffusion.modules.models.morph.integrator.IntegrationStepTrace
+   MolecularDiffusion.modules.models.morph.integrator.NodeEditProbabilities
+   MolecularDiffusion.modules.models.morph.integrator.RateIntegrator
+   MolecularDiffusion.modules.models.morph.integrator.SamplingStepTrace
+   MolecularDiffusion.modules.models.morph.integrator.ScheduleStepMasses
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.morph.integrator.decode_morph_predictions
+   MolecularDiffusion.modules.models.morph.integrator.node_edit_probabilities
+   MolecularDiffusion.modules.models.morph.integrator.run_morph_sampling
+
+
+Module Contents
+---------------
+
+.. py:class:: InsertionStepTrace
+
+   Realized insertion edits in the pre-edit node index space.
+
+
+   .. py:attribute:: bonds_between_inserted
+      :type:  MolecularDiffusion.modules.models.morph.vocab.BondsBetweenInserted | None
+
+
+   .. py:attribute:: bonds_to_existing
+      :type:  MolecularDiffusion.modules.models.morph.vocab.BondsToExisting | None
+
+
+   .. py:attribute:: clean_atoms
+      :type:  MolecularDiffusion.modules.models.morph.vocab.InsertedAtoms
+
+
+   .. py:attribute:: spawn_node_idx
+      :type:  torch.Tensor
+
+
+.. py:class:: IntegrationPredictions
+
+   Clean endpoint and edit predictions aligned with the current batch.
+
+
+   .. py:attribute:: do_del_probs
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: do_sub_a_probs
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: do_sub_e_probs
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: h_latent
+      :type:  torch.Tensor | None
+      :value: None
+
+
+
+   .. py:attribute:: insertion_preds
+      :type:  collections.abc.Mapping[str, torch.Tensor]
+
+
+   .. py:attribute:: mol_1_pred
+      :type:  MolecularDiffusion.modules.models.morph.vocab.ChemBatch
+
+
+   .. py:attribute:: num_ins_pred
+      :type:  torch.Tensor
+
+
+.. py:class:: IntegrationStepTrace
+
+   Edits realized by one integration step.
+
+
+   .. py:method:: edit_counts() -> dict[str, int]
+
+      Return integer counts of realized discrete edits in this step.
+
+
+
+   .. py:attribute:: atom_type_targets
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: charge_targets
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: edge_index
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: edge_substitutions
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: edge_type_targets
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: insertion
+      :type:  InsertionStepTrace | None
+
+
+   .. py:attribute:: insertions
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: node_deletions
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: node_substitutions
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: positions
+      :type:  torch.Tensor
+
+
+.. py:class:: NodeEditProbabilities
+
+   Mutually exclusive numerical-step edit probabilities.
+
+
+   .. py:attribute:: any_edit
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: deletion_given_edit
+      :type:  torch.Tensor
+
+
+.. py:class:: RateIntegrator(vocab: MolecularDiffusion.modules.models.morph.vocab.Vocab, distributions: MolecularDiffusion.modules.models.morph.vocab.Distributions, insertion_head_mode: str = 'unimodal', insertion_dimension: int = 3, insertion_num_components: int = 1, num_integration_steps: int = 100, time_strategy: str = 'log', time_beta_alpha: float = 2.0, time_beta_beta: float = 1.0, ins_noise_scale: float = 0.65, renoise_insertions: bool = True, exact_schedule_integration: bool = True, del_schedule: MolecularDiffusion.modules.models.morph.schedules.KappaSchedule | None = None, ins_schedule: MolecularDiffusion.modules.models.morph.schedules.KappaSchedule | None = None, sub_schedule: MolecularDiffusion.modules.models.morph.schedules.KappaSchedule | None = None, sub_e_schedule: MolecularDiffusion.modules.models.morph.schedules.KappaSchedule | None = None, max_atoms: int | None = None, device: torch.device | str = 'cpu')
+
+   Rate integrator for jump-flow matching on ``ChemBatch`` states.
+
+   Initialize schedules, time grid, and insertion renoising.
+
+
+   .. py:method:: get_time_steps(num_steps: int | None = None) -> list[float]
+
+      Return list of ``dt`` step sizes for ``num_steps`` intervals.
+
+
+
+   .. py:method:: integrate_step_gnn(mol_t: MolecularDiffusion.modules.models.morph.vocab.ChemBatch, predictions: IntegrationPredictions, t: torch.Tensor, dt: float | torch.Tensor, *, eps: float = 1e-06, ins_edge_head: MolecularDiffusion.modules.models.morph.heads.InsertionEdgeHead | None = None, force_charge_idx: int | None = None, return_step_trace: bool = False, position_update: collections.abc.Callable[..., torch.Tensor] | None = None, is_final: bool = False) -> MolecularDiffusion.modules.models.morph.vocab.ChemBatch | tuple[MolecularDiffusion.modules.models.morph.vocab.ChemBatch, IntegrationStepTrace]
+
+      Advance ``mol_t`` across ``[t, t + dt]``.
+
+
+
+   .. py:method:: sample_insertions(insertion_pred: collections.abc.Mapping[str, torch.Tensor]) -> MolecularDiffusion.modules.models.morph.vocab.InsertedAtoms
+
+      Sample clean inserted atoms from unimodal or GMM head outputs.
+
+
+
+   .. py:method:: schedule_step_masses(t: torch.Tensor, dt: float | torch.Tensor, *, is_final: bool = False) -> ScheduleStepMasses
+
+      Compute categorical transition masses for ``[t, t + dt]``.
+
+
+
+   .. py:method:: set_ins_noise_scale_angstrom(scale_angstrom: float) -> None
+
+      Update physical insertion noise scale (Å) and normalized scale.
+
+
+
+   .. py:attribute:: coordinate_std
+
+
+   .. py:attribute:: del_schedule
+
+
+   .. py:attribute:: distributions
+
+
+   .. py:attribute:: exact_schedule_integration
+      :value: True
+
+
+
+   .. py:attribute:: ins_noise_scale
+
+
+   .. py:attribute:: ins_noise_scale_angstrom
+
+
+   .. py:attribute:: ins_schedule
+
+
+   .. py:attribute:: insertion_dimension
+      :value: 3
+
+
+
+   .. py:attribute:: insertion_head_mode
+      :value: 'unimodal'
+
+
+
+   .. py:attribute:: insertion_num_components
+      :value: 1
+
+
+
+   .. py:attribute:: max_atoms
+
+
+   .. py:attribute:: num_integration_steps
+      :value: 100
+
+
+
+   .. py:attribute:: renoise_insertions
+      :value: True
+
+
+
+   .. py:attribute:: sub_e_schedule
+
+
+   .. py:attribute:: sub_schedule
+
+
+   .. py:attribute:: time_beta_alpha
+
+
+   .. py:attribute:: time_beta_beta
+
+
+   .. py:attribute:: time_strategy
+      :value: ''
+
+
+
+   .. py:attribute:: vocab
+
+
+.. py:class:: SamplingStepTrace
+
+   Observable model outputs, edits, and states for one sampling step.
+
+
+   .. py:attribute:: dt
+      :type:  float | torch.Tensor
+
+
+   .. py:attribute:: integration
+      :type:  IntegrationStepTrace | None
+
+
+   .. py:attribute:: is_final
+      :type:  bool
+
+
+   .. py:attribute:: mol_t
+      :type:  MolecularDiffusion.modules.models.morph.vocab.ChemBatch
+
+
+   .. py:attribute:: mol_t_next
+      :type:  MolecularDiffusion.modules.models.morph.vocab.ChemBatch
+
+
+   .. py:attribute:: preds
+      :type:  dict[str, Any]
+
+
+   .. py:attribute:: t
+      :type:  torch.Tensor
+
+
+.. py:class:: ScheduleStepMasses
+
+   Integrated categorical jump masses for one graph-level time interval.
+
+
+   .. py:method:: as_dict() -> dict[str, torch.Tensor]
+
+      Return named schedule step masses.
+
+
+
+   .. py:attribute:: deletion
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: edge_substitution
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: insertion
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: substitution
+      :type:  torch.Tensor
+
+
+.. py:function:: decode_morph_predictions(mol_t: MolecularDiffusion.modules.models.morph.vocab.ChemBatch, preds: collections.abc.Mapping[str, Any], *, requires_topology: bool = True, force_charge_idx: int | None = None, freeze_keep_charges: bool = False, freeze_keep_positions: bool = False) -> IntegrationPredictions
+
+   Sample clean endpoint tokens and apply scaffold/keep edit masks.
+
+
+.. py:function:: node_edit_probabilities(substitution: torch.Tensor, deletion: torch.Tensor, eps: float = 1e-08) -> NodeEditProbabilities
+
+   Combine mutually exclusive substitution and deletion probabilities.
+
+
+.. py:function:: run_morph_sampling(*, model: Any, integrator: RateIntegrator, mol_t: MolecularDiffusion.modules.models.morph.vocab.ChemBatch, vocab: MolecularDiffusion.modules.models.morph.vocab.Vocab, representation: MolecularDiffusion.modules.models.morph.vocab.Representation = Representation.MOLECULE, coordinate_std: float = 1.0, freeze_keep_positions: bool = False, freeze_keep_charges: bool = False, t_start: float = 0.0) -> MolecularDiffusion.modules.models.morph.vocab.ChemBatch
+
+   Integrate ``mol_t`` from ``t_start`` to ``1`` and restore physical Å.
+
+

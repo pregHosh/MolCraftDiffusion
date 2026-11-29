@@ -3,19 +3,19 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Tutorial 6: Structure-Guided Generation" href="06_structure_guided.html"><link rel="prev" title="Tutorial 4: Fine-Tuning a Diffusion Model" href="04_finetuning.html">
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Tutorial 6: Structure-Guided Generation" href="06_structure_guided.html"><link rel="prev" title="Tutorial 4: Fine-Tuning &amp; Adaptation" href="04_finetuning.html">
         <link rel="canonical" href="https://preghosh.github.io/MolCraftDiffusion/tutorials/05_generation_overview.html">
         <link rel="prefetch" href="../_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
-        <title>Tutorial 5: Molecule Generation Overview - MolCraftDiffusion</title>
+        <title>Tutorial 5: Generation Overview - MolCraftDiffusion</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=e7d56144" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=e473de32" />
     
     
 
@@ -24,26 +24,38 @@
   body {
     --color-code-background: #f2f2f2;
   --color-code-foreground: #1e1e1e;
-  --color-brand-primary: #4A90D9;
-  --color-brand-content: #4A90D9;
-  --font-stack: Inter, sans-serif;
-  --font-stack--monospace: JetBrains Mono, monospace;
+  --color-brand-primary: #3A94D8;
+  --color-brand-content: #2E7DB8;
+  --color-admonition-title--note: #3A94D8;
+  --color-admonition-title-background--note: rgba(58, 148, 216, 0.12);
+  --color-admonition-title--tip: #1F9D7A;
+  --color-admonition-title-background--tip: rgba(31, 157, 122, 0.12);
+  --font-stack: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-stack--monospace: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
   
   }
   @media not print {
     body[data-theme="dark"] {
       --color-code-background: #202020;
   --color-code-foreground: #d0d0d0;
-  --color-brand-primary: #6BAAD9;
-  --color-brand-content: #6BAAD9;
+  --color-brand-primary: #6BB6EB;
+  --color-brand-content: #7CC0EE;
+  --color-admonition-title--note: #6BB6EB;
+  --color-admonition-title-background--note: rgba(107, 182, 235, 0.14);
+  --color-admonition-title--tip: #4AC4A0;
+  --color-admonition-title-background--tip: rgba(74, 196, 160, 0.14);
   
     }
     @media (prefers-color-scheme: dark) {
       body:not([data-theme="light"]) {
         --color-code-background: #202020;
   --color-code-foreground: #d0d0d0;
-  --color-brand-primary: #6BAAD9;
-  --color-brand-content: #6BAAD9;
+  --color-brand-primary: #6BB6EB;
+  --color-brand-content: #7CC0EE;
+  --color-admonition-title--note: #6BB6EB;
+  --color-admonition-title-background--note: rgba(107, 182, 235, 0.14);
+  --color-admonition-title--tip: #4AC4A0;
+  --color-admonition-title-background--tip: rgba(74, 196, 160, 0.14);
   
       }
     }
@@ -210,6 +222,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../architectures.html">Model Architectures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_templates.html">Configuration Templates</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Model Zoo</span></p>
 <ul>
@@ -223,35 +236,24 @@
 <li class="toctree-l1"><a class="reference internal" href="../model_zoo/data.html">Using Zoo Datasets</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../model_zoo/registering.html">Registering Your Own Model</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<p class="caption" role="heading"><span class="caption-text">Tutorials &amp; Guides</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">Tutorials</a><input aria-label="Toggle navigation of Tutorials" checked="" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="00_data_preparation.html">Tutorial 0: Data Preparation &amp; Management</a></li>
-<li class="toctree-l2"><a class="reference internal" href="01_training_diffusion.html">Tutorial 1: Training a Diffusion Model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="02_training_regressor.html">Tutorial 2: Training a Regressor Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="01_training_diffusion.html">Tutorial 1: Training a Diffusion &amp; Generative Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="02_training_regressor.html">Tutorial 2: Training a Property Predictor (Regressor / Classifier)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="03_training_guidance.html">Tutorial 3: Training a Time-Aware Guidance Model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="04_finetuning.html">Tutorial 4: Fine-Tuning a Diffusion Model</a></li>
-<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Tutorial 5: Molecule Generation Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="04_finetuning.html">Tutorial 4: Fine-Tuning &amp; Adaptation</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Tutorial 5: Generation Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="06_structure_guided.html">Tutorial 6: Structure-Guided Generation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="07_property_directed.html">Tutorial 7: Property-Directed Generation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="08_eval_predict.html">Tutorial 8: Prediction and Evaluation Modes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="08_eval_predict.html">Tutorial 8: Prediction &amp; Evaluation Modes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="09_analyze.html">Tutorial 9: Analyse Module - 3D Molecular Structure Analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="10_generation_sweeps.html">Tutorial 10: Generation Parameter Sweeps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="11_zoo_and_multi_arch.html">Tutorial 11: Model Zoo &amp; Multi-Architecture Workflows</a></li>
 </ul>
 </li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Applications</span></p>
-<ul>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../applications/index.html">Applications</a><input aria-label="Toggle navigation of Applications" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="../applications/local_chemical_space.html">Application: Local Chemical Space Exploration</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../applications/library_design.html">Application: Library Design with Structure-Directed Generation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../applications/inverse_design.html">Application: Inverse Design</a></li>
-</ul>
-</li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
-<ul>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../workflows/index.html">Workflows</a><input aria-label="Toggle navigation of Workflows" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../workflows/index.html">Workflows</a><input aria-label="Toggle navigation of Workflows" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/generate_and_filter.html">Workflow Example: Generate and Filter</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/transfer_learning.html">Workflow Example: Transfer Learning and Generate</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/conditioned_generation.html">Workflow Example: Conditioned Generation</a></li>
@@ -259,12 +261,14 @@
 <li class="toctree-l2"><a class="reference internal" href="../workflows/visualization.html">Workflow: Visualise the Generated Chemical Space</a></li>
 </ul>
 </li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../applications/index.html">Applications</a><input aria-label="Toggle navigation of Applications" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../applications/local_chemical_space.html">Application: Local Chemical Space Exploration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../applications/library_design.html">Application: Library Design with Structure-Directed Generation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../applications/inverse_design.html">Application: Inverse Design</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Configuration Templates</span></p>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../config_templates.html">Configuration Templates</a></li>
+</li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api.html">API Reference</a><input aria-label="Toggle navigation of API Reference" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../autoapi/MolecularDiffusion/index.html">MolecularDiffusion</a><input aria-label="Toggle navigation of MolecularDiffusion" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -340,6 +344,7 @@
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/diffpharma_data/index.html">MolecularDiffusion.data.integrations.diffpharma_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/diffpharma_prep/index.html">MolecularDiffusion.data.integrations.diffpharma_prep</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/diffsbdd_data/index.html">MolecularDiffusion.data.integrations.diffsbdd_data</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/enscond_data/index.html">MolecularDiffusion.data.integrations.enscond_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/goflow_data/index.html">MolecularDiffusion.data.integrations.goflow_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/kgdiff_data/index.html">MolecularDiffusion.data.integrations.kgdiff_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/oareactdiff_data/index.html">MolecularDiffusion.data.integrations.oareactdiff_data</a></li>
@@ -530,10 +535,10 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section id="tutorial-5-molecule-generation-overview">
-<h1>Tutorial 5: Molecule Generation Overview<a class="headerlink" href="#tutorial-5-molecule-generation-overview" title="Link to this heading">¶</a></h1>
+          <section class="tex2jax_ignore mathjax_ignore" id="tutorial-5-generation-overview">
+<h1>Tutorial 5: Generation Overview<a class="headerlink" href="#tutorial-5-generation-overview" title="Link to this heading">¶</a></h1>
 <blockquote>
-<div><p><strong>Prerequisites:</strong> <a class="reference internal" href="01_training_diffusion.html"><span class="std std-doc">Tutorial 1 — Training a Diffusion Model</span></a> · <strong>You’ll learn:</strong> unconditional sampling and the shared generation configuration · <strong>Next:</strong> <a class="reference internal" href="06_structure_guided.html"><span class="std std-doc">Tutorial 6 — Structure-Guided Generation</span></a></p>
+<div><p><strong>Prerequisites:</strong> <a class="reference internal" href="01_training_diffusion.html"><span class="std std-doc">Tutorial 1 — Training a Diffusion Model</span></a> (or a fetched Model Zoo checkpoint from <a class="reference internal" href="11_zoo_and_multi_arch.html"><span class="std std-doc">Tutorial 11</span></a>) · <strong>You’ll learn:</strong> unconditional sampling, shared <code class="docutils literal notranslate"><span class="pre">interference</span></code> controls, output formats (<code class="docutils literal notranslate"><span class="pre">.xyz</span></code>, <code class="docutils literal notranslate"><span class="pre">.sdf</span></code>, <code class="docutils literal notranslate"><span class="pre">.pdb</span></code>), and the map of all generation modes · <strong>Next:</strong> <a class="reference internal" href="06_structure_guided.html"><span class="std std-doc">Tutorial 6 — Structure-Guided Generation</span></a></p>
 </div></blockquote>
 <section id="at-a-glance">
 <h2>At a Glance<a class="headerlink" href="#at-a-glance" title="Link to this heading">¶</a></h2>
@@ -546,89 +551,238 @@
 </thead>
 <tbody>
 <tr class="row-even"><td class="text-left"><p><strong>Objective</strong></p></td>
-<td class="text-left"><p>Generate complete 3D molecules from a compatible checkpoint.</p></td>
+<td class="text-left"><p>Generate 3D molecules, conformers, ligands, or transition states from a trained or Model Zoo checkpoint.</p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><strong>You need</strong></p></td>
-<td class="text-left"><p>A checkpoint, matching task configuration, and matching atom vocabulary.</p></td>
+<td class="text-left"><p>A compatible checkpoint (<code class="docutils literal notranslate"><span class="pre">.ckpt</span></code> or <code class="docutils literal notranslate"><span class="pre">.pkl</span></code>), matching task config, and matching atom vocabulary.</p></td>
 </tr>
 <tr class="row-even"><td class="text-left"><p><strong>Main command</strong></p></td>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">generate</span> <span class="pre">my_gen.yaml</span></code></p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><strong>Success looks like</strong></p></td>
-<td class="text-left"><p>The output directory contains the requested number of XYZ files, subject to any reported batch failures.</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">interference.output_path</span></code> contains the generated structures plus <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code> and <code class="docutils literal notranslate"><span class="pre">effective_config.yaml</span></code>.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>This tutorial provides an overview of the different ways you can generate molecules using a trained model. The generation process is controlled via the <code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">generate</span></code> command, which relies on a configuration file to specify the desired behaviour.</p>
-<p>This tutorial introduces three modes available through the shared/default generation path:</p>
-<ol class="arabic simple">
-<li><p><strong>Unconditional Generation</strong>: Generating novel molecules without any specific constraints or guidance. This is the simplest form of generation and is the focus of this tutorial.</p></li>
-<li><p><strong>Structure-Guided Generation</strong>: Generating molecules from a reference structure — filling in a masked region (inpainting), building outward from a scaffold (outpainting), or softly steering a whole molecule towards a reference without freezing any atoms (SILVR). For a detailed guide on this, please see <strong><a class="reference internal" href="06_structure_guided.html"><span class="std std-doc">Tutorial 6: Structure-Guided Generation</span></a></strong>.</p></li>
-<li><p><strong>Property-Directed Generation</strong>: Guiding the generation process to produce molecules that are optimised for specific chemical or physical properties (e.g., high solubility, specific energy levels). For a detailed guide on this, please see <strong><a class="reference internal" href="07_property_directed.html"><span class="std std-doc">Tutorial 7: Property-Directed Generation</span></a></strong>.</p></li>
-</ol>
+<p>All sampling in MolCraftDiffusion runs through one command: <code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">generate</span> <span class="pre">&lt;config.yaml&gt;</span> <span class="pre">[overrides...]</span></code>.</p>
+<ul class="simple">
+<li><p>The <strong>default <code class="docutils literal notranslate"><span class="pre">GenerativeFactory</span></code></strong> handles unconditional sampling (this tutorial), <strong>structure-guided generation</strong> (<a class="reference internal" href="06_structure_guided.html"><span class="std std-doc">Tutorial 6</span></a>: inpainting, outpainting, SILVR), <strong>property-directed generation</strong> (<a class="reference internal" href="07_property_directed.html"><span class="std std-doc">Tutorial 7</span></a>: CFG, Gradient Guidance, hybrid CFG+GG), and <strong>6 hybrid structural+property modes</strong> (<code class="docutils literal notranslate"><span class="pre">inpaint_{cfg,gg,cfggg}</span></code>, <code class="docutils literal notranslate"><span class="pre">outpaint_{cfg,gg,cfggg}</span></code>).</p></li>
+<li><p><strong>Domain-specific sibling generators</strong> plug into the exact same CLI by swapping <code class="docutils literal notranslate"><span class="pre">interference:</span></code> (e.g. <code class="docutils literal notranslate"><span class="pre">gen_pocket</span></code>, <code class="docutils literal notranslate"><span class="pre">gen_conformer</span></code>, <code class="docutils literal notranslate"><span class="pre">gen_ts</span></code>, <code class="docutils literal notranslate"><span class="pre">gen_elucidation</span></code>, <code class="docutils literal notranslate"><span class="pre">gen_bandpass_cfg</span></code>, <code class="docutils literal notranslate"><span class="pre">shepherd2_*</span></code>) — summarized at the bottom of this page and demonstrated in <a class="reference internal" href="11_zoo_and_multi_arch.html"><span class="std std-doc">Tutorial 11</span></a>.</p></li>
+</ul>
 </section>
 <hr class="docutils" />
 <section id="unconditional-generation">
 <h2>Unconditional Generation<a class="headerlink" href="#unconditional-generation" title="Link to this heading">¶</a></h2>
-<p>Unconditional generation is the most straightforward way to sample molecules from your trained diffusion model. It explores the chemical space the model has learned without steering it in any particular direction.</p>
-<section id="how-it-works">
-<h3>How It Works<a class="headerlink" href="#how-it-works" title="Link to this heading">¶</a></h3>
-<p>You use the <code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">generate</span></code> command, providing it with a configuration file that specifies the model to use and the number of molecules to generate. You can create your configuration file in any directory.</p>
-<ul class="simple">
-<li><p><strong>Entry Point</strong>: <code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">generate</span></code></p></li>
-<li><p><strong>Key Configuration Components</strong>: The generation process uses base templates like <code class="docutils literal notranslate"><span class="pre">tasks:</span> <span class="pre">diffusion</span></code> and <code class="docutils literal notranslate"><span class="pre">interference:</span> <span class="pre">gen_unconditional</span></code> which are bundled with the package.</p></li>
-</ul>
-</section>
-<section id="example-configuration">
-<h3>Example Configuration<a class="headerlink" href="#example-configuration" title="Link to this heading">¶</a></h3>
-<p>A typical configuration for unconditional generation looks like this. You can save this as <code class="docutils literal notranslate"><span class="pre">my_gen.yaml</span></code> in your working directory. Note that more advanced options can be specified to control the generation process.</p>
+<p>Unconditional generation samples freely from the learned chemical distribution without steering constraints.</p>
+<figure class="align-default" id="id1">
+<img alt="Reverse denoising and flow-matching sampling trajectory" class="mc-figure" src="../_images/diffusion_denoising_flow.png" />
+<figcaption>
+<p><span class="caption-text">Reverse sampling transforms a Gaussian prior (<span class="math notranslate nohighlight">\(t = 1.0\)</span>) into a clean 3D molecule (<span class="math notranslate nohighlight">\(t = 0.0\)</span>). Switch solvers with <code class="docutils literal notranslate"><span class="pre">interference.sampling_mode</span></code> (<code class="docutils literal notranslate"><span class="pre">ddpm</span></code>/<code class="docutils literal notranslate"><span class="pre">ddim</span></code> for diffusion, <code class="docutils literal notranslate"><span class="pre">euler</span></code>/<code class="docutils literal notranslate"><span class="pre">heun</span></code> for flow matching).</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<section id="example-configurations">
+<h3>Example Configurations<a class="headerlink" href="#example-configurations" title="Link to this heading">¶</a></h3>
+<p>Save a YAML in any working directory — bundled defaults resolve automatically. Choose the tab matching your model family:</p>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-0" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-0-content" class="sd-tab-label" for="sd-tab-item-0">
+Unconditional 3D (EDM / FM)</label><div class="sd-tab-content docutils" id="sd-tab-item-0-content">
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># my_gen.yaml</span>
 <span class="nt">defaults</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">tasks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">diffusion</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">interference</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gen_unconditional</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">_self_</span>
 
-<span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"akatsuki"</span>
-<span class="nt">chkpt_directory</span><span class="p">:</span><span class="w"> </span><span class="s">"models/edm_pretrained/"</span>
-<span class="nt">atom_vocab</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">H</span><span class="p p-Indicator">,</span><span class="nv">B</span><span class="p p-Indicator">,</span><span class="nv">C</span><span class="p p-Indicator">,</span><span class="nv">N</span><span class="p p-Indicator">,</span><span class="nv">O</span><span class="p p-Indicator">,</span><span class="nv">F</span><span class="p p-Indicator">,</span><span class="nv">Al</span><span class="p p-Indicator">,</span><span class="nv">Si</span><span class="p p-Indicator">,</span><span class="nv">P</span><span class="p p-Indicator">,</span><span class="nv">S</span><span class="p p-Indicator">,</span><span class="nv">Cl</span><span class="p p-Indicator">,</span><span class="nv">As</span><span class="p p-Indicator">,</span><span class="nv">Se</span><span class="p p-Indicator">,</span><span class="nv">Br</span><span class="p p-Indicator">,</span><span class="nv">I</span><span class="p p-Indicator">,</span><span class="nv">Hg</span><span class="p p-Indicator">,</span><span class="nv">Bi</span><span class="p p-Indicator">]</span>
-<span class="nt">diffusion_steps</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">600</span>
-<span class="nt">seed</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">9</span>
+<span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"my_unconditional_run"</span>
+<span class="nt">chkpt_directory</span><span class="p">:</span><span class="w"> </span><span class="s">"path/to/checkpoint.ckpt"</span><span class="w">   </span><span class="c1"># Lightning .ckpt, legacy .pkl, or directory</span>
+<span class="nt">atom_vocab</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">H</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">B</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">C</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">N</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">O</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">F</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Al</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Si</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">P</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">S</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Cl</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">As</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Se</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Br</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">I</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Hg</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Bi</span><span class="p p-Indicator">]</span>
+<span class="nt">seed</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">42</span>
 
 <span class="nt">interference</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">num_generate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100</span>
-<span class="w">  </span><span class="nt">mol_size</span><span class="p">:</span><span class="w">  </span><span class="p p-Indicator">[</span><span class="nv">16</span><span class="p p-Indicator">]</span>
-<span class="w">  </span><span class="nt">output_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">generated_mol</span>
+<span class="w">  </span><span class="nt">batch_size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">16</span>
+<span class="w">  </span><span class="nt">mol_size</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">0</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">0</span><span class="p p-Indicator">]</span><span class="w">            </span><span class="c1"># [0, 0] = draw per-molecule sizes from checkpoint node_dist_model</span>
+<span class="w">  </span><span class="nt">sampling_mode</span><span class="p">:</span><span class="w"> </span><span class="s">"ddpm"</span><span class="w">       </span><span class="c1"># "ddpm" / "ddim" (DDPM) or "euler" / "heun" (Flow Matching)</span>
+<span class="w">  </span><span class="nt">output_path</span><span class="p">:</span><span class="w"> </span><span class="s">"generated_mol"</span>
 </pre></div>
 </div>
-</section>
-<section id="key-generation-parameters">
-<h3>Key Generation Parameters<a class="headerlink" href="#key-generation-parameters" title="Link to this heading">¶</a></h3>
-<p>While the example above is minimal, you can control the generation process with several important parameters (overriding the defaults in <code class="docutils literal notranslate"><span class="pre">interference:</span> <span class="pre">gen_unconditional</span></code>).</p>
-<p><strong>Top-level keys</strong> (siblings of <code class="docutils literal notranslate"><span class="pre">defaults</span></code>):</p>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">chkpt_directory</span></code>: path to the directory containing the trained model checkpoint.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">diffusion_steps</span></code>: number of reverse-diffusion steps. Higher can improve quality but is slower; usually left at the value the model was trained with.</p></li>
-</ul>
-<p><strong>Under <code class="docutils literal notranslate"><span class="pre">interference:</span></code></strong></p>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">num_generate</span></code>: how many molecules to sample in one run.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">mol_size</span></code>: a <strong>list of ints</strong> controlling atom count — either a single fixed size (<code class="docutils literal notranslate"><span class="pre">[16]</span></code>) or a <code class="docutils literal notranslate"><span class="pre">[min,</span> <span class="pre">max]</span></code> range (<code class="docutils literal notranslate"><span class="pre">[16,</span> <span class="pre">40]</span></code>) sampled per molecule. Each end is clamped to the model’s <code class="docutils literal notranslate"><span class="pre">max_atom</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">sampling_mode</span></code>: <code class="docutils literal notranslate"><span class="pre">&quot;ddpm&quot;</span></code> (default) or <code class="docutils literal notranslate"><span class="pre">&quot;ddim&quot;</span></code> — ddim is faster because it can skip steps.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">output_path</span></code>: directory to save the generated molecules.</p></li>
-</ul>
-</section>
-<section id="running-unconditional-generation">
-<h3>Running Unconditional Generation<a class="headerlink" href="#running-unconditional-generation" title="Link to this heading">¶</a></h3>
-<p>Use the <code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">generate</span></code> command with your config file:</p>
+</div>
+<input id="sd-tab-item-1" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-1-content" class="sd-tab-label" for="sd-tab-item-1">
+Bond-Explicit (<code class="docutils literal notranslate"><span class="pre">graph3d</span></code> → <code class="docutils literal notranslate"><span class="pre">.sdf</span></code>)</label><div class="sd-tab-content docutils" id="sd-tab-item-1-content">
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># my_graph3d_gen.yaml</span>
+<span class="nt">defaults</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">tasks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">diffusion_flowmol_graph3d</span><span class="w">         </span><span class="c1"># or: diffusion_midi / diffusion_jodo / diffusion_morph</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">interference</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gen_unconditional</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">_self_</span>
+
+<span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"my_flowmol3_run"</span>
+<span class="nt">chkpt_directory</span><span class="p">:</span><span class="w"> </span><span class="s">"path/to/flowmol3.ckpt"</span>
+<span class="nt">seed</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">42</span>
+
+<span class="nt">interference</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">num_generate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100</span>
+<span class="w">  </span><span class="nt">batch_size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">16</span>
+<span class="w">  </span><span class="nt">sdf_per_molecule</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">      </span><span class="c1"># REQUIRED to write molecule_XXXX.sdf with explicit bonds &amp; charges</span>
+<span class="w">  </span><span class="nt">output_path</span><span class="p">:</span><span class="w"> </span><span class="s">"generated_flowmol3"</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Launch generation:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>MolCraftDiff<span class="w"> </span>generate<span class="w"> </span>my_gen.yaml
 </pre></div>
 </div>
+<p>Override any parameter inline without editing the file:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>MolCraftDiff<span class="w"> </span>generate<span class="w"> </span>my_gen.yaml<span class="w"> </span>interference.num_generate<span class="o">=</span><span class="m">200</span><span class="w"> </span><span class="nv">seed</span><span class="o">=</span><span class="m">123</span>
+</pre></div>
+</div>
 </section>
 </section>
+<hr class="docutils" />
+<section id="shared-generation-controls">
+<h2>Shared Generation Controls<a class="headerlink" href="#shared-generation-controls" title="Link to this heading">¶</a></h2>
+<section id="top-level-keys-siblings-of-defaults">
+<h3>Top-Level Keys (Siblings of <code class="docutils literal notranslate"><span class="pre">defaults:</span></code>)<a class="headerlink" href="#top-level-keys-siblings-of-defaults" title="Link to this heading">¶</a></h3>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Key</p></th>
+<th class="head text-left"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">chkpt_directory</span></code></p></td>
+<td class="text-left"><p>Path to a Lightning <code class="docutils literal notranslate"><span class="pre">.ckpt</span></code>, legacy <code class="docutils literal notranslate"><span class="pre">.pkl</span></code>, or directory containing a checkpoint.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">base_chkpt_path</span></code></p></td>
+<td class="text-left"><p>Required only when <code class="docutils literal notranslate"><span class="pre">chkpt_directory</span></code> is a LoRA-only delta checkpoint (e.g. RL <code class="docutils literal notranslate"><span class="pre">prior_mode:</span> <span class="pre">lora</span></code>).</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">atom_vocab</span></code></p></td>
+<td class="text-left"><p>Element vocabulary matching the checkpoint.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">seed</span></code></p></td>
+<td class="text-left"><p>Authoritative random seed for the run (note: <code class="docutils literal notranslate"><span class="pre">GenerativeFactory</span></code> ignores <code class="docutils literal notranslate"><span class="pre">interference.seed</span></code> and warns if they differ).</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion_steps</span></code></p></td>
+<td class="text-left"><p><em>(Optional)</em> Overrides the checkpoint’s step count (<code class="docutils literal notranslate"><span class="pre">T</span></code> / <code class="docutils literal notranslate"><span class="pre">fm_num_timesteps</span></code>). <strong>Omit this key</strong> if you want to preserve the checkpoint’s trained/published step count.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="interference-keys">
+<h3><code class="docutils literal notranslate"><span class="pre">interference:</span></code> Keys<a class="headerlink" href="#interference-keys" title="Link to this heading">¶</a></h3>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Key</p></th>
+<th class="head text-left"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">num_generate</span></code></p></td>
+<td class="text-left"><p>Total number of molecules to generate.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">batch_size</span></code></p></td>
+<td class="text-left"><p>Number of molecules generated per batch.</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">mol_size</span></code></p></td>
+<td class="text-left"><p>List of ints controlling atom count: <code class="docutils literal notranslate"><span class="pre">[N]</span></code> fixes size to <code class="docutils literal notranslate"><span class="pre">N</span></code>; <strong><code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">0]</span></code> samples a different size per molecule</strong> from the checkpoint’s <code class="docutils literal notranslate"><span class="pre">node_dist_model</span></code>; <code class="docutils literal notranslate"><span class="pre">[min,</span> <span class="pre">max]</span></code> draws <strong>one Gaussian size per batch</strong> and repeats it across that batch. Values are clamped to <code class="docutils literal notranslate"><span class="pre">max_mol_size</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">max_mol_size</span></code></p></td>
+<td class="text-left"><p>Upper bound on generated atom count.</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">sampling_mode</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">&quot;ddpm&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;ddim&quot;</span></code> for diffusion models; <code class="docutils literal notranslate"><span class="pre">&quot;euler&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;heun&quot;</span></code> (with optional <code class="docutils literal notranslate"><span class="pre">fm_heun_last_euler</span></code>) for flow-matching models (<code class="docutils literal notranslate"><span class="pre">diffusion_fm_*</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">output_path</span></code></p></td>
+<td class="text-left"><p>Output directory (also receives <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code> and <code class="docutils literal notranslate"><span class="pre">effective_config.yaml</span></code>).</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">n_frames</span></code></p></td>
+<td class="text-left"><p>Number of trajectory frames to save for visualisation (<code class="docutils literal notranslate"><span class="pre">0</span></code> = disabled).</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">sdf_per_molecule</span></code></p></td>
+<td class="text-left"><p>Set <code class="docutils literal notranslate"><span class="pre">true</span></code> to write <code class="docutils literal notranslate"><span class="pre">molecule_XXXX.sdf</span></code> alongside <code class="docutils literal notranslate"><span class="pre">.xyz</span></code> for bond-generating models (<code class="docutils literal notranslate"><span class="pre">midi</span></code>, <code class="docutils literal notranslate"><span class="pre">jodo</span></code>, <code class="docutils literal notranslate"><span class="pre">flowmol_graph3d</span></code>, <code class="docutils literal notranslate"><span class="pre">syncogen</span></code>, <code class="docutils literal notranslate"><span class="pre">morph</span></code>) — otherwise bond orders are not saved unless <code class="docutils literal notranslate"><span class="pre">tasks.sdf_output_path</span></code> is set.</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">model_attrs</span></code></p></td>
+<td class="text-left"><p>Mapping <code class="docutils literal notranslate"><span class="pre">{attr:</span> <span class="pre">value}</span></code> applied to existing sampling attributes on <code class="docutils literal notranslate"><span class="pre">task.model</span></code> at generation time (works on any checkpoint format).</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">save_xyzrender_figures</span></code></p></td>
+<td class="text-left"><p>Optionally render quick 2D/3D preview images alongside outputs.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="output-formats-by-model-family">
+<h3>Output Formats by Model Family<a class="headerlink" href="#output-formats-by-model-family" title="Link to this heading">¶</a></h3>
+<p>The generator automatically writes format-appropriate sidecars whenever a task provides them:</p>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">.xyz</span></code></strong> — Always written for 3D molecular coordinates.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">.sdf</span></code></strong> — Written for bond-explicit <code class="docutils literal notranslate"><span class="pre">graph3d</span></code> / route-based models when <code class="docutils literal notranslate"><span class="pre">interference.sdf_per_molecule:</span> <span class="pre">true</span></code> or <code class="docutils literal notranslate"><span class="pre">tasks.sdf_output_path</span></code> is set.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">.pdb</span></code></strong> — Automatically written for flexible-pocket outputs (<code class="docutils literal notranslate"><span class="pre">apo2mol</span></code>).</p></li>
+</ul>
+</section>
+</section>
+<hr class="docutils" />
+<section id="map-of-all-generation-modes-interference">
+<h2>Map of All Generation Modes (<code class="docutils literal notranslate"><span class="pre">interference:</span></code>)<a class="headerlink" href="#map-of-all-generation-modes-interference" title="Link to this heading">¶</a></h2>
+<p>Beyond <code class="docutils literal notranslate"><span class="pre">gen_unconditional</span></code>, MolCraftDiffusion bundles specialised <code class="docutils literal notranslate"><span class="pre">interference:</span></code> presets for every supported domain:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Workflow</p></th>
+<th class="head text-left"><p>Bundled <code class="docutils literal notranslate"><span class="pre">interference:</span></code> preset(s)</p></th>
+<th class="head text-left"><p>Where to learn more</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>Unconditional 3D / Bond-Explicit</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">gen_unconditional</span></code></p></td>
+<td class="text-left"><p>This tutorial &amp; <a class="reference internal" href="11_zoo_and_multi_arch.html"><span class="std std-doc">Tutorial 11</span></a></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>Structure-Guided (Inpaint / Outpaint / SILVR)</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">gen_inpaint</span></code>, <code class="docutils literal notranslate"><span class="pre">gen_outpaint</span></code>, <code class="docutils literal notranslate"><span class="pre">gen_outpaintft</span></code>, <code class="docutils literal notranslate"><span class="pre">gen_silvr</span></code></p></td>
+<td class="text-left"><p><a class="reference internal" href="06_structure_guided.html"><span class="std std-doc">Tutorial 6</span></a></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>Property-Directed (Conditional / CFG / GG / Hybrid / Bandpass)</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">gen_conditional</span></code>, <code class="docutils literal notranslate"><span class="pre">gen_cfg</span></code>, <code class="docutils literal notranslate"><span class="pre">gen_gg</span></code>, <code class="docutils literal notranslate"><span class="pre">gen_cfggg</span></code>, <code class="docutils literal notranslate"><span class="pre">gen_bandpass_cfg</span></code></p></td>
+<td class="text-left"><p><a class="reference internal" href="07_property_directed.html"><span class="std std-doc">Tutorial 7</span></a></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>GCDM Property Optimisation (SDEdit)</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">gen_gcdm_optimize</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">examples/gcdm_optimize.yaml</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>Pocket / Structure-Based Drug Design</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">gen_pocket</span></code>, <code class="docutils literal notranslate"><span class="pre">gen_diffsbdd_pocket</span></code>, <code class="docutils literal notranslate"><span class="pre">gen_diffsbdd_inpaint</span></code>, <code class="docutils literal notranslate"><span class="pre">gen_pmdm_pocket</span></code>, <code class="docutils literal notranslate"><span class="pre">gen_kgdiff_pocket</span></code>, <code class="docutils literal notranslate"><span class="pre">gen_ipdiff_pocket</span></code>, <code class="docutils literal notranslate"><span class="pre">gen_apo2mol_pocket</span></code>, <code class="docutils literal notranslate"><span class="pre">gen_diffpharma_pocket</span></code>, <code class="docutils literal notranslate"><span class="pre">gen_diffint_pocket</span></code>, <code class="docutils literal notranslate"><span class="pre">gen_enscond_pocket</span></code>, <code class="docutils literal notranslate"><span class="pre">gen_diffdec_scaffold</span></code></p></td>
+<td class="text-left"><p><a class="reference internal" href="11_zoo_and_multi_arch.html"><span class="std std-doc">Tutorial 11</span></a> &amp; <a class="reference internal" href="../architectures.html"><span class="std std-doc">Architectures</span></a></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>Ligand-Based Shape &amp; Pharmacophore</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">gen_diffsmol_shape</span></code>, <code class="docutils literal notranslate"><span class="pre">shepherd2_*</span></code>, <code class="docutils literal notranslate"><span class="pre">pharm_*</span></code></p></td>
+<td class="text-left"><p><a class="reference internal" href="11_zoo_and_multi_arch.html"><span class="std std-doc">Tutorial 11</span></a></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>Conformers &amp; 1D→3D NExT-Mol</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">gen_conformer</span></code>, <code class="docutils literal notranslate"><span class="pre">gen_nextmol_denovo</span></code></p></td>
+<td class="text-left"><p><a class="reference internal" href="11_zoo_and_multi_arch.html"><span class="std std-doc">Tutorial 11</span></a></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>Transition States</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">gen_ts</span></code>, <code class="docutils literal notranslate"><span class="pre">gen_reactot_ts</span></code>, <code class="docutils literal notranslate"><span class="pre">gen_oareactdiff_ts</span></code>, <code class="docutils literal notranslate"><span class="pre">gen_goflow_ts</span></code></p></td>
+<td class="text-left"><p><a class="reference internal" href="11_zoo_and_multi_arch.html"><span class="std std-doc">Tutorial 11</span></a></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>Spectra Elucidation</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">gen_elucidation</span></code></p></td>
+<td class="text-left"><p><a class="reference internal" href="11_zoo_and_multi_arch.html"><span class="std std-doc">Tutorial 11</span></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<hr class="docutils" />
 <section id="verify-the-result">
 <h2>Verify the Result<a class="headerlink" href="#verify-the-result" title="Link to this heading">¶</a></h2>
-<p>Confirm that <code class="docutils literal notranslate"><span class="pre">interference.output_path</span></code> contains XYZ files and that the command reports at least one successful batch. Then run a quick structural check:</p>
+<p>Confirm that <code class="docutils literal notranslate"><span class="pre">interference.output_path</span></code> contains the expected structures plus <code class="docutils literal notranslate"><span class="pre">effective_config.yaml</span></code>, then run a quick quality check:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>MolCraftDiff<span class="w"> </span>analyze<span class="w"> </span>metrics<span class="w"> </span>generated_mol/<span class="w"> </span>--metrics<span class="w"> </span>core
 </pre></div>
 </div>
@@ -636,9 +790,10 @@
 <section id="troubleshooting">
 <h2>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p>A task-type mismatch means the generation config and checkpoint were built for different tasks.</p></li>
-<li><p>Invalid atom types usually indicate that <code class="docutils literal notranslate"><span class="pre">atom_vocab</span></code> does not match the checkpoint.</p></li>
-<li><p>If no molecules are produced, inspect the first reported sampling exception rather than treating an empty output directory as a successful run.</p></li>
+<li><p><strong>Task-type mismatch:</strong> Confirm <code class="docutils literal notranslate"><span class="pre">tasks:</span></code> in your generation config matches the task the checkpoint was trained with.</p></li>
+<li><p><strong>Wrong or invalid elements:</strong> <code class="docutils literal notranslate"><span class="pre">atom_vocab</span></code> must match the checkpoint’s training vocabulary in exact order.</p></li>
+<li><p><strong>Bond orders missing for MiDi / FlowMol3 / JODO / Morph:</strong> Enable <code class="docutils literal notranslate"><span class="pre">interference.sdf_per_molecule:</span> <span class="pre">true</span></code> (or <code class="docutils literal notranslate"><span class="pre">tasks.sdf_output_path</span></code>).</p></li>
+<li><p><strong>Unexpected step count:</strong> Remove root <code class="docutils literal notranslate"><span class="pre">diffusion_steps</span></code> from your YAML to inherit the checkpoint’s trained step count.</p></li>
 </ul>
 </section>
 </section>
@@ -664,7 +819,7 @@
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Tutorial 4: Fine-Tuning a Diffusion Model</div>
+                <div class="title">Tutorial 4: Fine-Tuning &amp; Adaptation</div>
                 
               </div>
             </a>
@@ -672,7 +827,7 @@
         <div class="bottom-of-page">
           <div class="left-details">
             <div class="copyright">
-                Copyright &#169; 2025, pregHosh
+                Copyright &#169; 2025-2026, pregHosh
             </div>
             Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
             
@@ -715,15 +870,19 @@
         <div class="toc-tree-container">
           <div class="toc-tree">
             <ul>
-<li><a class="reference internal" href="#">Tutorial 5: Molecule Generation Overview</a><ul>
+<li><a class="reference internal" href="#">Tutorial 5: Generation Overview</a><ul>
 <li><a class="reference internal" href="#at-a-glance">At a Glance</a></li>
 <li><a class="reference internal" href="#unconditional-generation">Unconditional Generation</a><ul>
-<li><a class="reference internal" href="#how-it-works">How It Works</a></li>
-<li><a class="reference internal" href="#example-configuration">Example Configuration</a></li>
-<li><a class="reference internal" href="#key-generation-parameters">Key Generation Parameters</a></li>
-<li><a class="reference internal" href="#running-unconditional-generation">Running Unconditional Generation</a></li>
+<li><a class="reference internal" href="#example-configurations">Example Configurations</a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#shared-generation-controls">Shared Generation Controls</a><ul>
+<li><a class="reference internal" href="#top-level-keys-siblings-of-defaults">Top-Level Keys (Siblings of <code class="docutils literal notranslate"><span class="pre">defaults:</span></code>)</a></li>
+<li><a class="reference internal" href="#interference-keys"><code class="docutils literal notranslate"><span class="pre">interference:</span></code> Keys</a></li>
+<li><a class="reference internal" href="#output-formats-by-model-family">Output Formats by Model Family</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#map-of-all-generation-modes-interference">Map of All Generation Modes (<code class="docutils literal notranslate"><span class="pre">interference:</span></code>)</a></li>
 <li><a class="reference internal" href="#verify-the-result">Verify the Result</a></li>
 <li><a class="reference internal" href="#troubleshooting">Troubleshooting</a></li>
 </ul>
@@ -744,5 +903,7 @@
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     </body>
 </html>

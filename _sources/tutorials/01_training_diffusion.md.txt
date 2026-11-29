@@ -1,241 +1,199 @@
-# Tutorial 1: Training a Diffusion Model
+# Tutorial 1: Training a Diffusion & Generative Model
 
-> **Prerequisites:** [Tutorial 0 — Data Preparation](00_data_preparation.md) · **You'll learn:** configuring and launching a diffusion training run with the override-only workflow · **Next:** [Tutorial 2 — Training a Regressor](02_training_regressor.md)
+> **Prerequisites:** [Tutorial 0 — Data Preparation](00_data_preparation.md) · **You'll learn:** configuring and launching a 3D generative training run with Hydra overrides, choosing a training engine, and swapping model architectures · **Next:** [Tutorial 2 — Training a Property Predictor](02_training_regressor.md)
 
 ## At a Glance
 
 | | |
 | :--- | :--- |
-| **Objective** | Train a de novo 3D diffusion model from a prepared molecular dataset. |
-| **You need** | A compiled dataset and one experiment YAML file. |
+| **Objective** | Train a de novo 3D generative model from a prepared molecular dataset. |
+| **You need** | A compiled ASE database (or CSV+XYZ dataset) and one experiment YAML file. |
 | **Main command** | `MolCraftDiff train my_first_run.yaml` |
-| **Success looks like** | Training metrics and checkpoints appear under `trainer.output_path`. |
+| **Success looks like** | Training/validation metrics and checkpoints (`.ckpt` or `.pkl`) appear under `trainer.output_path`. |
 
-This tutorial explains how to configure and run a training job for a diffusion model from scratch. We will focus on using a single configuration file for your experiment to override the project's default settings.
+This tutorial walks through training a 3D molecular generative model from scratch using MolCraftDiffusion's **override-only Hydra workflow**. The walkthrough uses the default EDM (`tasks: diffusion`) backbone, and the exact same pattern applies to every other architecture in the platform — flow matching, bond-explicit `graph3d` models, latent diffusion, conformers, or pocket models.
+
+:::{figure} ../asset/figures/diffusion_denoising_flow.png
+:alt: Reverse denoising and flow-matching trajectory from noise to a 3D molecule
+:class: mc-figure
+
+3D generative models learn to transform a Gaussian prior cloud ($t = 1.0$) into valid 3D molecular geometries ($t = 0.0$) via stochastic diffusion (DDPM/DDIM) or ODE flow matching (`euler`/`heun`).
+:::
 
 ## Quickstart
 
+Create a minimal `my_first_run.yaml` (or copy a bundled starter config with `MolCraftDiff zoo config`):
+
 ```bash
-cp configs/example_diffusion_config.yaml my_first_run.yaml   # copy a template
-# edit my_first_run.yaml — at minimum set data.ase_db_path and trainer.output_path
-MolCraftDiff train my_first_run.yaml                         # launch training
+MolCraftDiff train my_first_run.yaml data.ase_db_path=data/my_dataset.db
 ```
 
-That's the whole loop. The rest of this tutorial explains what to put in that file: the engine choice, the `defaults` list, and the parameters worth overriding.
+The rest of this tutorial explains what goes into `my_first_run.yaml`: the `defaults` list, engine choice, key hyperparameters, and how to swap architectures.
+
+---
 
 ## The "Override-Only" Workflow
 
-This project uses a powerful configuration framework [Hydra](https://hydra.cc/). The easiest and cleanest way to use it is to have **one single YAML file for your experiment** where you define all your custom settings.
+MolCraftDiffusion composes configs with [Hydra](https://hydra.cc/). Rather than editing packaged defaults under `src/MolecularDiffusion/configs/`, keep **one compact YAML file per experiment** that inherits bundled templates via `defaults:` and overrides only what changes.
 
-### Step 1: Create Your Experiment File
+### Step 1: Choose a Training Engine
 
-Your experiment file is your personal workspace. You can create it anywhere, but for this tutorial, we will create it in the current directory. Start by copying an example template from the project:
-
-```bash
-cp configs/example_diffusion_config.yaml my_first_run.yaml
-```
-
-Now, open `my_first_run.yaml`. This is the only file you'll need to edit.
-
-### Step 2: Choose a Training Engine
-
-MolCraftDiffusion offers two training engines. Add one `engine:` entry to your `defaults` list to select it:
+MolCraftDiffusion ships two training engines. Select one in your `defaults:` list:
 
 | Engine key | Class | Description |
 | :--- | :--- | :--- |
-| `engine: original` | `Engine` | Custom training loop (`core/engine.py`). Full control over gradient accumulation, mixed-precision AMP, distributed training via `torch.distributed`, and detailed progress-bar metrics. Preferred when you need fine-grained control or are running on SLURM clusters. |
-| `engine: lightning` | `EngineLightning` | PyTorch Lightning wrapper (`core/engine_lightning.py`). Handles multi-GPU/TPU strategy selection, built-in checkpointing callbacks, and W&B integration automatically. Preferred for rapid experimentation and multi-node Lightning-native setups. |
+| `engine: lightning` *(recommended)* | `EngineLightning` | PyTorch Lightning wrapper (`core/engine_lightning.py`). Automatic multi-GPU DDP/strategy selection, dual checkpointing (monitored top-k + `last.ckpt`), built-in `GenerativeEvalCallback`, `accumulate_grad_batches`, and W&B/CSV logging. |
+| `engine: original` | `Engine` | Native PyTorch training loop (`core/engine.py`). Supports SLURM `SLURM_PROCID`/`SLURM_GPUS_ON_NODE` DDP, manual AMP scaler control, and legacy `.pkl` checkpoints. |
 
 ```yaml
 defaults:
   - data: mol_dataset
   - tasks: diffusion
-  - engine: lightning   # or: engine: original
-  - logger: default
+  - engine: lightning   # recommended (omit or set engine: original for native Engine)
+  - logger: default     # or: logger: wandb
   - trainer: default
   - _self_
 ```
 
-If `engine:` is omitted the framework falls back to the original engine.
+If `engine:` is omitted, MolCraftDiffusion falls back to `engine: original`. Both engines support `trainer.num_steps` (step-based termination), EMA (`trainer.ema_decay`), adaptive gradient clipping, NaN/Inf gradient skipping, and decoupled LoRA/adapter learning rates (`trainer.lora_lr`, `tasks.adapter_lr`).
 
-**When to pick Lightning:**
-- You want automatic multi-GPU strategy selection (`ddp`, `ddp_spawn`, …).
-- You prefer Lightning callbacks (e.g. `ModelCheckpoint`, `EarlyStopping`).
-- You are already familiar with the Lightning ecosystem.
+**Key behavioural differences between engines:**
 
-**When to stick with the original engine:**
-- You need explicit control over gradient accumulation steps (`batch_per_epoch`) or the AMP scaler.
-- You are running in a SLURM environment where `SLURM_PROCID` / `SLURM_GPUS_ON_NODE` are used for device assignment.
-- You need step-based termination (`num_steps`).
-
-**Behaviour that differs between the engines:**
-
-| | `engine: original` | `engine: lightning` |
+| Behaviour | `engine: original` | `engine: lightning` |
 | :--- | :--- | :--- |
-| `trainer.validation_interval: N` | validates at epochs 0, N, 2N, … | validates after epochs N, 2N, … (never after epoch 0) |
-| Validation loss (with `trainer.ema_decay > 0`) | EMA weights | EMA weights |
-| Samples drawn by `tasks.generative_analysis` (with `trainer.ema_decay > 0`) | EMA weights | raw weights; set `generative_eval_use_ema: true` at the top level of your config (or under `tasks:`) to use the EMA weights |
-| `trainer.precision` | `32`, `16`, `bf16` | `32`, `16`, `bf16`, or a Lightning name such as `bf16-mixed` or `64-true`; any other value logs a warning and runs in fp32 |
+| `trainer.validation_interval: N` | Validates at epochs `0, N, 2N, ...` | Validates after epochs `N, 2N, ...` (never at epoch 0) |
+| Gradient accumulation | Not exposed via Hydra CLI | Set `engine.trainer_config.accumulate_grad_batches` |
+| Validation loss (with `ema_decay > 0`) | Evaluated with EMA weights | Evaluated with EMA weights |
+| Training-time `tasks.generative_analysis` | Uses EMA weights | Uses raw weights by default; set `generative_eval_use_ema: true` to sample with EMA weights |
+| Weights loaded by `MolCraftDiff generate` | Prefers `ema_model` from `.pkl` | Loads **raw `task.*` weights** from `.ckpt` (EMA weights are stored alongside in `ema_model_state_dict`) |
+| `trainer.precision` | `32`, `16`, `bf16` | `32`, `16`, `bf16`, or Lightning names (`bf16-mixed`, `64-true`, etc.) |
 
-When you compare a metric logged during training with the same checkpoint evaluated later by `MolCraftDiff generate`, remember that generation loads the EMA weights.
+### Step 2: Swap Architectures with a Single `tasks:` Key
 
-### Step 3: Understand the `defaults` List
+You are not limited to standard EGCL `diffusion`. Changing `tasks:` (and matching `data.data_type`) swaps the entire generative paradigm while keeping the same CLI and trainer:
 
-The `defaults` list at the top of the file loads a set of pre-defined "templates" for each part of your experiment (data, model, trainer, etc.) that are bundled with the package.
-
-```yaml
-defaults:
-  - data: mol_dataset
-  - tasks: diffusion
-  - engine: lightning   # choose: lightning or original
-  - logger: default
-  - trainer: default
-  - _self_
-```
-
-**Think of these default files as a reference manual.** You can find the packaged base configurations under `src/MolecularDiffusion/configs/` (for example, `data/` and `tasks/`) to see which parameters are available, but you should not edit them directly. Make all experiment changes in your local `my_first_run.yaml`.
-
-### Step 4: Set Your Key Parameters
-
-This is the most important step. You will override the default parameters to configure your specific experiment. Below are the most common parameters you will want to set.
-
-#### Essential Paths
-
-| Parameter | Example Override in `my_first_run.yaml` | Description |
+| Paradigm | `tasks:` key | Required `data.data_type` |
 | :--- | :--- | :--- |
-| `trainer.output_path` | `trainer: {output_path: "results/my_run"}` | **CRITICAL:** Where all logs and checkpoints are saved. |
-| `data.filename` | `data: {filename: "molecules.csv"}` | The CSV file with molecule information. |
-| `data.xyz_dir` | `data: {xyz_dir: "xyz_files/"}` | The directory containing `.xyz` geometry files. |
-| `data.ase_db_path` | `data: {ase_db_path: "data/qm9.db"}` | Path to an ASE database file (`.db`) or a directory containing `.db` files. This is an alternative to `data.filename` and `data.xyz_dir`. |
+| Standard 3D EDM (EGCL) | `diffusion` | `pointcloud` |
+| Alternative EDM backbones | `diffusion_egt`, `diffusion_painn`, `diffusion_gfmdiff`, `diffusion_gcdm` | `pointcloud` |
+| PyG EDM / Flow Matching | `diffusion_pyg_egcl`, `diffusion_fm_egcl`, `diffusion_fm_esen`, `diffusion_fm_equiformer` | `pyg` |
+| Fast physics-tuned Flow Matching | `diffusion_tabasco` | `pointcloud` |
+| Bond-explicit 3D Graphs | `diffusion_midi`, `diffusion_jodo`, `diffusion_flowmol_graph3d`, `diffusion_morph` | `graph3d` |
+| Latent 3D Diffusion | `vae_geoldm` / `diffusion_geoldm`, `vae_transformer` / `diffusion_adit` | `pointcloud` |
 
-#### Data Processing and Caching
+See [Model Architectures](../architectures.md) for all 35+ architectures and [Tutorial 11](11_zoo_and_multi_arch.md) for runnable Model Zoo examples.
 
-The first time you run a training job, the script processes your raw dataset (`.xyz` files, etc.) into a format suitable for training. This processed data is saved as a file named `processed_data_{dataset_name}.pt` inside the directory specified by `data.root`. On subsequent runs, if this file exists, it will be loaded directly to save time.
+### Step 3: Set Your Key Parameters
+
+#### Essential Paths & Data Caching
+
+On the first run, the `DataModule` parses your dataset and writes `<data.root>/processed_data_<dataset_name>.pt` (or `processed_data_<dataset_name>_graph3d.pt` for `graph3d`; or `chunks_<tag>/` if `data.chunk_size` is set). Always assign a unique `data.dataset_name` per dataset to avoid cache collisions.
 
 | Parameter | Example Override | Description |
 | :--- | :--- | :--- |
-| `data.root` | `data: {root: "data/processed"}` | The directory where processed dataset files are stored. |
-| `data.dataset_name` | `data: {dataset_name: "my_molecule_set"}` | A unique name for your processed dataset. This becomes part of the saved filename (`processed_data_my_molecule_set.pt`). This is crucial for preventing conflicts when you work with multiple datasets. |
-| `data.max_atom` | `data: {max_atom: 50}` | Sets the maximum molecular size (number of atoms). Larger molecules will be discarded. If not specified, the maximum size is determined automatically by scanning the dataset, which can be slow. |
-
-**Best Practice:**
-- Set a descriptive `dataset_name` for each new dataset you work with.
-- This ensures that you can easily manage and reuse your processed data without accidentally overwriting or loading the wrong file.
+| `trainer.output_path` | `"training_outputs/my_run"` | **Required:** Where logs, resolved configs, and checkpoints are written. |
+| `data.ase_db_path` | `"data/qm9.db"` | Path to an ASE `.db`/`.aselmdb` file or directory of DB files (recommended over `data.filename` + `data.xyz_dir`). |
+| `data.root` | `"data/processed"` | Directory for cached `.pt` dataset files. |
+| `data.dataset_name` | `"my_molecule_set"` | Unique cache identifier for this dataset. |
+| `data.atom_vocab` | `[H, C, N, O, F]` | Element vocabulary included in the dataset. |
+| `data.max_atom` | `50` | Maximum atoms per molecule (larger molecules are filtered out). |
 
 #### Core Training Hyperparameters
 
 | Parameter | Example Override | Description |
 | :--- | :--- | :--- |
-| `trainer.num_epochs` | `trainer: {num_epochs: 200}` | How long to train. |
-| `trainer.lr` | `trainer: {lr: 0.0001}` | The learning rate. |
-| `data.batch_size` | `data: {batch_size: 64}` | Number of molecules per batch. |
-| `seed` | `seed: 42` | Top-level parameter for reproducibility. |
+| `trainer.num_epochs` | `200` | Maximum training epochs (`trainer.num_steps` also supported on both engines). |
+| `trainer.lr` | `0.0001` | Base learning rate. |
+| `data.batch_size` | `64` | Molecules per batch. |
+| `seed` | `42` | Top-level random seed for reproducibility. |
 
-#### Model & Task Hyperparameters
+#### Model & Task Hyperparameters (`tasks: diffusion`)
 
-This section defines the model architecture and the specifics of the diffusion task. You can configure several training modes:
-
-*   **Unconditional Mode:** The model learns the general distribution of molecules. To use this mode, ensure `tasks.condition_names` is an empty list `[]`.
-
-*   **Conditional Mode:** The model learns to generate molecules given certain properties (e.g., energy, size). To use this mode, you must provide a list of property names in `tasks.condition_names` and ensure your dataset contains columns with these exact names.
-
-*   **Classifier-Free Guidance (CFG) Training:** A subset of conditional training. Set `tasks.context_mask_rate > 0` (e.g., `0.1`). This randomly hides the condition during training, enabling CFG during generation.
-
-*   **Self-Pace Learning:** A curriculum learning strategy where the model learns from "easier" examples first. Enable it with `tasks.sp_regularizer_deploy: True`.
-
-**Key Model & Task Parameters to Override:**
+- **Unconditional Mode:** Leave `tasks.condition_names: []`.
+- **Conditional Mode:** List property columns from your dataset in `tasks.condition_names`.
+- **Classifier-Free Guidance (CFG):** Set `tasks.context_mask_rate > 0` (e.g. `0.1`) and `tasks.mask_value` to randomly drop conditions during training.
+- **Condition Injection & Normalisation:** Control property scaling with `tasks.normalize_condition` (`maxmin`, `mad`, `value_N`, or `null`), and optionally route selected conditions through MLP adapters (`tasks.adapter_conditions`) or FiLM layers (`tasks.film_conditions`).
+- **Self-Paced Curriculum Learning:** Enable with `tasks.sp_regularizer_deploy: true`. Choose `sp_regularizer_regularizer` from `hard`, `linear`, `logaritmic`, `logistic`, `polynomial`, or `hard_relax`. Leaving `sp_regularizer_lambda_: 0` (the default) enables automatic warmup calibration.
+- **In-Training Generative Evaluation:** `tasks.generative_analysis: true` periodically draws samples and computes `metrics` (e.g. validity, connectivity, and optional `use_posebuster: true`).
 
 | Parameter | Example Override | Description |
 | :--- | :--- | :--- |
-| `tasks.condition_names`| `tasks: {condition_names: [prop1, prop2]}` | List of property names for conditional training. Leave empty `[]` for unconditional. |
-| `tasks.context_mask_rate`| `tasks: {context_mask_rate: 0.1}` | **(Conditional Only)** Probability of masking the condition. `0` for standard conditional training, `> 0` for CFG training. |
-| `tasks.hidden_size` | `tasks: {hidden_size: 256}` | The main dimension/width of the model. |
-| `tasks.num_layers` | `tasks: {num_layers: 9}` | The number of layers (depth) in the model. |
-| `tasks.diffusion_steps`| `tasks: {diffusion_steps: 500}` | Number of steps in the diffusion process. |
-| `tasks.sp_regularizer_deploy` | `tasks: {sp_regularizer_deploy: True}` | Set to `True` to enable Self-Pace Learning. |
-| `tasks.sp_regularizer_regularizer` | `tasks: {sp_regularizer_regularizer: 'logaritmic'}` | The pacing function. Options: `hard` (default), `linear`, `logaritmic`, `logistic`. |
-| `tasks.sp_regularizer_lambda_` | `tasks: {sp_regularizer_lambda_: 1}` | A key parameter that controls the learning pace. |
+| `tasks.condition_names` | `["S1_exc", "T1_exc"]` | Property names for conditional training (`[]` for unconditional). |
+| `tasks.context_mask_rate` | `0.1` | Condition drop probability (`0` for standard conditional, `> 0` for CFG). |
+| `tasks.hidden_size` | `256` | Hidden dimension of the denoiser. |
+| `tasks.num_layers` | `9` | Number of equivariant layers. |
+| `tasks.diffusion_steps` | `500` | Number of diffusion timesteps. |
+| `tasks.sp_regularizer_deploy` | `true` | Enable Self-Paced Learning curriculum. |
+| `tasks.generative_analysis` | `true` | Sample and score molecules during validation epochs. |
 
 #### Experiment Logging
 
-You can control how results are logged by overriding parameters under the `logger:` key. The most important choice is whether to log to local files or to [Weights & Biases](https://wandb.ai/) (`wandb`).
+Switch between local logs (`- logger: default`) and [Weights & Biases](https://wandb.ai/) (`- logger: wandb`) in `defaults:`. Set `name` at the top level for the run name, `logger.log_interval` for logging frequency, and `logger.project_wandb` when using W&B.
 
-**To switch between loggers, modify the `defaults` list in `my_first_run.yaml`:**
-*   For simple local file logging: `defaults: [..., - logger: default, ...]`
-*   For Weights & Biases: `defaults: [..., - logger: wandb, ...]`
+---
 
-**Key Logging Parameters to Override:**
+### Step 4: Putting It All Together
 
-| Parameter | Example Override | Description |
-| :--- | :--- | :--- |
-| `logger.log_interval` | `logger: {log_interval: 10}` | How often (in training steps) to log metrics like loss. |
-| `logger.project_wandb` | `logger: {project_wandb: "My_Project"}` | (W&B only) The name of the project on your W&B dashboard. |
-| `name` | `name: "complex_mols_run_1"` | The top-level `name` parameter is used as the **run name** for both local logs and W&B. |
-
-### Step 5: Putting It All Together
-
-Here is what a complete `my_first_run.yaml` for a **CFG-ready conditional model** might look like:
+Here is a complete, runnable `my_first_run.yaml` for a **CFG-ready conditional diffusion model**:
 
 ```yaml
-# Inherit from the default templates
 defaults:
   - data: mol_dataset
   - tasks: diffusion
   - engine: lightning   # or: engine: original
-  - logger: wandb
+  - logger: default     # switch to logger: wandb for W&B tracking
   - trainer: default
   - _self_
 
-# Set top-level experiment parameters
 name: "my_cfg_model_training"
 seed: 42
 
-# Override Essential Paths and Hyperparameters
 trainer:
   output_path: "training_outputs/my_cfg_model"
   num_epochs: 200
   lr: 0.0002
 
-logger:
-  project_wandb: "My_Diffusion_Project"
-
 data:
+  ase_db_path: "data/my_dataset.db"
+  dataset_name: "my_cfg_dataset"
+  data_type: "pointcloud"
+  atom_vocab: [H, C, N, O, F]
+  max_atom: 29
   batch_size: 64
 
 tasks:
-  condition_names: ["S1_exc", "T1_exc"] # Specify properties from our dataset
-  context_mask_rate: 0.1 # Enable CFG training
+  condition_names: ["S1_exc", "T1_exc"]
+  context_mask_rate: 0.1
   hidden_size: 256
+  num_layers: 9
 ```
 
-### Step 6: Run Your Training
+Launch training from any working directory:
 
-Launch the training using the `MolCraftDiff` command-line tool. Provide the `train` command followed by the name of your configuration file.
-
-**Command:**
 ```bash
 MolCraftDiff train my_first_run.yaml
 ```
 
-The tool will automatically find `my_first_run.yaml` in your current directory, build the full configuration from your defaults and overrides, and start the training. All results will be saved in the `trainer.output_path` you specified.
+You can override any field on the command line without editing the YAML:
+
+```bash
+MolCraftDiff train my_first_run.yaml trainer.num_epochs=10 data.batch_size=32
+```
 
 ---
 
 ## Verify the Result
 
-Check `trainer.output_path` for the saved resolved configuration, versioned logs, validation metrics, and checkpoints. A useful smoke test is one short run with a small dataset and frequent validation before committing to the full schedule.
+Check `trainer.output_path` for the saved resolved config, logs, validation metrics, and checkpoints (`last.ckpt` + monitored top-k checkpoints under Lightning). Run a short smoke test (`trainer.num_epochs=2`) on a small subset before launching a long training schedule.
 
 ## Troubleshooting
 
-- A task or data `_target_` error usually means the experiment defaults do not match the packaged config names.
-- A feature-width error usually means `atom_vocab`, `use_ohe_feature`, or `node_feature_choice` changed after the processed dataset was cached.
-- An out-of-memory error should first be addressed by lowering `data.batch_size` or using the data-efficient collator.
+- **Task or data `_target_` error:** Check that the names in `defaults:` match files under `src/MolecularDiffusion/configs/`.
+- **Feature-width mismatch:** `atom_vocab`, `use_ohe_feature`, or `node_feature_choice` changed after the dataset cache was created — delete the old `.pt` cache or pick a new `data.dataset_name`.
+- **Out of memory (OOM):** Lower `data.batch_size`, use `trainer.precision=bf16`, enable `engine.trainer_config.accumulate_grad_batches`, or enable `data.data_efficient_collator=true` (non-periodic `pointcloud` only).
 
-## Next Steps: Generation
+## Next Steps
 
-Once your diffusion model is trained, what's next? You can use it to generate new 3D molecules! 
-
-Check out the generation and guidance tutorials to learn how to deploy your trained models:
-*   **[Tutorial 5: Generation Overview & Unconditional Generation](05_generation_overview.md)**
-*   **[Tutorial 6: Structure-Guided Generation (Inpainting/Outpainting)](06_structure_guided.md)**
-*   **[Tutorial 7: Property-Directed Generation (CFG/GG)](07_property_directed.md)**
+- **[Tutorial 2: Training a Property Predictor](02_training_regressor.md)** — Train a regressor or classifier on 3D structures.
+- **[Tutorial 5: Generation Overview](05_generation_overview.md)** — Sample from your trained checkpoint.
+- **[Tutorial 6: Structure-Guided Generation](06_structure_guided.md)** & **[Tutorial 7: Property-Directed Generation](07_property_directed.md)** — Steer generation with geometric or property targets.

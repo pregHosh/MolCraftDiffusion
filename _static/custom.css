@@ -1,51 +1,416 @@
-/* Custom style tweaks on top of Furo */
+/* ============================================================================
+   MolCraftDiffusion — Refined Furo + sphinx-design Theme Polish
+   Palette harmonized to the MolCraftDiffusion wordmark:
+     - Brand Blue:  #3A94D8 (light) / #6BB6EB (dark)
+     - Brand Coral: #F0524A (accent & warnings)
+   ============================================================================ */
 
-/* Import modern fonts */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
-/* Slightly larger code blocks */
-.highlight pre {
-    font-size: 0.88em;
-    line-height: 1.55;
+:root {
+    --mc-blue: #3a94d8;
+    --mc-blue-soft: rgba(58, 148, 216, 0.08);
+    --mc-blue-border: rgba(58, 148, 216, 0.28);
+    --mc-coral: #f0524a;
+    --mc-coral-soft: rgba(240, 82, 74, 0.08);
+    --mc-surface: rgba(128, 128, 128, 0.04);
+    --mc-surface-strong: rgba(128, 128, 128, 0.085);
+    --mc-border: rgba(128, 128, 128, 0.22);
+    --mc-radius: 12px;
+    --mc-radius-lg: 16px;
 }
 
-/* Subtle left border on admonitions */
-.admonition {
-    border-left-width: 4px;
+body[data-theme="dark"] {
+    --mc-blue: #6bb6eb;
+    --mc-blue-soft: rgba(107, 182, 235, 0.11);
+    --mc-blue-border: rgba(107, 182, 235, 0.34);
+    --mc-coral: #f46a62;
+    --mc-coral-soft: rgba(244, 106, 98, 0.12);
+    --mc-surface: rgba(255, 255, 255, 0.04);
+    --mc-surface-strong: rgba(255, 255, 255, 0.075);
+    --mc-border: rgba(255, 255, 255, 0.15);
 }
 
-/* Table header style */
-table thead th {
+@media (prefers-color-scheme: dark) {
+    body[data-theme="auto"] {
+        --mc-blue: #6bb6eb;
+        --mc-blue-soft: rgba(107, 182, 235, 0.11);
+        --mc-blue-border: rgba(107, 182, 235, 0.34);
+        --mc-coral: #f46a62;
+        --mc-coral-soft: rgba(244, 106, 98, 0.12);
+        --mc-surface: rgba(255, 255, 255, 0.04);
+        --mc-surface-strong: rgba(255, 255, 255, 0.075);
+        --mc-border: rgba(255, 255, 255, 0.15);
+    }
+}
+
+/* --- Typography & Reading Rhythm ------------------------------------------- */
+
+article[role="main"] {
+    line-height: 1.7;
+}
+
+article[role="main"] h1 {
+    letter-spacing: -0.025em;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+article[role="main"] h2 {
+    letter-spacing: -0.015em;
+    font-weight: 650;
+    margin-top: 2.4rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--mc-border);
+}
+
+article[role="main"] h3 {
+    letter-spacing: -0.01em;
     font-weight: 600;
+    margin-top: 1.75rem;
 }
 
-/* Copy button positioning tweak */
+article[role="main"] hr {
+    border: none;
+    border-top: 1px solid var(--mc-border);
+    margin: 2.25rem 0;
+}
+
+/* Inline code */
+code.literal,
+p code,
+li code,
+td code {
+    border-radius: 5px;
+    padding: 0.14em 0.42em;
+    font-size: 0.87em;
+}
+
+/* --- Tutorial Top Breadcrumb Bar & Blockquotes ----------------------------- */
+
+article[role="main"] blockquote {
+    padding: 0.9rem 1.3rem;
+    border-radius: var(--mc-radius);
+    margin: 1.25rem 0;
+}
+
+article[role="main"] > section > blockquote:first-of-type {
+    margin: 0 0 1.6rem 0;
+    padding: 0.95rem 1.35rem;
+    border-left: 4px solid var(--mc-blue);
+    border-top: 1px solid var(--mc-border);
+    border-right: 1px solid var(--mc-border);
+    border-bottom: 1px solid var(--mc-border);
+    border-radius: var(--mc-radius);
+    background: var(--mc-blue-soft);
+    font-size: 0.91rem;
+    line-height: 1.6;
+}
+
+article[role="main"] > section > blockquote:first-of-type p {
+    margin: 0;
+}
+
+/* --- Hero & Stat Strip (docs/index.md & docs/tutorials/index.md) ----------- */
+
+article[role="main"] .mc-hero,
+article[role="main"] .mc-hero.container {
+    padding: 2rem 2.25rem !important;
+    margin: 0.5rem 0 1.75rem 0 !important;
+    border: 1px solid var(--mc-blue-border);
+    border-radius: var(--mc-radius-lg);
+    background: linear-gradient(
+        135deg,
+        var(--mc-blue-soft) 0%,
+        var(--mc-coral-soft) 100%
+    );
+}
+
+.mc-hero-lead {
+    font-size: 1.14rem;
+    font-weight: 500;
+    line-height: 1.55;
+    margin: 0 0 0.95rem 0;
+}
+
+.mc-hero-lead p {
+    margin: 0;
+}
+
+.mc-hero > p {
+    margin: 0 0 1.25rem 0;
+}
+
+.mc-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0;
+}
+
+.mc-hero-actions p {
+    margin: 0 !important;
+}
+
+.mc-hero-actions .sd-btn {
+    border-radius: 9px;
+    font-weight: 600;
+    padding: 0.55rem 1.15rem !important;
+}
+
+.mc-stats {
+    margin: 1.35rem 0 1.75rem 0;
+}
+
+.mc-stats .sd-card {
+    text-align: center;
+    border-radius: var(--mc-radius);
+    background: var(--mc-surface);
+    border: 1px solid var(--mc-border);
+    box-shadow: none !important;
+}
+
+.mc-stats .sd-card:hover {
+    transform: none;
+    border-color: var(--mc-blue-border);
+}
+
+.mc-stats .sd-card-body {
+    padding: 1.2rem 1rem !important;
+}
+
+.mc-stats .sd-card-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--mc-blue);
+    line-height: 1.15;
+    margin: 0 0 0.3rem 0 !important;
+}
+
+.mc-stats .sd-card-text {
+    font-size: 0.84rem;
+    opacity: 0.85;
+    margin: 0 !important;
+}
+
+/* --- Code Blocks ----------------------------------------------------------- */
+
+div[class^="highlight-"],
+div.highlight {
+    border-radius: var(--mc-radius);
+    border: 1px solid var(--mc-border);
+    overflow: hidden;
+    margin: 1.15rem 0 1.4rem 0;
+}
+
+.highlight pre {
+    font-size: 0.87em;
+    line-height: 1.6;
+    padding: 1.15rem 1.35rem;
+    margin: 0;
+}
+
 button.copybtn {
-    top: 0.5rem;
-    right: 0.5rem;
+    top: 0.6rem;
+    right: 0.6rem;
+    border-radius: 6px;
 }
 
-/* API ref: reduce excessive vertical spacing */
-dl.py dd {
-    margin-top: 0.25em;
+/* --- Tables (override Furo's tight .table-wrapper.container padding) ------- */
+
+.table-wrapper,
+.table-wrapper.container {
+    padding: 0 !important;
+    border-radius: var(--mc-radius);
+    border: 1px solid var(--mc-border);
+    margin: 1.25rem 0 1.65rem 0 !important;
+    overflow-x: auto;
 }
 
-/* Brand: logo is red + blue. Blue is the primary accent (conf.py);
-   reuse the red for warning admonitions so callouts match the wordmark. */
+table.docutils {
+    margin: 0 !important;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    box-shadow: none;
+}
+
+table.docutils thead th {
+    font-weight: 600;
+    background: var(--mc-surface-strong);
+    border-bottom: 1px solid var(--mc-border);
+    padding: 0.8rem 1.1rem;
+    white-space: nowrap;
+}
+
+table.docutils tbody td {
+    padding: 0.78rem 1.1rem;
+    border-top: 1px solid var(--mc-border);
+    vertical-align: top;
+}
+
+table.docutils tbody tr:nth-child(even) {
+    background: var(--mc-surface);
+}
+
+/* --- Admonitions (override Furo's cramped 0.5rem padding) ------------------ */
+
+.admonition {
+    border-radius: var(--mc-radius) !important;
+    border-left-width: 4px !important;
+    border-top: 1px solid var(--mc-border);
+    border-right: 1px solid var(--mc-border);
+    border-bottom: 1px solid var(--mc-border);
+    box-shadow: none !important;
+    padding: 0 1.35rem 1.15rem 1.35rem !important;
+    margin: 1.5rem 0 !important;
+}
+
+.admonition p.admonition-title {
+    font-weight: 650;
+    margin: 0 -1.35rem 0.9rem -1.35rem !important;
+    padding: 0.65rem 1.35rem 0.65rem 2.6rem !important;
+}
+
+.admonition p.admonition-title::before {
+    left: 0.95rem !important;
+}
+
+.admonition > p:last-child,
+.admonition > ul:last-child,
+.admonition > ol:last-child {
+    margin-bottom: 0;
+}
+
 .admonition.warning,
 .admonition.caution,
 .admonition.danger {
-    border-left-color: #f0524a;
+    border-left-color: var(--mc-coral) !important;
 }
 
-/* sphinx-design cards on the tutorials landing page */
+.admonition.tip,
+.admonition.note,
+.admonition.important {
+    border-left-color: var(--mc-blue) !important;
+}
+
+/* --- sphinx-design Cards, Badges & Tabs ------------------------------------ */
+
 .sd-card {
-    transition: border-color 0.15s ease, transform 0.15s ease;
+    border-radius: var(--mc-radius) !important;
+    border: 1px solid var(--mc-border) !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+    transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
 }
+
 .sd-card:hover {
-    border-color: var(--color-brand-primary);
+    border-color: var(--mc-blue) !important;
     transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(58, 148, 216, 0.13) !important;
 }
-.sd-card .sd-card-title {
+
+.sd-card .sd-card-header {
     font-weight: 600;
+    font-size: 0.82rem;
+    letter-spacing: 0.02em;
+    background: var(--mc-surface);
+    border-bottom: 1px solid var(--mc-border);
+    padding: 0.6rem 1.45rem !important;
+}
+
+.sd-card .sd-card-title {
+    font-weight: 650;
+    font-size: 1.02rem;
+    margin-bottom: 0.55rem !important;
+}
+
+.sd-card .sd-card-body {
+    padding: 1.35rem 1.45rem !important;
+    font-size: 0.92rem;
+    line-height: 1.6;
+}
+
+.sd-card .sd-card-footer {
+    background: transparent;
+    border-top: 1px solid var(--mc-border);
+    padding: 0.75rem 1.45rem !important;
+    font-size: 0.83rem;
+}
+
+.sd-badge {
+    padding: 0.3em 0.68em !important;
+    border-radius: 6px !important;
+    font-weight: 600 !important;
+    margin-right: 0.25rem;
+}
+
+/* Track / highlight cards */
+.mc-track-card {
+    border-top: 3px solid var(--mc-blue) !important;
+}
+
+/* Tabs: spacious framed panel */
+.sd-tab-set {
+    margin: 1.35rem 0 1.65rem 0 !important;
+}
+
+.sd-tab-set > label {
+    font-weight: 600;
+    font-size: 0.91rem;
+    padding: 0.65rem 1.15rem !important;
+}
+
+.sd-tab-set > input:checked + label {
+    color: var(--mc-blue);
+    border-color: var(--mc-blue);
+}
+
+.sd-tab-set > .sd-tab-content {
+    padding: 1.25rem 1.4rem !important;
+    background: var(--mc-surface);
+    border: 1px solid var(--mc-border);
+    border-radius: 0 0 var(--mc-radius) var(--mc-radius);
+    box-shadow: none !important;
+}
+
+/* --- Scientific Figures (dark-mode safe crisp frame) ----------------------- */
+
+figure.mc-figure {
+    margin: 1.75rem auto !important;
+    padding: 0.9rem 1rem 0.85rem 1rem;
+    background: #ffffff;
+    border: 1px solid var(--mc-border);
+    border-radius: var(--mc-radius);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    text-align: center;
+}
+
+figure.mc-figure img {
+    display: block;
+    margin: 0 auto;
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+}
+
+figure.mc-figure figcaption {
+    margin-top: 0.75rem;
+    padding: 0.45rem 0.6rem 0.1rem 0.6rem;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: #425466;
+    text-align: center;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+article[role="main"] img {
+    border-radius: 8px;
+}
+
+/* API ref: compact spacing */
+dl.py dd {
+    margin-top: 0.25em;
 }

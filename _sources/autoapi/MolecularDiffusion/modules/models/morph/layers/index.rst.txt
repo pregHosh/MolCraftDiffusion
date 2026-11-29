@@ -1,0 +1,340 @@
+MolecularDiffusion.modules.models.morph.layers
+==============================================
+
+.. py:module:: MolecularDiffusion.modules.models.morph.layers
+
+.. autoapi-nested-parse::
+
+   Embedding, RBF, and packed/dense attention layers for Morph DiT.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.morph.layers.BiasedSelfAttentionBlock
+   MolecularDiffusion.modules.models.morph.layers.DistanceAttnBias
+   MolecularDiffusion.modules.models.morph.layers.Embedding
+   MolecularDiffusion.modules.models.morph.layers.ExtrapolatableCountEmbedding
+   MolecularDiffusion.modules.models.morph.layers.PairBias
+   MolecularDiffusion.modules.models.morph.layers.RBFEmbedding
+   MolecularDiffusion.modules.models.morph.layers.RBFEncoding
+   MolecularDiffusion.modules.models.morph.layers.SinusoidalEncoding
+   MolecularDiffusion.modules.models.morph.layers.TimeEmbedding
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.morph.layers.build_distance_attn_bias
+   MolecularDiffusion.modules.models.morph.layers.compute_dense_index
+   MolecularDiffusion.modules.models.morph.layers.compute_local_index
+   MolecularDiffusion.modules.models.morph.layers.packed_self_attention
+   MolecularDiffusion.modules.models.morph.layers.pad_dense
+   MolecularDiffusion.modules.models.morph.layers.unpad_dense
+
+
+Module Contents
+---------------
+
+.. py:class:: BiasedSelfAttentionBlock(dim: int, nhead: int, mlp_ratio: float, dropout: float)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Pre-norm dense self-attention + FFN with additive per-head pair bias.
+
+   Initialize context self-attention block.
+
+
+   .. py:method:: forward(x: torch.Tensor, attn_bias: torch.Tensor) -> torch.Tensor
+
+      Mix dense context tokens using ``attn_bias``.
+
+
+
+   .. py:attribute:: drop
+
+
+   .. py:attribute:: ffn
+
+
+   .. py:attribute:: nhead
+
+
+   .. py:attribute:: norm1
+
+
+   .. py:attribute:: norm2
+
+
+   .. py:attribute:: proj
+
+
+   .. py:attribute:: qkv
+
+
+.. py:class:: DistanceAttnBias(init_gamma: float = 1.0)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Additive cross-attention bias ``-softplus(raw_gamma) * d^2``.
+
+   Initialize learnable inverse squared length-scale.
+
+
+   .. py:method:: forward(x_q: torch.Tensor, x_k: torch.Tensor) -> torch.Tensor
+
+      Return ``(B, K, N)`` negative squared-distance attention bias.
+
+
+
+   .. py:attribute:: raw_gamma
+
+
+.. py:class:: Embedding(num_embeddings: int, embedding_dim: int, out_dim: int | None = 128, dropout: float = 0.0)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Categorical embedding with Linear -> LayerNorm -> GELU -> Dropout.
+
+   Initialize token lookup and feature projection block.
+
+
+   .. py:method:: forward(x: torch.Tensor) -> torch.Tensor
+
+      Project categorical token indices.
+
+
+
+   .. py:attribute:: emb
+
+
+   .. py:attribute:: projection
+
+
+.. py:class:: ExtrapolatableCountEmbedding(embedding_dim: int, out_dim: int | None = 128, min_period: float = 128.0, max_period: float = 1024.0, max_count: float = 96.0)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Low-frequency Fourier basis plus normalized linear scalar count.
+
+   Initialize count embedding over ``[min_period, max_period]``.
+
+
+   .. py:method:: forward(counts: torch.Tensor) -> torch.Tensor
+
+      Embed graph atom counts or signed count deltas.
+
+
+
+   .. py:attribute:: embedding_dim
+
+
+   .. py:attribute:: freqs
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: max_count
+
+
+   .. py:attribute:: max_period
+
+
+   .. py:attribute:: min_period
+
+
+   .. py:attribute:: out_dim
+      :value: 128
+
+
+
+   .. py:attribute:: projection
+
+
+.. py:class:: PairBias(rbf_embedding: torch.nn.Module, rbf_out_dim: int, edge_nf: int, num_heads: int, hidden_dim: int, num_atom_types: int | None = 10)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Per-head additive attention bias from distance, edge, and atom-pair.
+
+   Initialize geometric and chemical attention pair bias.
+
+
+   .. py:method:: forward(x: torch.Tensor, edge_index: tuple[torch.Tensor, torch.Tensor], e_embed: torch.Tensor, batch: torch.Tensor, batch_size: int, max_seqlen: int, atom_types: torch.Tensor | None = None, lengths: torch.Tensor | None = None, dense_slot: torch.Tensor | None = None, triu_edge_positions: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]
+
+      Compute ``(bias, atom_mask, edge_distance_embed)``.
+
+
+
+   .. py:attribute:: act
+
+
+   .. py:attribute:: atom_pair_embedding
+      :type:  torch.nn.Embedding | None
+      :value: None
+
+
+
+   .. py:attribute:: dist_to_hidden
+
+
+   .. py:attribute:: down_proj
+
+
+   .. py:attribute:: edge_to_hidden
+
+
+   .. py:attribute:: num_atom_types
+      :value: None
+
+
+
+   .. py:attribute:: num_heads
+
+
+   .. py:attribute:: rbf_embedding
+
+
+.. py:class:: RBFEmbedding(num_rbf: int = 128, rbf_dmax: float = 3.5, out_dim: int | None = 64, dropout: float = 0.0, trainable: bool = False)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   RBF distance encoding followed by a learnable LayerNorm/GELU MLP.
+
+   Initialize RBF basis and projection block.
+
+
+   .. py:method:: forward(distances: torch.Tensor) -> torch.Tensor
+
+      Project pairwise distances to ``(N, out_dim)``.
+
+
+
+   .. py:attribute:: out_dim
+      :value: 64
+
+
+
+   .. py:attribute:: projection
+
+
+   .. py:attribute:: rbf_encoding
+
+
+.. py:class:: RBFEncoding(num_rbf: int = 128, rbf_dmax: float = 3.5, trainable: bool = False)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Gaussian radial basis function encoding over ``[0, rbf_dmax]``.
+
+   Initialize RBF centers and widths.
+
+
+   .. py:method:: forward(distances: torch.Tensor) -> torch.Tensor
+
+      Evaluate RBF basis functions for ``distances``.
+
+
+
+   .. py:attribute:: num_rbf
+      :value: 128
+
+
+
+   .. py:attribute:: rbf_centers
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: rbf_dmax
+
+
+   .. py:attribute:: rbf_sigma
+      :type:  torch.Tensor
+
+
+.. py:class:: SinusoidalEncoding(embedding_dim: int, max_period: float = 5000.0)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Sinusoidal encoding ``[sin(x * w), cos(x * w)]``.
+
+   Initialize fixed geometric progression of frequencies.
+
+
+   .. py:method:: forward(x: torch.Tensor) -> torch.Tensor
+
+      Encode ``(B, 1)`` scalars into ``(B, embedding_dim)``.
+
+
+
+   .. py:attribute:: embedding_dim
+
+
+   .. py:attribute:: freqs
+      :type:  torch.Tensor
+
+
+.. py:class:: TimeEmbedding(embedding_dim: int, out_dim: int | None = 128)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Continuous time embedding scaling ``t in [0, 1]`` by 1000.
+
+   Initialize sinusoidal time encoder and two-layer SiLU MLP.
+
+
+   .. py:method:: forward(times: torch.Tensor) -> torch.Tensor
+
+      Embed ``(B,)`` or ``(B, 1)`` times into ``(B, out_dim)``.
+
+
+
+   .. py:attribute:: encoder
+
+
+   .. py:attribute:: mlp
+
+
+.. py:function:: build_distance_attn_bias(dist_bias: DistanceAttnBias, x_q: torch.Tensor, batch_q: torch.Tensor, n_pad_q: int, x_k: torch.Tensor, batch_k: torch.Tensor, k_pad: int, batch_size: int) -> torch.Tensor
+
+   Build dense ``(B, k_pad, n_pad_q)`` cross-attention distance bias.
+
+
+.. py:function:: compute_dense_index(batch_idx: torch.Tensor, batch_size: int, max_seqlen: int, lengths: torch.Tensor | None = None) -> torch.Tensor
+
+   Return flat-node to dense-slot map ``b * max_seqlen + local_pos``.
+
+
+.. py:function:: compute_local_index(batch_idx: torch.Tensor, batch_size: int, lengths: torch.Tensor | None = None) -> torch.Tensor
+
+   Return intra-graph position of each packed node.
+
+
+.. py:function:: packed_self_attention(qkv: torch.Tensor, cu_seqlens: torch.Tensor, max_seqlen: int, batch_idx: torch.Tensor, *, pair_bias: torch.Tensor | None = None, atom_mask: torch.Tensor | None = None, dense_slot: torch.Tensor | None = None, q_norm: torch.nn.Module | None = None, k_norm: torch.nn.Module | None = None) -> torch.Tensor
+
+   Run variable-length self-attention via PyTorch SDPA with QK norms.
+
+
+.. py:function:: pad_dense(x: torch.Tensor, dense_slot: torch.Tensor, batch_size: int, max_seqlen: int) -> torch.Tensor
+
+   Scatter packed tensor ``x`` into ``(batch_size, max_seqlen, *rest)``.
+
+
+.. py:function:: unpad_dense(x_dense: torch.Tensor, dense_slot: torch.Tensor) -> torch.Tensor
+
+   Gather dense ``(B, max_seqlen, *rest)`` to packed ``(N, *rest)``.
+
+

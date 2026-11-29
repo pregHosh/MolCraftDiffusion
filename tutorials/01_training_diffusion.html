@@ -3,19 +3,19 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Tutorial 2: Training a Regressor Model" href="02_training_regressor.html"><link rel="prev" title="Tutorial 0: Data Preparation &amp; Management" href="00_data_preparation.html">
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Tutorial 2: Training a Property Predictor (Regressor / Classifier)" href="02_training_regressor.html"><link rel="prev" title="Tutorial 0: Data Preparation &amp; Management" href="00_data_preparation.html">
         <link rel="canonical" href="https://preghosh.github.io/MolCraftDiffusion/tutorials/01_training_diffusion.html">
         <link rel="prefetch" href="../_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
-        <title>Tutorial 1: Training a Diffusion Model - MolCraftDiffusion</title>
+        <title>Tutorial 1: Training a Diffusion &amp; Generative Model - MolCraftDiffusion</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=e7d56144" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=e473de32" />
     
     
 
@@ -24,26 +24,38 @@
   body {
     --color-code-background: #f2f2f2;
   --color-code-foreground: #1e1e1e;
-  --color-brand-primary: #4A90D9;
-  --color-brand-content: #4A90D9;
-  --font-stack: Inter, sans-serif;
-  --font-stack--monospace: JetBrains Mono, monospace;
+  --color-brand-primary: #3A94D8;
+  --color-brand-content: #2E7DB8;
+  --color-admonition-title--note: #3A94D8;
+  --color-admonition-title-background--note: rgba(58, 148, 216, 0.12);
+  --color-admonition-title--tip: #1F9D7A;
+  --color-admonition-title-background--tip: rgba(31, 157, 122, 0.12);
+  --font-stack: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-stack--monospace: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
   
   }
   @media not print {
     body[data-theme="dark"] {
       --color-code-background: #202020;
   --color-code-foreground: #d0d0d0;
-  --color-brand-primary: #6BAAD9;
-  --color-brand-content: #6BAAD9;
+  --color-brand-primary: #6BB6EB;
+  --color-brand-content: #7CC0EE;
+  --color-admonition-title--note: #6BB6EB;
+  --color-admonition-title-background--note: rgba(107, 182, 235, 0.14);
+  --color-admonition-title--tip: #4AC4A0;
+  --color-admonition-title-background--tip: rgba(74, 196, 160, 0.14);
   
     }
     @media (prefers-color-scheme: dark) {
       body:not([data-theme="light"]) {
         --color-code-background: #202020;
   --color-code-foreground: #d0d0d0;
-  --color-brand-primary: #6BAAD9;
-  --color-brand-content: #6BAAD9;
+  --color-brand-primary: #6BB6EB;
+  --color-brand-content: #7CC0EE;
+  --color-admonition-title--note: #6BB6EB;
+  --color-admonition-title-background--note: rgba(107, 182, 235, 0.14);
+  --color-admonition-title--tip: #4AC4A0;
+  --color-admonition-title-background--tip: rgba(74, 196, 160, 0.14);
   
       }
     }
@@ -210,6 +222,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../architectures.html">Model Architectures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_templates.html">Configuration Templates</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Model Zoo</span></p>
 <ul>
@@ -223,35 +236,24 @@
 <li class="toctree-l1"><a class="reference internal" href="../model_zoo/data.html">Using Zoo Datasets</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../model_zoo/registering.html">Registering Your Own Model</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<p class="caption" role="heading"><span class="caption-text">Tutorials &amp; Guides</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">Tutorials</a><input aria-label="Toggle navigation of Tutorials" checked="" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="00_data_preparation.html">Tutorial 0: Data Preparation &amp; Management</a></li>
-<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Tutorial 1: Training a Diffusion Model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="02_training_regressor.html">Tutorial 2: Training a Regressor Model</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Tutorial 1: Training a Diffusion &amp; Generative Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="02_training_regressor.html">Tutorial 2: Training a Property Predictor (Regressor / Classifier)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="03_training_guidance.html">Tutorial 3: Training a Time-Aware Guidance Model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="04_finetuning.html">Tutorial 4: Fine-Tuning a Diffusion Model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="05_generation_overview.html">Tutorial 5: Molecule Generation Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="04_finetuning.html">Tutorial 4: Fine-Tuning &amp; Adaptation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="05_generation_overview.html">Tutorial 5: Generation Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="06_structure_guided.html">Tutorial 6: Structure-Guided Generation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="07_property_directed.html">Tutorial 7: Property-Directed Generation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="08_eval_predict.html">Tutorial 8: Prediction and Evaluation Modes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="08_eval_predict.html">Tutorial 8: Prediction &amp; Evaluation Modes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="09_analyze.html">Tutorial 9: Analyse Module - 3D Molecular Structure Analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="10_generation_sweeps.html">Tutorial 10: Generation Parameter Sweeps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="11_zoo_and_multi_arch.html">Tutorial 11: Model Zoo &amp; Multi-Architecture Workflows</a></li>
 </ul>
 </li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Applications</span></p>
-<ul>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../applications/index.html">Applications</a><input aria-label="Toggle navigation of Applications" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="../applications/local_chemical_space.html">Application: Local Chemical Space Exploration</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../applications/library_design.html">Application: Library Design with Structure-Directed Generation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../applications/inverse_design.html">Application: Inverse Design</a></li>
-</ul>
-</li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
-<ul>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../workflows/index.html">Workflows</a><input aria-label="Toggle navigation of Workflows" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../workflows/index.html">Workflows</a><input aria-label="Toggle navigation of Workflows" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/generate_and_filter.html">Workflow Example: Generate and Filter</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/transfer_learning.html">Workflow Example: Transfer Learning and Generate</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/conditioned_generation.html">Workflow Example: Conditioned Generation</a></li>
@@ -259,12 +261,14 @@
 <li class="toctree-l2"><a class="reference internal" href="../workflows/visualization.html">Workflow: Visualise the Generated Chemical Space</a></li>
 </ul>
 </li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../applications/index.html">Applications</a><input aria-label="Toggle navigation of Applications" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../applications/local_chemical_space.html">Application: Local Chemical Space Exploration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../applications/library_design.html">Application: Library Design with Structure-Directed Generation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../applications/inverse_design.html">Application: Inverse Design</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Configuration Templates</span></p>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../config_templates.html">Configuration Templates</a></li>
+</li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api.html">API Reference</a><input aria-label="Toggle navigation of API Reference" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../autoapi/MolecularDiffusion/index.html">MolecularDiffusion</a><input aria-label="Toggle navigation of MolecularDiffusion" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -340,6 +344,7 @@
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/diffpharma_data/index.html">MolecularDiffusion.data.integrations.diffpharma_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/diffpharma_prep/index.html">MolecularDiffusion.data.integrations.diffpharma_prep</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/diffsbdd_data/index.html">MolecularDiffusion.data.integrations.diffsbdd_data</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/enscond_data/index.html">MolecularDiffusion.data.integrations.enscond_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/goflow_data/index.html">MolecularDiffusion.data.integrations.goflow_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/kgdiff_data/index.html">MolecularDiffusion.data.integrations.kgdiff_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/oareactdiff_data/index.html">MolecularDiffusion.data.integrations.oareactdiff_data</a></li>
@@ -530,10 +535,10 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section id="tutorial-1-training-a-diffusion-model">
-<h1>Tutorial 1: Training a Diffusion Model<a class="headerlink" href="#tutorial-1-training-a-diffusion-model" title="Link to this heading">¶</a></h1>
+          <section class="tex2jax_ignore mathjax_ignore" id="tutorial-1-training-a-diffusion-generative-model">
+<span id="tutorial-1-training-a-diffusion--generative-model"></span><h1>Tutorial 1: Training a Diffusion &amp; Generative Model<a class="headerlink" href="#tutorial-1-training-a-diffusion-generative-model" title="Link to this heading">¶</a></h1>
 <blockquote>
-<div><p><strong>Prerequisites:</strong> <a class="reference internal" href="00_data_preparation.html"><span class="std std-doc">Tutorial 0 — Data Preparation</span></a> · <strong>You’ll learn:</strong> configuring and launching a diffusion training run with the override-only workflow · <strong>Next:</strong> <a class="reference internal" href="02_training_regressor.html"><span class="std std-doc">Tutorial 2 — Training a Regressor</span></a></p>
+<div><p><strong>Prerequisites:</strong> <a class="reference internal" href="00_data_preparation.html"><span class="std std-doc">Tutorial 0 — Data Preparation</span></a> · <strong>You’ll learn:</strong> configuring and launching a 3D generative training run with Hydra overrides, choosing a training engine, and swapping model architectures · <strong>Next:</strong> <a class="reference internal" href="02_training_regressor.html"><span class="std std-doc">Tutorial 2 — Training a Property Predictor</span></a></p>
 </div></blockquote>
 <section id="at-a-glance">
 <h2>At a Glance<a class="headerlink" href="#at-a-glance" title="Link to this heading">¶</a></h2>
@@ -546,45 +551,43 @@
 </thead>
 <tbody>
 <tr class="row-even"><td class="text-left"><p><strong>Objective</strong></p></td>
-<td class="text-left"><p>Train a de novo 3D diffusion model from a prepared molecular dataset.</p></td>
+<td class="text-left"><p>Train a de novo 3D generative model from a prepared molecular dataset.</p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><strong>You need</strong></p></td>
-<td class="text-left"><p>A compiled dataset and one experiment YAML file.</p></td>
+<td class="text-left"><p>A compiled ASE database (or CSV+XYZ dataset) and one experiment YAML file.</p></td>
 </tr>
 <tr class="row-even"><td class="text-left"><p><strong>Main command</strong></p></td>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">train</span> <span class="pre">my_first_run.yaml</span></code></p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><strong>Success looks like</strong></p></td>
-<td class="text-left"><p>Training metrics and checkpoints appear under <code class="docutils literal notranslate"><span class="pre">trainer.output_path</span></code>.</p></td>
+<td class="text-left"><p>Training/validation metrics and checkpoints (<code class="docutils literal notranslate"><span class="pre">.ckpt</span></code> or <code class="docutils literal notranslate"><span class="pre">.pkl</span></code>) appear under <code class="docutils literal notranslate"><span class="pre">trainer.output_path</span></code>.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>This tutorial explains how to configure and run a training job for a diffusion model from scratch. We will focus on using a single configuration file for your experiment to override the project’s default settings.</p>
+<p>This tutorial walks through training a 3D molecular generative model from scratch using MolCraftDiffusion’s <strong>override-only Hydra workflow</strong>. The walkthrough uses the default EDM (<code class="docutils literal notranslate"><span class="pre">tasks:</span> <span class="pre">diffusion</span></code>) backbone, and the exact same pattern applies to every other architecture in the platform — flow matching, bond-explicit <code class="docutils literal notranslate"><span class="pre">graph3d</span></code> models, latent diffusion, conformers, or pocket models.</p>
+<figure class="align-default" id="id1">
+<img alt="Reverse denoising and flow-matching trajectory from noise to a 3D molecule" class="mc-figure" src="../_images/diffusion_denoising_flow.png" />
+<figcaption>
+<p><span class="caption-text">3D generative models learn to transform a Gaussian prior cloud (<span class="math notranslate nohighlight">\(t = 1.0\)</span>) into valid 3D molecular geometries (<span class="math notranslate nohighlight">\(t = 0.0\)</span>) via stochastic diffusion (DDPM/DDIM) or ODE flow matching (<code class="docutils literal notranslate"><span class="pre">euler</span></code>/<code class="docutils literal notranslate"><span class="pre">heun</span></code>).</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
 </section>
 <section id="quickstart">
 <h2>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading">¶</a></h2>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cp<span class="w"> </span>configs/example_diffusion_config.yaml<span class="w"> </span>my_first_run.yaml<span class="w">   </span><span class="c1"># copy a template</span>
-<span class="c1"># edit my_first_run.yaml — at minimum set data.ase_db_path and trainer.output_path</span>
-MolCraftDiff<span class="w"> </span>train<span class="w"> </span>my_first_run.yaml<span class="w">                         </span><span class="c1"># launch training</span>
+<p>Create a minimal <code class="docutils literal notranslate"><span class="pre">my_first_run.yaml</span></code> (or copy a bundled starter config with <code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">zoo</span> <span class="pre">config</span></code>):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>MolCraftDiff<span class="w"> </span>train<span class="w"> </span>my_first_run.yaml<span class="w"> </span>data.ase_db_path<span class="o">=</span>data/my_dataset.db
 </pre></div>
 </div>
-<p>That’s the whole loop. The rest of this tutorial explains what to put in that file: the engine choice, the <code class="docutils literal notranslate"><span class="pre">defaults</span></code> list, and the parameters worth overriding.</p>
+<p>The rest of this tutorial explains what goes into <code class="docutils literal notranslate"><span class="pre">my_first_run.yaml</span></code>: the <code class="docutils literal notranslate"><span class="pre">defaults</span></code> list, engine choice, key hyperparameters, and how to swap architectures.</p>
 </section>
+<hr class="docutils" />
 <section id="the-override-only-workflow">
 <h2>The “Override-Only” Workflow<a class="headerlink" href="#the-override-only-workflow" title="Link to this heading">¶</a></h2>
-<p>This project uses a powerful configuration framework <a class="reference external" href="https://hydra.cc/">Hydra</a>. The easiest and cleanest way to use it is to have <strong>one single YAML file for your experiment</strong> where you define all your custom settings.</p>
-<section id="step-1-create-your-experiment-file">
-<h3>Step 1: Create Your Experiment File<a class="headerlink" href="#step-1-create-your-experiment-file" title="Link to this heading">¶</a></h3>
-<p>Your experiment file is your personal workspace. You can create it anywhere, but for this tutorial, we will create it in the current directory. Start by copying an example template from the project:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cp<span class="w"> </span>configs/example_diffusion_config.yaml<span class="w"> </span>my_first_run.yaml
-</pre></div>
-</div>
-<p>Now, open <code class="docutils literal notranslate"><span class="pre">my_first_run.yaml</span></code>. This is the only file you’ll need to edit.</p>
-</section>
-<section id="step-2-choose-a-training-engine">
-<h3>Step 2: Choose a Training Engine<a class="headerlink" href="#step-2-choose-a-training-engine" title="Link to this heading">¶</a></h3>
-<p>MolCraftDiffusion offers two training engines. Add one <code class="docutils literal notranslate"><span class="pre">engine:</span></code> entry to your <code class="docutils literal notranslate"><span class="pre">defaults</span></code> list to select it:</p>
+<p>MolCraftDiffusion composes configs with <a class="reference external" href="https://hydra.cc/">Hydra</a>. Rather than editing packaged defaults under <code class="docutils literal notranslate"><span class="pre">src/MolecularDiffusion/configs/</span></code>, keep <strong>one compact YAML file per experiment</strong> that inherits bundled templates via <code class="docutils literal notranslate"><span class="pre">defaults:</span></code> and overrides only what changes.</p>
+<section id="step-1-choose-a-training-engine">
+<h3>Step 1: Choose a Training Engine<a class="headerlink" href="#step-1-choose-a-training-engine" title="Link to this heading">¶</a></h3>
+<p>MolCraftDiffusion ships two training engines. Select one in your <code class="docutils literal notranslate"><span class="pre">defaults:</span></code> list:</p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -594,13 +597,13 @@ MolCraftDiff<span class="w"> </span>train<span class="w"> </span>my_first_run.ya
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">engine:</span> <span class="pre">original</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">Engine</span></code></p></td>
-<td class="text-left"><p>Custom training loop (<code class="docutils literal notranslate"><span class="pre">core/engine.py</span></code>). Full control over gradient accumulation, mixed-precision AMP, distributed training via <code class="docutils literal notranslate"><span class="pre">torch.distributed</span></code>, and detailed progress-bar metrics. Preferred when you need fine-grained control or are running on SLURM clusters.</p></td>
-</tr>
-<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">engine:</span> <span class="pre">lightning</span></code></p></td>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">engine:</span> <span class="pre">lightning</span></code> <em>(recommended)</em></p></td>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">EngineLightning</span></code></p></td>
-<td class="text-left"><p>PyTorch Lightning wrapper (<code class="docutils literal notranslate"><span class="pre">core/engine_lightning.py</span></code>). Handles multi-GPU/TPU strategy selection, built-in checkpointing callbacks, and W&amp;B integration automatically. Preferred for rapid experimentation and multi-node Lightning-native setups.</p></td>
+<td class="text-left"><p>PyTorch Lightning wrapper (<code class="docutils literal notranslate"><span class="pre">core/engine_lightning.py</span></code>). Automatic multi-GPU DDP/strategy selection, dual checkpointing (monitored top-k + <code class="docutils literal notranslate"><span class="pre">last.ckpt</span></code>), built-in <code class="docutils literal notranslate"><span class="pre">GenerativeEvalCallback</span></code>, <code class="docutils literal notranslate"><span class="pre">accumulate_grad_batches</span></code>, and W&amp;B/CSV logging.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">engine:</span> <span class="pre">original</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">Engine</span></code></p></td>
+<td class="text-left"><p>Native PyTorch training loop (<code class="docutils literal notranslate"><span class="pre">core/engine.py</span></code>). Supports SLURM <code class="docutils literal notranslate"><span class="pre">SLURM_PROCID</span></code>/<code class="docutils literal notranslate"><span class="pre">SLURM_GPUS_ON_NODE</span></code> DDP, manual AMP scaler control, and legacy <code class="docutils literal notranslate"><span class="pre">.pkl</span></code> checkpoints.</p></td>
 </tr>
 </tbody>
 </table>
@@ -608,107 +611,97 @@ MolCraftDiff<span class="w"> </span>train<span class="w"> </span>my_first_run.ya
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">defaults</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">data</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mol_dataset</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">tasks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">diffusion</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">engine</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lightning</span><span class="w">   </span><span class="c1"># or: engine: original</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">logger</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">default</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">engine</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lightning</span><span class="w">   </span><span class="c1"># recommended (omit or set engine: original for native Engine)</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">logger</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">default</span><span class="w">     </span><span class="c1"># or: logger: wandb</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">trainer</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">default</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">_self_</span>
 </pre></div>
 </div>
-<p>If <code class="docutils literal notranslate"><span class="pre">engine:</span></code> is omitted the framework falls back to the original engine.</p>
-<p><strong>When to pick Lightning:</strong></p>
-<ul class="simple">
-<li><p>You want automatic multi-GPU strategy selection (<code class="docutils literal notranslate"><span class="pre">ddp</span></code>, <code class="docutils literal notranslate"><span class="pre">ddp_spawn</span></code>, …).</p></li>
-<li><p>You prefer Lightning callbacks (e.g. <code class="docutils literal notranslate"><span class="pre">ModelCheckpoint</span></code>, <code class="docutils literal notranslate"><span class="pre">EarlyStopping</span></code>).</p></li>
-<li><p>You are already familiar with the Lightning ecosystem.</p></li>
-</ul>
-<p><strong>When to stick with the original engine:</strong></p>
-<ul class="simple">
-<li><p>You need explicit control over gradient accumulation steps (<code class="docutils literal notranslate"><span class="pre">batch_per_epoch</span></code>) or the AMP scaler.</p></li>
-<li><p>You are running in a SLURM environment where <code class="docutils literal notranslate"><span class="pre">SLURM_PROCID</span></code> / <code class="docutils literal notranslate"><span class="pre">SLURM_GPUS_ON_NODE</span></code> are used for device assignment.</p></li>
-<li><p>You need step-based termination (<code class="docutils literal notranslate"><span class="pre">num_steps</span></code>).</p></li>
-</ul>
-<p><strong>Behaviour that differs between the engines:</strong></p>
+<p>If <code class="docutils literal notranslate"><span class="pre">engine:</span></code> is omitted, MolCraftDiffusion falls back to <code class="docutils literal notranslate"><span class="pre">engine:</span> <span class="pre">original</span></code>. Both engines support <code class="docutils literal notranslate"><span class="pre">trainer.num_steps</span></code> (step-based termination), EMA (<code class="docutils literal notranslate"><span class="pre">trainer.ema_decay</span></code>), adaptive gradient clipping, NaN/Inf gradient skipping, and decoupled LoRA/adapter learning rates (<code class="docutils literal notranslate"><span class="pre">trainer.lora_lr</span></code>, <code class="docutils literal notranslate"><span class="pre">tasks.adapter_lr</span></code>).</p>
+<p><strong>Key behavioural differences between engines:</strong></p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
-<tr class="row-odd"><th class="head text-left"><p></p></th>
+<tr class="row-odd"><th class="head text-left"><p>Behaviour</p></th>
 <th class="head text-left"><p><code class="docutils literal notranslate"><span class="pre">engine:</span> <span class="pre">original</span></code></p></th>
 <th class="head text-left"><p><code class="docutils literal notranslate"><span class="pre">engine:</span> <span class="pre">lightning</span></code></p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">trainer.validation_interval:</span> <span class="pre">N</span></code></p></td>
-<td class="text-left"><p>validates at epochs 0, N, 2N, …</p></td>
-<td class="text-left"><p>validates after epochs N, 2N, … (never after epoch 0)</p></td>
+<td class="text-left"><p>Validates at epochs <code class="docutils literal notranslate"><span class="pre">0,</span> <span class="pre">N,</span> <span class="pre">2N,</span> <span class="pre">...</span></code></p></td>
+<td class="text-left"><p>Validates after epochs <code class="docutils literal notranslate"><span class="pre">N,</span> <span class="pre">2N,</span> <span class="pre">...</span></code> (never at epoch 0)</p></td>
 </tr>
-<tr class="row-odd"><td class="text-left"><p>Validation loss (with <code class="docutils literal notranslate"><span class="pre">trainer.ema_decay</span> <span class="pre">&gt;</span> <span class="pre">0</span></code>)</p></td>
-<td class="text-left"><p>EMA weights</p></td>
-<td class="text-left"><p>EMA weights</p></td>
+<tr class="row-odd"><td class="text-left"><p>Gradient accumulation</p></td>
+<td class="text-left"><p>Not exposed via Hydra CLI</p></td>
+<td class="text-left"><p>Set <code class="docutils literal notranslate"><span class="pre">engine.trainer_config.accumulate_grad_batches</span></code></p></td>
 </tr>
-<tr class="row-even"><td class="text-left"><p>Samples drawn by <code class="docutils literal notranslate"><span class="pre">tasks.generative_analysis</span></code> (with <code class="docutils literal notranslate"><span class="pre">trainer.ema_decay</span> <span class="pre">&gt;</span> <span class="pre">0</span></code>)</p></td>
-<td class="text-left"><p>EMA weights</p></td>
-<td class="text-left"><p>raw weights; set <code class="docutils literal notranslate"><span class="pre">generative_eval_use_ema:</span> <span class="pre">true</span></code> at the top level of your config (or under <code class="docutils literal notranslate"><span class="pre">tasks:</span></code>) to use the EMA weights</p></td>
+<tr class="row-even"><td class="text-left"><p>Validation loss (with <code class="docutils literal notranslate"><span class="pre">ema_decay</span> <span class="pre">&gt;</span> <span class="pre">0</span></code>)</p></td>
+<td class="text-left"><p>Evaluated with EMA weights</p></td>
+<td class="text-left"><p>Evaluated with EMA weights</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>Training-time <code class="docutils literal notranslate"><span class="pre">tasks.generative_analysis</span></code></p></td>
+<td class="text-left"><p>Uses EMA weights</p></td>
+<td class="text-left"><p>Uses raw weights by default; set <code class="docutils literal notranslate"><span class="pre">generative_eval_use_ema:</span> <span class="pre">true</span></code> to sample with EMA weights</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>Weights loaded by <code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">generate</span></code></p></td>
+<td class="text-left"><p>Prefers <code class="docutils literal notranslate"><span class="pre">ema_model</span></code> from <code class="docutils literal notranslate"><span class="pre">.pkl</span></code></p></td>
+<td class="text-left"><p>Loads <strong>raw <code class="docutils literal notranslate"><span class="pre">task.*</span></code> weights</strong> from <code class="docutils literal notranslate"><span class="pre">.ckpt</span></code> (EMA weights are stored alongside in <code class="docutils literal notranslate"><span class="pre">ema_model_state_dict</span></code>)</p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">trainer.precision</span></code></p></td>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">32</span></code>, <code class="docutils literal notranslate"><span class="pre">16</span></code>, <code class="docutils literal notranslate"><span class="pre">bf16</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">32</span></code>, <code class="docutils literal notranslate"><span class="pre">16</span></code>, <code class="docutils literal notranslate"><span class="pre">bf16</span></code>, or a Lightning name such as <code class="docutils literal notranslate"><span class="pre">bf16-mixed</span></code> or <code class="docutils literal notranslate"><span class="pre">64-true</span></code>; any other value logs a warning and runs in fp32</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">32</span></code>, <code class="docutils literal notranslate"><span class="pre">16</span></code>, <code class="docutils literal notranslate"><span class="pre">bf16</span></code>, or Lightning names (<code class="docutils literal notranslate"><span class="pre">bf16-mixed</span></code>, <code class="docutils literal notranslate"><span class="pre">64-true</span></code>, etc.)</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>When you compare a metric logged during training with the same checkpoint evaluated later by <code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">generate</span></code>, remember that generation loads the EMA weights.</p>
 </section>
-<section id="step-3-understand-the-defaults-list">
-<h3>Step 3: Understand the <code class="docutils literal notranslate"><span class="pre">defaults</span></code> List<a class="headerlink" href="#step-3-understand-the-defaults-list" title="Link to this heading">¶</a></h3>
-<p>The <code class="docutils literal notranslate"><span class="pre">defaults</span></code> list at the top of the file loads a set of pre-defined “templates” for each part of your experiment (data, model, trainer, etc.) that are bundled with the package.</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">defaults</span><span class="p">:</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">data</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mol_dataset</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">tasks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">diffusion</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">engine</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lightning</span><span class="w">   </span><span class="c1"># choose: lightning or original</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">logger</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">default</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">trainer</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">default</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">_self_</span>
-</pre></div>
-</div>
-<p><strong>Think of these default files as a reference manual.</strong> You can find the packaged base configurations under <code class="docutils literal notranslate"><span class="pre">src/MolecularDiffusion/configs/</span></code> (for example, <code class="docutils literal notranslate"><span class="pre">data/</span></code> and <code class="docutils literal notranslate"><span class="pre">tasks/</span></code>) to see which parameters are available, but you should not edit them directly. Make all experiment changes in your local <code class="docutils literal notranslate"><span class="pre">my_first_run.yaml</span></code>.</p>
-</section>
-<section id="step-4-set-your-key-parameters">
-<h3>Step 4: Set Your Key Parameters<a class="headerlink" href="#step-4-set-your-key-parameters" title="Link to this heading">¶</a></h3>
-<p>This is the most important step. You will override the default parameters to configure your specific experiment. Below are the most common parameters you will want to set.</p>
-<section id="essential-paths">
-<h4>Essential Paths<a class="headerlink" href="#essential-paths" title="Link to this heading">¶</a></h4>
+<section id="step-2-swap-architectures-with-a-single-tasks-key">
+<h3>Step 2: Swap Architectures with a Single <code class="docutils literal notranslate"><span class="pre">tasks:</span></code> Key<a class="headerlink" href="#step-2-swap-architectures-with-a-single-tasks-key" title="Link to this heading">¶</a></h3>
+<p>You are not limited to standard EGCL <code class="docutils literal notranslate"><span class="pre">diffusion</span></code>. Changing <code class="docutils literal notranslate"><span class="pre">tasks:</span></code> (and matching <code class="docutils literal notranslate"><span class="pre">data.data_type</span></code>) swaps the entire generative paradigm while keeping the same CLI and trainer:</p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
-<tr class="row-odd"><th class="head text-left"><p>Parameter</p></th>
-<th class="head text-left"><p>Example Override in <code class="docutils literal notranslate"><span class="pre">my_first_run.yaml</span></code></p></th>
-<th class="head text-left"><p>Description</p></th>
+<tr class="row-odd"><th class="head text-left"><p>Paradigm</p></th>
+<th class="head text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks:</span></code> key</p></th>
+<th class="head text-left"><p>Required <code class="docutils literal notranslate"><span class="pre">data.data_type</span></code></p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">trainer.output_path</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">trainer:</span> <span class="pre">{output_path:</span> <span class="pre">&quot;results/my_run&quot;}</span></code></p></td>
-<td class="text-left"><p><strong>CRITICAL:</strong> Where all logs and checkpoints are saved.</p></td>
+<tr class="row-even"><td class="text-left"><p>Standard 3D EDM (EGCL)</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">pointcloud</span></code></p></td>
 </tr>
-<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">data.filename</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">data:</span> <span class="pre">{filename:</span> <span class="pre">&quot;molecules.csv&quot;}</span></code></p></td>
-<td class="text-left"><p>The CSV file with molecule information.</p></td>
+<tr class="row-odd"><td class="text-left"><p>Alternative EDM backbones</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion_egt</span></code>, <code class="docutils literal notranslate"><span class="pre">diffusion_painn</span></code>, <code class="docutils literal notranslate"><span class="pre">diffusion_gfmdiff</span></code>, <code class="docutils literal notranslate"><span class="pre">diffusion_gcdm</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">pointcloud</span></code></p></td>
 </tr>
-<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">data.xyz_dir</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">data:</span> <span class="pre">{xyz_dir:</span> <span class="pre">&quot;xyz_files/&quot;}</span></code></p></td>
-<td class="text-left"><p>The directory containing <code class="docutils literal notranslate"><span class="pre">.xyz</span></code> geometry files.</p></td>
+<tr class="row-even"><td class="text-left"><p>PyG EDM / Flow Matching</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion_pyg_egcl</span></code>, <code class="docutils literal notranslate"><span class="pre">diffusion_fm_egcl</span></code>, <code class="docutils literal notranslate"><span class="pre">diffusion_fm_esen</span></code>, <code class="docutils literal notranslate"><span class="pre">diffusion_fm_equiformer</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">pyg</span></code></p></td>
 </tr>
-<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">data.ase_db_path</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">data:</span> <span class="pre">{ase_db_path:</span> <span class="pre">&quot;data/qm9.db&quot;}</span></code></p></td>
-<td class="text-left"><p>Path to an ASE database file (<code class="docutils literal notranslate"><span class="pre">.db</span></code>) or a directory containing <code class="docutils literal notranslate"><span class="pre">.db</span></code> files. This is an alternative to <code class="docutils literal notranslate"><span class="pre">data.filename</span></code> and <code class="docutils literal notranslate"><span class="pre">data.xyz_dir</span></code>.</p></td>
+<tr class="row-odd"><td class="text-left"><p>Fast physics-tuned Flow Matching</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion_tabasco</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">pointcloud</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>Bond-explicit 3D Graphs</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion_midi</span></code>, <code class="docutils literal notranslate"><span class="pre">diffusion_jodo</span></code>, <code class="docutils literal notranslate"><span class="pre">diffusion_flowmol_graph3d</span></code>, <code class="docutils literal notranslate"><span class="pre">diffusion_morph</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">graph3d</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>Latent 3D Diffusion</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">vae_geoldm</span></code> / <code class="docutils literal notranslate"><span class="pre">diffusion_geoldm</span></code>, <code class="docutils literal notranslate"><span class="pre">vae_transformer</span></code> / <code class="docutils literal notranslate"><span class="pre">diffusion_adit</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">pointcloud</span></code></p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<p>See <a class="reference internal" href="../architectures.html"><span class="std std-doc">Model Architectures</span></a> for all 35+ architectures and <a class="reference internal" href="11_zoo_and_multi_arch.html"><span class="std std-doc">Tutorial 11</span></a> for runnable Model Zoo examples.</p>
 </section>
-<section id="data-processing-and-caching">
-<h4>Data Processing and Caching<a class="headerlink" href="#data-processing-and-caching" title="Link to this heading">¶</a></h4>
-<p>The first time you run a training job, the script processes your raw dataset (<code class="docutils literal notranslate"><span class="pre">.xyz</span></code> files, etc.) into a format suitable for training. This processed data is saved as a file named <code class="docutils literal notranslate"><span class="pre">processed_data_{dataset_name}.pt</span></code> inside the directory specified by <code class="docutils literal notranslate"><span class="pre">data.root</span></code>. On subsequent runs, if this file exists, it will be loaded directly to save time.</p>
+<section id="step-3-set-your-key-parameters">
+<h3>Step 3: Set Your Key Parameters<a class="headerlink" href="#step-3-set-your-key-parameters" title="Link to this heading">¶</a></h3>
+<section id="essential-paths-data-caching">
+<h4>Essential Paths &amp; Data Caching<a class="headerlink" href="#essential-paths-data-caching" title="Link to this heading">¶</a></h4>
+<p>On the first run, the <code class="docutils literal notranslate"><span class="pre">DataModule</span></code> parses your dataset and writes <code class="docutils literal notranslate"><span class="pre">&lt;data.root&gt;/processed_data_&lt;dataset_name&gt;.pt</span></code> (or <code class="docutils literal notranslate"><span class="pre">processed_data_&lt;dataset_name&gt;_graph3d.pt</span></code> for <code class="docutils literal notranslate"><span class="pre">graph3d</span></code>; or <code class="docutils literal notranslate"><span class="pre">chunks_&lt;tag&gt;/</span></code> if <code class="docutils literal notranslate"><span class="pre">data.chunk_size</span></code> is set). Always assign a unique <code class="docutils literal notranslate"><span class="pre">data.dataset_name</span></code> per dataset to avoid cache collisions.</p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -718,26 +711,33 @@ MolCraftDiff<span class="w"> </span>train<span class="w"> </span>my_first_run.ya
 </tr>
 </thead>
 <tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">trainer.output_path</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">&quot;training_outputs/my_run&quot;</span></code></p></td>
+<td class="text-left"><p><strong>Required:</strong> Where logs, resolved configs, and checkpoints are written.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">data.ase_db_path</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">&quot;data/qm9.db&quot;</span></code></p></td>
+<td class="text-left"><p>Path to an ASE <code class="docutils literal notranslate"><span class="pre">.db</span></code>/<code class="docutils literal notranslate"><span class="pre">.aselmdb</span></code> file or directory of DB files (recommended over <code class="docutils literal notranslate"><span class="pre">data.filename</span></code> + <code class="docutils literal notranslate"><span class="pre">data.xyz_dir</span></code>).</p></td>
+</tr>
 <tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">data.root</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">data:</span> <span class="pre">{root:</span> <span class="pre">&quot;data/processed&quot;}</span></code></p></td>
-<td class="text-left"><p>The directory where processed dataset files are stored.</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">&quot;data/processed&quot;</span></code></p></td>
+<td class="text-left"><p>Directory for cached <code class="docutils literal notranslate"><span class="pre">.pt</span></code> dataset files.</p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">data.dataset_name</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">data:</span> <span class="pre">{dataset_name:</span> <span class="pre">&quot;my_molecule_set&quot;}</span></code></p></td>
-<td class="text-left"><p>A unique name for your processed dataset. This becomes part of the saved filename (<code class="docutils literal notranslate"><span class="pre">processed_data_my_molecule_set.pt</span></code>). This is crucial for preventing conflicts when you work with multiple datasets.</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">&quot;my_molecule_set&quot;</span></code></p></td>
+<td class="text-left"><p>Unique cache identifier for this dataset.</p></td>
 </tr>
-<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">data.max_atom</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">data:</span> <span class="pre">{max_atom:</span> <span class="pre">50}</span></code></p></td>
-<td class="text-left"><p>Sets the maximum molecular size (number of atoms). Larger molecules will be discarded. If not specified, the maximum size is determined automatically by scanning the dataset, which can be slow.</p></td>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">data.atom_vocab</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[H,</span> <span class="pre">C,</span> <span class="pre">N,</span> <span class="pre">O,</span> <span class="pre">F]</span></code></p></td>
+<td class="text-left"><p>Element vocabulary included in the dataset.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">data.max_atom</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">50</span></code></p></td>
+<td class="text-left"><p>Maximum atoms per molecule (larger molecules are filtered out).</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><strong>Best Practice:</strong></p>
-<ul class="simple">
-<li><p>Set a descriptive <code class="docutils literal notranslate"><span class="pre">dataset_name</span></code> for each new dataset you work with.</p></li>
-<li><p>This ensures that you can easily manage and reuse your processed data without accidentally overwriting or loading the wrong file.</p></li>
-</ul>
 </section>
 <section id="core-training-hyperparameters">
 <h4>Core Training Hyperparameters<a class="headerlink" href="#core-training-hyperparameters" title="Link to this heading">¶</a></h4>
@@ -751,35 +751,35 @@ MolCraftDiff<span class="w"> </span>train<span class="w"> </span>my_first_run.ya
 </thead>
 <tbody>
 <tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">trainer.num_epochs</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">trainer:</span> <span class="pre">{num_epochs:</span> <span class="pre">200}</span></code></p></td>
-<td class="text-left"><p>How long to train.</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">200</span></code></p></td>
+<td class="text-left"><p>Maximum training epochs (<code class="docutils literal notranslate"><span class="pre">trainer.num_steps</span></code> also supported on both engines).</p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">trainer.lr</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">trainer:</span> <span class="pre">{lr:</span> <span class="pre">0.0001}</span></code></p></td>
-<td class="text-left"><p>The learning rate.</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">0.0001</span></code></p></td>
+<td class="text-left"><p>Base learning rate.</p></td>
 </tr>
 <tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">data.batch_size</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">data:</span> <span class="pre">{batch_size:</span> <span class="pre">64}</span></code></p></td>
-<td class="text-left"><p>Number of molecules per batch.</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">64</span></code></p></td>
+<td class="text-left"><p>Molecules per batch.</p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">seed</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">seed:</span> <span class="pre">42</span></code></p></td>
-<td class="text-left"><p>Top-level parameter for reproducibility.</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">42</span></code></p></td>
+<td class="text-left"><p>Top-level random seed for reproducibility.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 </section>
-<section id="model-task-hyperparameters">
-<h4>Model &amp; Task Hyperparameters<a class="headerlink" href="#model-task-hyperparameters" title="Link to this heading">¶</a></h4>
-<p>This section defines the model architecture and the specifics of the diffusion task. You can configure several training modes:</p>
+<section id="model-task-hyperparameters-tasks-diffusion">
+<h4>Model &amp; Task Hyperparameters (<code class="docutils literal notranslate"><span class="pre">tasks:</span> <span class="pre">diffusion</span></code>)<a class="headerlink" href="#model-task-hyperparameters-tasks-diffusion" title="Link to this heading">¶</a></h4>
 <ul class="simple">
-<li><p><strong>Unconditional Mode:</strong> The model learns the general distribution of molecules. To use this mode, ensure <code class="docutils literal notranslate"><span class="pre">tasks.condition_names</span></code> is an empty list <code class="docutils literal notranslate"><span class="pre">[]</span></code>.</p></li>
-<li><p><strong>Conditional Mode:</strong> The model learns to generate molecules given certain properties (e.g., energy, size). To use this mode, you must provide a list of property names in <code class="docutils literal notranslate"><span class="pre">tasks.condition_names</span></code> and ensure your dataset contains columns with these exact names.</p></li>
-<li><p><strong>Classifier-Free Guidance (CFG) Training:</strong> A subset of conditional training. Set <code class="docutils literal notranslate"><span class="pre">tasks.context_mask_rate</span> <span class="pre">&gt;</span> <span class="pre">0</span></code> (e.g., <code class="docutils literal notranslate"><span class="pre">0.1</span></code>). This randomly hides the condition during training, enabling CFG during generation.</p></li>
-<li><p><strong>Self-Pace Learning:</strong> A curriculum learning strategy where the model learns from “easier” examples first. Enable it with <code class="docutils literal notranslate"><span class="pre">tasks.sp_regularizer_deploy:</span> <span class="pre">True</span></code>.</p></li>
+<li><p><strong>Unconditional Mode:</strong> Leave <code class="docutils literal notranslate"><span class="pre">tasks.condition_names:</span> <span class="pre">[]</span></code>.</p></li>
+<li><p><strong>Conditional Mode:</strong> List property columns from your dataset in <code class="docutils literal notranslate"><span class="pre">tasks.condition_names</span></code>.</p></li>
+<li><p><strong>Classifier-Free Guidance (CFG):</strong> Set <code class="docutils literal notranslate"><span class="pre">tasks.context_mask_rate</span> <span class="pre">&gt;</span> <span class="pre">0</span></code> (e.g. <code class="docutils literal notranslate"><span class="pre">0.1</span></code>) and <code class="docutils literal notranslate"><span class="pre">tasks.mask_value</span></code> to randomly drop conditions during training.</p></li>
+<li><p><strong>Condition Injection &amp; Normalisation:</strong> Control property scaling with <code class="docutils literal notranslate"><span class="pre">tasks.normalize_condition</span></code> (<code class="docutils literal notranslate"><span class="pre">maxmin</span></code>, <code class="docutils literal notranslate"><span class="pre">mad</span></code>, <code class="docutils literal notranslate"><span class="pre">value_N</span></code>, or <code class="docutils literal notranslate"><span class="pre">null</span></code>), and optionally route selected conditions through MLP adapters (<code class="docutils literal notranslate"><span class="pre">tasks.adapter_conditions</span></code>) or FiLM layers (<code class="docutils literal notranslate"><span class="pre">tasks.film_conditions</span></code>).</p></li>
+<li><p><strong>Self-Paced Curriculum Learning:</strong> Enable with <code class="docutils literal notranslate"><span class="pre">tasks.sp_regularizer_deploy:</span> <span class="pre">true</span></code>. Choose <code class="docutils literal notranslate"><span class="pre">sp_regularizer_regularizer</span></code> from <code class="docutils literal notranslate"><span class="pre">hard</span></code>, <code class="docutils literal notranslate"><span class="pre">linear</span></code>, <code class="docutils literal notranslate"><span class="pre">logaritmic</span></code>, <code class="docutils literal notranslate"><span class="pre">logistic</span></code>, <code class="docutils literal notranslate"><span class="pre">polynomial</span></code>, or <code class="docutils literal notranslate"><span class="pre">hard_relax</span></code>. Leaving <code class="docutils literal notranslate"><span class="pre">sp_regularizer_lambda_:</span> <span class="pre">0</span></code> (the default) enables automatic warmup calibration.</p></li>
+<li><p><strong>In-Training Generative Evaluation:</strong> <code class="docutils literal notranslate"><span class="pre">tasks.generative_analysis:</span> <span class="pre">true</span></code> periodically draws samples and computes <code class="docutils literal notranslate"><span class="pre">metrics</span></code> (e.g. validity, connectivity, and optional <code class="docutils literal notranslate"><span class="pre">use_posebuster:</span> <span class="pre">true</span></code>).</p></li>
 </ul>
-<p><strong>Key Model &amp; Task Parameters to Override:</strong></p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -790,36 +790,32 @@ MolCraftDiff<span class="w"> </span>train<span class="w"> </span>my_first_run.ya
 </thead>
 <tbody>
 <tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks.condition_names</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks:</span> <span class="pre">{condition_names:</span> <span class="pre">[prop1,</span> <span class="pre">prop2]}</span></code></p></td>
-<td class="text-left"><p>List of property names for conditional training. Leave empty <code class="docutils literal notranslate"><span class="pre">[]</span></code> for unconditional.</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">[&quot;S1_exc&quot;,</span> <span class="pre">&quot;T1_exc&quot;]</span></code></p></td>
+<td class="text-left"><p>Property names for conditional training (<code class="docutils literal notranslate"><span class="pre">[]</span></code> for unconditional).</p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks.context_mask_rate</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks:</span> <span class="pre">{context_mask_rate:</span> <span class="pre">0.1}</span></code></p></td>
-<td class="text-left"><p><strong>(Conditional Only)</strong> Probability of masking the condition. <code class="docutils literal notranslate"><span class="pre">0</span></code> for standard conditional training, <code class="docutils literal notranslate"><span class="pre">&gt;</span> <span class="pre">0</span></code> for CFG training.</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">0.1</span></code></p></td>
+<td class="text-left"><p>Condition drop probability (<code class="docutils literal notranslate"><span class="pre">0</span></code> for standard conditional, <code class="docutils literal notranslate"><span class="pre">&gt;</span> <span class="pre">0</span></code> for CFG).</p></td>
 </tr>
 <tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks.hidden_size</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks:</span> <span class="pre">{hidden_size:</span> <span class="pre">256}</span></code></p></td>
-<td class="text-left"><p>The main dimension/width of the model.</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">256</span></code></p></td>
+<td class="text-left"><p>Hidden dimension of the denoiser.</p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks.num_layers</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks:</span> <span class="pre">{num_layers:</span> <span class="pre">9}</span></code></p></td>
-<td class="text-left"><p>The number of layers (depth) in the model.</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">9</span></code></p></td>
+<td class="text-left"><p>Number of equivariant layers.</p></td>
 </tr>
 <tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks.diffusion_steps</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks:</span> <span class="pre">{diffusion_steps:</span> <span class="pre">500}</span></code></p></td>
-<td class="text-left"><p>Number of steps in the diffusion process.</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">500</span></code></p></td>
+<td class="text-left"><p>Number of diffusion timesteps.</p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks.sp_regularizer_deploy</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks:</span> <span class="pre">{sp_regularizer_deploy:</span> <span class="pre">True}</span></code></p></td>
-<td class="text-left"><p>Set to <code class="docutils literal notranslate"><span class="pre">True</span></code> to enable Self-Pace Learning.</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
+<td class="text-left"><p>Enable Self-Paced Learning curriculum.</p></td>
 </tr>
-<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks.sp_regularizer_regularizer</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks:</span> <span class="pre">{sp_regularizer_regularizer:</span> <span class="pre">'logaritmic'}</span></code></p></td>
-<td class="text-left"><p>The pacing function. Options: <code class="docutils literal notranslate"><span class="pre">hard</span></code> (default), <code class="docutils literal notranslate"><span class="pre">linear</span></code>, <code class="docutils literal notranslate"><span class="pre">logaritmic</span></code>, <code class="docutils literal notranslate"><span class="pre">logistic</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks.sp_regularizer_lambda_</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks:</span> <span class="pre">{sp_regularizer_lambda_:</span> <span class="pre">1}</span></code></p></td>
-<td class="text-left"><p>A key parameter that controls the learning pace.</p></td>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks.generative_analysis</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
+<td class="text-left"><p>Sample and score molecules during validation epochs.</p></td>
 </tr>
 </tbody>
 </table>
@@ -827,105 +823,73 @@ MolCraftDiff<span class="w"> </span>train<span class="w"> </span>my_first_run.ya
 </section>
 <section id="experiment-logging">
 <h4>Experiment Logging<a class="headerlink" href="#experiment-logging" title="Link to this heading">¶</a></h4>
-<p>You can control how results are logged by overriding parameters under the <code class="docutils literal notranslate"><span class="pre">logger:</span></code> key. The most important choice is whether to log to local files or to <a class="reference external" href="https://wandb.ai/">Weights &amp; Biases</a> (<code class="docutils literal notranslate"><span class="pre">wandb</span></code>).</p>
-<p><strong>To switch between loggers, modify the <code class="docutils literal notranslate"><span class="pre">defaults</span></code> list in <code class="docutils literal notranslate"><span class="pre">my_first_run.yaml</span></code>:</strong></p>
-<ul class="simple">
-<li><p>For simple local file logging: <code class="docutils literal notranslate"><span class="pre">defaults:</span> <span class="pre">[...,</span> <span class="pre">-</span> <span class="pre">logger:</span> <span class="pre">default,</span> <span class="pre">...]</span></code></p></li>
-<li><p>For Weights &amp; Biases: <code class="docutils literal notranslate"><span class="pre">defaults:</span> <span class="pre">[...,</span> <span class="pre">-</span> <span class="pre">logger:</span> <span class="pre">wandb,</span> <span class="pre">...]</span></code></p></li>
-</ul>
-<p><strong>Key Logging Parameters to Override:</strong></p>
-<div class="table-wrapper colwidths-auto docutils container">
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head text-left"><p>Parameter</p></th>
-<th class="head text-left"><p>Example Override</p></th>
-<th class="head text-left"><p>Description</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">logger.log_interval</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">logger:</span> <span class="pre">{log_interval:</span> <span class="pre">10}</span></code></p></td>
-<td class="text-left"><p>How often (in training steps) to log metrics like loss.</p></td>
-</tr>
-<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">logger.project_wandb</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">logger:</span> <span class="pre">{project_wandb:</span> <span class="pre">&quot;My_Project&quot;}</span></code></p></td>
-<td class="text-left"><p>(W&amp;B only) The name of the project on your W&amp;B dashboard.</p></td>
-</tr>
-<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">name</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">name:</span> <span class="pre">&quot;complex_mols_run_1&quot;</span></code></p></td>
-<td class="text-left"><p>The top-level <code class="docutils literal notranslate"><span class="pre">name</span></code> parameter is used as the <strong>run name</strong> for both local logs and W&amp;B.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>Switch between local logs (<code class="docutils literal notranslate"><span class="pre">-</span> <span class="pre">logger:</span> <span class="pre">default</span></code>) and <a class="reference external" href="https://wandb.ai/">Weights &amp; Biases</a> (<code class="docutils literal notranslate"><span class="pre">-</span> <span class="pre">logger:</span> <span class="pre">wandb</span></code>) in <code class="docutils literal notranslate"><span class="pre">defaults:</span></code>. Set <code class="docutils literal notranslate"><span class="pre">name</span></code> at the top level for the run name, <code class="docutils literal notranslate"><span class="pre">logger.log_interval</span></code> for logging frequency, and <code class="docutils literal notranslate"><span class="pre">logger.project_wandb</span></code> when using W&amp;B.</p>
 </section>
 </section>
-<section id="step-5-putting-it-all-together">
-<h3>Step 5: Putting It All Together<a class="headerlink" href="#step-5-putting-it-all-together" title="Link to this heading">¶</a></h3>
-<p>Here is what a complete <code class="docutils literal notranslate"><span class="pre">my_first_run.yaml</span></code> for a <strong>CFG-ready conditional model</strong> might look like:</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># Inherit from the default templates</span>
-<span class="nt">defaults</span><span class="p">:</span>
+<hr class="docutils" />
+<section id="step-4-putting-it-all-together">
+<h3>Step 4: Putting It All Together<a class="headerlink" href="#step-4-putting-it-all-together" title="Link to this heading">¶</a></h3>
+<p>Here is a complete, runnable <code class="docutils literal notranslate"><span class="pre">my_first_run.yaml</span></code> for a <strong>CFG-ready conditional diffusion model</strong>:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">defaults</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">data</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mol_dataset</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">tasks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">diffusion</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">engine</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lightning</span><span class="w">   </span><span class="c1"># or: engine: original</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">logger</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">wandb</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">logger</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">default</span><span class="w">     </span><span class="c1"># switch to logger: wandb for W&amp;B tracking</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">trainer</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">default</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">_self_</span>
 
-<span class="c1"># Set top-level experiment parameters</span>
 <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"my_cfg_model_training"</span>
 <span class="nt">seed</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">42</span>
 
-<span class="c1"># Override Essential Paths and Hyperparameters</span>
 <span class="nt">trainer</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">output_path</span><span class="p">:</span><span class="w"> </span><span class="s">"training_outputs/my_cfg_model"</span>
 <span class="w">  </span><span class="nt">num_epochs</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">200</span>
 <span class="w">  </span><span class="nt">lr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.0002</span>
 
-<span class="nt">logger</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">project_wandb</span><span class="p">:</span><span class="w"> </span><span class="s">"My_Diffusion_Project"</span>
-
 <span class="nt">data</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">ase_db_path</span><span class="p">:</span><span class="w"> </span><span class="s">"data/my_dataset.db"</span>
+<span class="w">  </span><span class="nt">dataset_name</span><span class="p">:</span><span class="w"> </span><span class="s">"my_cfg_dataset"</span>
+<span class="w">  </span><span class="nt">data_type</span><span class="p">:</span><span class="w"> </span><span class="s">"pointcloud"</span>
+<span class="w">  </span><span class="nt">atom_vocab</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">H</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">C</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">N</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">O</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">F</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="nt">max_atom</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">29</span>
 <span class="w">  </span><span class="nt">batch_size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">64</span>
 
 <span class="nt">tasks</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">condition_names</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"S1_exc"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"T1_exc"</span><span class="p p-Indicator">]</span><span class="w"> </span><span class="c1"># Specify properties from our dataset</span>
-<span class="w">  </span><span class="nt">context_mask_rate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.1</span><span class="w"> </span><span class="c1"># Enable CFG training</span>
+<span class="w">  </span><span class="nt">condition_names</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"S1_exc"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"T1_exc"</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="nt">context_mask_rate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.1</span>
 <span class="w">  </span><span class="nt">hidden_size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">256</span>
+<span class="w">  </span><span class="nt">num_layers</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">9</span>
 </pre></div>
 </div>
-</section>
-<section id="step-6-run-your-training">
-<h3>Step 6: Run Your Training<a class="headerlink" href="#step-6-run-your-training" title="Link to this heading">¶</a></h3>
-<p>Launch the training using the <code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span></code> command-line tool. Provide the <code class="docutils literal notranslate"><span class="pre">train</span></code> command followed by the name of your configuration file.</p>
-<p><strong>Command:</strong></p>
+<p>Launch training from any working directory:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>MolCraftDiff<span class="w"> </span>train<span class="w"> </span>my_first_run.yaml
 </pre></div>
 </div>
-<p>The tool will automatically find <code class="docutils literal notranslate"><span class="pre">my_first_run.yaml</span></code> in your current directory, build the full configuration from your defaults and overrides, and start the training. All results will be saved in the <code class="docutils literal notranslate"><span class="pre">trainer.output_path</span></code> you specified.</p>
+<p>You can override any field on the command line without editing the YAML:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>MolCraftDiff<span class="w"> </span>train<span class="w"> </span>my_first_run.yaml<span class="w"> </span>trainer.num_epochs<span class="o">=</span><span class="m">10</span><span class="w"> </span>data.batch_size<span class="o">=</span><span class="m">32</span>
+</pre></div>
+</div>
 </section>
 </section>
 <hr class="docutils" />
 <section id="verify-the-result">
 <h2>Verify the Result<a class="headerlink" href="#verify-the-result" title="Link to this heading">¶</a></h2>
-<p>Check <code class="docutils literal notranslate"><span class="pre">trainer.output_path</span></code> for the saved resolved configuration, versioned logs, validation metrics, and checkpoints. A useful smoke test is one short run with a small dataset and frequent validation before committing to the full schedule.</p>
+<p>Check <code class="docutils literal notranslate"><span class="pre">trainer.output_path</span></code> for the saved resolved config, logs, validation metrics, and checkpoints (<code class="docutils literal notranslate"><span class="pre">last.ckpt</span></code> + monitored top-k checkpoints under Lightning). Run a short smoke test (<code class="docutils literal notranslate"><span class="pre">trainer.num_epochs=2</span></code>) on a small subset before launching a long training schedule.</p>
 </section>
 <section id="troubleshooting">
 <h2>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p>A task or data <code class="docutils literal notranslate"><span class="pre">_target_</span></code> error usually means the experiment defaults do not match the packaged config names.</p></li>
-<li><p>A feature-width error usually means <code class="docutils literal notranslate"><span class="pre">atom_vocab</span></code>, <code class="docutils literal notranslate"><span class="pre">use_ohe_feature</span></code>, or <code class="docutils literal notranslate"><span class="pre">node_feature_choice</span></code> changed after the processed dataset was cached.</p></li>
-<li><p>An out-of-memory error should first be addressed by lowering <code class="docutils literal notranslate"><span class="pre">data.batch_size</span></code> or using the data-efficient collator.</p></li>
+<li><p><strong>Task or data <code class="docutils literal notranslate"><span class="pre">_target_</span></code> error:</strong> Check that the names in <code class="docutils literal notranslate"><span class="pre">defaults:</span></code> match files under <code class="docutils literal notranslate"><span class="pre">src/MolecularDiffusion/configs/</span></code>.</p></li>
+<li><p><strong>Feature-width mismatch:</strong> <code class="docutils literal notranslate"><span class="pre">atom_vocab</span></code>, <code class="docutils literal notranslate"><span class="pre">use_ohe_feature</span></code>, or <code class="docutils literal notranslate"><span class="pre">node_feature_choice</span></code> changed after the dataset cache was created — delete the old <code class="docutils literal notranslate"><span class="pre">.pt</span></code> cache or pick a new <code class="docutils literal notranslate"><span class="pre">data.dataset_name</span></code>.</p></li>
+<li><p><strong>Out of memory (OOM):</strong> Lower <code class="docutils literal notranslate"><span class="pre">data.batch_size</span></code>, use <code class="docutils literal notranslate"><span class="pre">trainer.precision=bf16</span></code>, enable <code class="docutils literal notranslate"><span class="pre">engine.trainer_config.accumulate_grad_batches</span></code>, or enable <code class="docutils literal notranslate"><span class="pre">data.data_efficient_collator=true</span></code> (non-periodic <code class="docutils literal notranslate"><span class="pre">pointcloud</span></code> only).</p></li>
 </ul>
 </section>
-<section id="next-steps-generation">
-<h2>Next Steps: Generation<a class="headerlink" href="#next-steps-generation" title="Link to this heading">¶</a></h2>
-<p>Once your diffusion model is trained, what’s next? You can use it to generate new 3D molecules!</p>
-<p>Check out the generation and guidance tutorials to learn how to deploy your trained models:</p>
+<section id="next-steps">
+<h2>Next Steps<a class="headerlink" href="#next-steps" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p><strong><a class="reference internal" href="05_generation_overview.html"><span class="std std-doc">Tutorial 5: Generation Overview &amp; Unconditional Generation</span></a></strong></p></li>
-<li><p><strong><a class="reference internal" href="06_structure_guided.html"><span class="std std-doc">Tutorial 6: Structure-Guided Generation (Inpainting/Outpainting)</span></a></strong></p></li>
-<li><p><strong><a class="reference internal" href="07_property_directed.html"><span class="std std-doc">Tutorial 7: Property-Directed Generation (CFG/GG)</span></a></strong></p></li>
+<li><p><strong><a class="reference internal" href="02_training_regressor.html"><span class="std std-doc">Tutorial 2: Training a Property Predictor</span></a></strong> — Train a regressor or classifier on 3D structures.</p></li>
+<li><p><strong><a class="reference internal" href="05_generation_overview.html"><span class="std std-doc">Tutorial 5: Generation Overview</span></a></strong> — Sample from your trained checkpoint.</p></li>
+<li><p><strong><a class="reference internal" href="06_structure_guided.html"><span class="std std-doc">Tutorial 6: Structure-Guided Generation</span></a></strong> &amp; <strong><a class="reference internal" href="07_property_directed.html"><span class="std std-doc">Tutorial 7: Property-Directed Generation</span></a></strong> — Steer generation with geometric or property targets.</p></li>
 </ul>
 </section>
 </section>
@@ -940,7 +904,7 @@ MolCraftDiff<span class="w"> </span>train<span class="w"> </span>my_first_run.ya
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Tutorial 2: Training a Regressor Model</div>
+                <div class="title">Tutorial 2: Training a Property Predictor (Regressor / Classifier)</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -959,7 +923,7 @@ MolCraftDiff<span class="w"> </span>train<span class="w"> </span>my_first_run.ya
         <div class="bottom-of-page">
           <div class="left-details">
             <div class="copyright">
-                Copyright &#169; 2025, pregHosh
+                Copyright &#169; 2025-2026, pregHosh
             </div>
             Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
             
@@ -1002,28 +966,25 @@ MolCraftDiff<span class="w"> </span>train<span class="w"> </span>my_first_run.ya
         <div class="toc-tree-container">
           <div class="toc-tree">
             <ul>
-<li><a class="reference internal" href="#">Tutorial 1: Training a Diffusion Model</a><ul>
+<li><a class="reference internal" href="#">Tutorial 1: Training a Diffusion &amp; Generative Model</a><ul>
 <li><a class="reference internal" href="#at-a-glance">At a Glance</a></li>
 <li><a class="reference internal" href="#quickstart">Quickstart</a></li>
 <li><a class="reference internal" href="#the-override-only-workflow">The “Override-Only” Workflow</a><ul>
-<li><a class="reference internal" href="#step-1-create-your-experiment-file">Step 1: Create Your Experiment File</a></li>
-<li><a class="reference internal" href="#step-2-choose-a-training-engine">Step 2: Choose a Training Engine</a></li>
-<li><a class="reference internal" href="#step-3-understand-the-defaults-list">Step 3: Understand the <code class="docutils literal notranslate"><span class="pre">defaults</span></code> List</a></li>
-<li><a class="reference internal" href="#step-4-set-your-key-parameters">Step 4: Set Your Key Parameters</a><ul>
-<li><a class="reference internal" href="#essential-paths">Essential Paths</a></li>
-<li><a class="reference internal" href="#data-processing-and-caching">Data Processing and Caching</a></li>
+<li><a class="reference internal" href="#step-1-choose-a-training-engine">Step 1: Choose a Training Engine</a></li>
+<li><a class="reference internal" href="#step-2-swap-architectures-with-a-single-tasks-key">Step 2: Swap Architectures with a Single <code class="docutils literal notranslate"><span class="pre">tasks:</span></code> Key</a></li>
+<li><a class="reference internal" href="#step-3-set-your-key-parameters">Step 3: Set Your Key Parameters</a><ul>
+<li><a class="reference internal" href="#essential-paths-data-caching">Essential Paths &amp; Data Caching</a></li>
 <li><a class="reference internal" href="#core-training-hyperparameters">Core Training Hyperparameters</a></li>
-<li><a class="reference internal" href="#model-task-hyperparameters">Model &amp; Task Hyperparameters</a></li>
+<li><a class="reference internal" href="#model-task-hyperparameters-tasks-diffusion">Model &amp; Task Hyperparameters (<code class="docutils literal notranslate"><span class="pre">tasks:</span> <span class="pre">diffusion</span></code>)</a></li>
 <li><a class="reference internal" href="#experiment-logging">Experiment Logging</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#step-5-putting-it-all-together">Step 5: Putting It All Together</a></li>
-<li><a class="reference internal" href="#step-6-run-your-training">Step 6: Run Your Training</a></li>
+<li><a class="reference internal" href="#step-4-putting-it-all-together">Step 4: Putting It All Together</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#verify-the-result">Verify the Result</a></li>
 <li><a class="reference internal" href="#troubleshooting">Troubleshooting</a></li>
-<li><a class="reference internal" href="#next-steps-generation">Next Steps: Generation</a></li>
+<li><a class="reference internal" href="#next-steps">Next Steps</a></li>
 </ul>
 </li>
 </ul>
@@ -1042,5 +1003,7 @@ MolCraftDiff<span class="w"> </span>train<span class="w"> </span>my_first_run.ya
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     </body>
 </html>

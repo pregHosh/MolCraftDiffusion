@@ -1,0 +1,222 @@
+MolecularDiffusion.data.integrations.enscond_data
+=================================================
+
+.. py:module:: MolecularDiffusion.data.integrations.enscond_data
+
+.. autoapi-nested-parse::
+
+   Dataset, collate function, and DataModule for EnsCond training and eval.
+
+   Reads canonical ``graph3d`` ASE ``.db`` files produced either by
+   ``MolCraftDiff data import-graph3d`` (single-conformer molecules) or by
+   ``docs/model_integrations/enscond/scripts/convert_dataset.py`` (multi-conformer
+   GEOM-Drugs ensembles, SPINDR protein-ligand complexes with crystal binding
+   pharmacophores, and paired shape-conditioning benchmarks).
+
+   Layering invariant (`tests/test_layering.py`): this module lives in ``data/``
+   (layer rank 1) and must never import from ``core``, ``modules``, ``runmodes``,
+   ``cli``, or optional upstream preprocessing packages (``h5py``, ``prolif``,
+   ``MDAnalysis``).
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   MolecularDiffusion.data.integrations.enscond_data.DEFAULT_ATOM_VOCAB
+   MolecularDiffusion.data.integrations.enscond_data.logger
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.data.integrations.enscond_data.EnsCondBatch
+   MolecularDiffusion.data.integrations.enscond_data.EnsCondDataModule
+   MolecularDiffusion.data.integrations.enscond_data.EnsCondDataset
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.data.integrations.enscond_data.enscond_collate
+   MolecularDiffusion.data.integrations.enscond_data.load_enscond_pair_rows
+   MolecularDiffusion.data.integrations.enscond_data.load_enscond_pocket_rows
+
+
+Module Contents
+---------------
+
+.. py:class:: EnsCondBatch
+
+   Bases: :py:obj:`dict`
+
+
+   Dictionary batch container exposing ``num_graphs`` for Lightning.
+
+   Initialize self.  See help(type(self)) for accurate signature.
+
+
+   .. py:property:: num_graphs
+      :type: int
+
+
+      Number of items in the collated EnsCond batch.
+
+
+.. py:class:: EnsCondDataModule(mol_db_path: str | None = None, pocket_db_path: str | None = None, root: str | None = None, batch_size: int = 8, num_workers: int = 0, max_size: int = 48, min_qed: float = 0.3, n_pocket_replicates: int = 8, train_ratio: float = 0.8, val_ratio: float = 0.1, seed: int = 42, limit: int | None = None, atom_vocab: list[str] | None = None, use_ohe_feature: bool = False, allow_unknown: bool = False, task_type: str = 'diffusion_enscond', **kwargs: Any)
+
+   DataModule seam (`S14`) for joint GEOM ensemble + SPINDR training.
+
+
+   .. py:method:: load() -> None
+
+      Populate ``train_set``, ``valid_set``, and ``test_set``.
+
+
+
+   .. py:attribute:: allow_unknown
+      :value: False
+
+
+
+   .. py:attribute:: atom_vocab
+      :value: ['H', 'B', 'C', 'N', 'O', 'F', 'Si', 'P', 'S', 'Cl', 'Br', 'I', 'Bi']
+
+
+
+   .. py:attribute:: batch_size
+      :value: 8
+
+
+
+   .. py:attribute:: collate_fn
+
+
+   .. py:attribute:: kwargs
+
+
+   .. py:attribute:: limit
+      :value: None
+
+
+
+   .. py:attribute:: max_size
+      :value: 48
+
+
+
+   .. py:attribute:: min_qed
+
+
+   .. py:attribute:: mol_db_path
+      :value: None
+
+
+
+   .. py:attribute:: n_pocket_replicates
+
+
+   .. py:attribute:: num_workers
+
+
+   .. py:attribute:: pocket_db_path
+      :value: None
+
+
+
+   .. py:attribute:: root
+      :value: None
+
+
+
+   .. py:attribute:: seed
+      :value: 42
+
+
+
+   .. py:attribute:: task_type
+      :value: 'diffusion_enscond'
+
+
+
+   .. py:attribute:: test_set
+      :type:  EnsCondDataset | None
+      :value: None
+
+
+
+   .. py:attribute:: train_ratio
+
+
+   .. py:attribute:: train_set
+      :type:  EnsCondDataset | None
+      :value: None
+
+
+
+   .. py:attribute:: use_ohe_feature
+      :value: False
+
+
+
+   .. py:attribute:: val_ratio
+
+
+   .. py:attribute:: valid_set
+      :type:  EnsCondDataset | None
+      :value: None
+
+
+
+.. py:class:: EnsCondDataset(entries: list[dict[str, Any]], *, atom_vocab: list[str] | None = None)
+
+   Bases: :py:obj:`torch.utils.data.Dataset`
+
+
+   Combined multi-conformer molecule + optional SPINDR pocket dataset.
+
+
+   .. py:attribute:: atom_vocab
+      :value: ['H', 'B', 'C', 'N', 'O', 'F', 'Si', 'P', 'S', 'Cl', 'Br', 'I', 'Bi']
+
+
+
+   .. py:attribute:: entries
+
+
+   .. py:attribute:: graph3d_stats
+      :type:  dict[str, Any]
+
+
+   .. py:attribute:: n_atoms_hist
+      :type:  dict[int, int]
+
+
+.. py:function:: enscond_collate(items: list[dict[str, Any]]) -> EnsCondBatch
+
+   Collate EnsCond molecule/pocket items into an ``EnsCondBatch``.
+
+
+.. py:function:: load_enscond_pair_rows(db_path: str, *, limit: int | None = None) -> list[dict[str, Any]]
+
+   Load paired ``(compact, extended)`` benchmark items from ASE ``.db``.
+
+
+.. py:function:: load_enscond_pocket_rows(db_path: str, *, split: str | None = None, max_size: int = 48, min_qed: float | None = 0.3, limit: int | None = None) -> list[dict[str, Any]]
+
+   Load SPINDR pocket-ligand items from an ASE ``.db`` file.
+
+
+.. py:data:: DEFAULT_ATOM_VOCAB
+   :type:  tuple[str, ...]
+   :value: ('H', 'B', 'C', 'N', 'O', 'F', 'Si', 'P', 'S', 'Cl', 'Br', 'I', 'Bi')
+
+
+.. py:data:: logger
+

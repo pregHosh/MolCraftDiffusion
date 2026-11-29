@@ -1,0 +1,114 @@
+MolecularDiffusion.modules.models.enscond.encoder
+=================================================
+
+.. py:module:: MolecularDiffusion.modules.models.enscond.encoder
+
+.. autoapi-nested-parse::
+
+   Conditioning encoder (`FeatureEncoder`) for EnsCond.
+
+   Ported from upstream ``enscondflow/models/encoder.py`` (MIT, commit
+   ``5d557afd61875182d30e4cdfb121951ad7c0fd1c``). All submodule attribute names
+   match ``enscond.ckpt`` (`encoder.*`, 242 tensors) 1:1.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.enscond.encoder.N_PROFILE_POINT_TYPES
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.enscond.encoder.FeatureEncoder
+
+
+Module Contents
+---------------
+
+.. py:class:: FeatureEncoder(d_model: int, n_heads: int, n_layers: int, n_props: int, d_out: int | None = None, include_pocket: bool = False, eps: float = 1e-05, n_point_types: int | None = None, n_atom_types: int | None = None)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Unified profile, pocket, and property encoder (`encoder.py:265`).
+
+
+   .. py:method:: encode_pocket(atoms: torch.Tensor, coords: torch.Tensor, rotated: torch.Tensor, mask: torch.Tensor) -> torch.Tensor
+
+      Encode protein pocket heavy atoms.
+
+
+
+   .. py:method:: encode_profiles(points: torch.Tensor, types: torch.Tensor, directions: torch.Tensor, rotated: torch.Tensor, profile_mode: torch.Tensor, pos_noise_std: torch.Tensor, mask: torch.Tensor) -> torch.Tensor
+
+      Encode shape + pharmacophore profile points.
+
+
+
+   .. py:method:: encode_properties(props: torch.Tensor, mask: torch.Tensor) -> torch.Tensor
+
+      Encode properties, swapping ``null_props`` when all masks are 0.
+
+
+
+   .. py:attribute:: d_model
+
+
+   .. py:attribute:: d_out
+
+
+   .. py:attribute:: eps
+      :value: 1e-05
+
+
+
+   .. py:property:: hparams
+      :type: dict[str, Any]
+
+
+      Upstream hyperparameter dict.
+
+
+   .. py:attribute:: include_pocket
+      :value: False
+
+
+
+   .. py:attribute:: n_atom_types
+
+
+   .. py:attribute:: n_heads
+
+
+   .. py:attribute:: n_layers
+
+
+   .. py:attribute:: n_point_types
+
+
+   .. py:attribute:: n_props
+
+
+   .. py:attribute:: null_props
+
+
+   .. py:attribute:: pocket_emb
+
+
+   .. py:attribute:: profile_emb
+
+
+   .. py:attribute:: prop_emb
+
+
+.. py:data:: N_PROFILE_POINT_TYPES
+   :value: 8
+
+

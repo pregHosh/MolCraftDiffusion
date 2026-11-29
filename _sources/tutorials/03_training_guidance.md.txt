@@ -1,82 +1,78 @@
 # Tutorial 3: Training a Time-Aware Guidance Model
 
-> **Prerequisites:** [Tutorial 2 — Training a Regressor](02_training_regressor.md) · **You'll learn:** training a time-aware regressor on noisy data for gradient guidance · **Next:** [Tutorial 4 — Fine-Tuning](04_finetuning.md)
+> **Prerequisites:** [Tutorial 2 — Training a Property Predictor](02_training_regressor.md) · **You'll learn:** training a time-aware regressor on noisy geometries (`guidance`, `guidance_esen`) for gradient guidance · **Next:** [Tutorial 4 — Fine-Tuning](04_finetuning.md)
 
 ## At a Glance
 
 | | |
 | :--- | :--- |
-| **Objective** | Train a time-aware property model for gradient-guided generation. |
-| **You need** | A labelled dataset and the noise schedule used by the base generator. |
+| **Objective** | Train a time-aware property predictor on diffused structures to steer generation via Gradient Guidance (GG). |
+| **You need** | A labelled ASE database and the noise schedule used by your base diffusion generator. |
 | **Main command** | `MolCraftDiff train my_guidance_run.yaml` |
-| **Success looks like** | A guidance checkpoint whose diffusion schedule matches the base model. |
+| **Success looks like** | A guidance checkpoint whose `diffusion_steps` and noise parameters match the base generator. |
 
-Training a guidance model is very similar to training a standard regressor (Tutorial 02), with one key difference: **the model is trained on noisy data.**
+Training a guidance model mirrors training a standard regressor ([Tutorial 2](02_training_regressor.md)) with one crucial difference: **each training batch is corrupted to a random diffusion timestep $t \in [0, t_{\max}]$**, so the model learns to predict properties — and supply meaningful coordinate/feature gradients — along the denoising trajectory.
 
-This process makes the model "time-aware," meaning it learns to predict properties of a molecule at various stages of the diffusion denoising process (from noisy to clean). This is the crucial feature that allows it to effectively guide a generative model.
+---
 
-## Configuration
+## Choosing a Guidance Task Config
 
-We use the exact same override-only configuration workflow introduced in **[Tutorial 1: Training a Diffusion Model](01_training_diffusion.md)**, but we load the `guidance` tasks and `regression` trainer templates via the `defaults` list.
+MolCraftDiffusion provides two time-aware guidance configs matching different equivariant backbones:
+
+| `tasks:` config | Backbone | Required `data.data_type` | Notes |
+| :--- | :--- | :--- | :--- |
+| `guidance` *(default)* | EGCL | `pyg` | Standard PyG guidance model. |
+| `guidance_esen` | eSEN | `pyg` | Equivariant spherical-channel guidance. **Must keep `sphere_embedding_type: "mlp"` or `"gaussian"`** so gradients differentiate cleanly with respect to 3D coordinates. |
 
 ```yaml
-# Inside my_guidance_run.yaml
 defaults:
   - data: mol_dataset
-  - tasks: guidance      # Use the guidance task configuration
-  - logger: wandb
-  - trainer: regression  # The regression trainer is a good starting point
+  - tasks: guidance        # or: guidance_esen (pyg)
+  - engine: lightning      # or: engine: original
+  - logger: default        # or: logger: wandb
+  - trainer: regression
   - _self_
 ```
 
+---
+
 ## Key Parameters for Guidance
 
-Most settings are identical to the regressor setup. The main difference is the addition of "Noise Injection" parameters.
-
-### Essential Paths
-
-| Parameter | Example Override | Description |
-| :--- | :--- | :--- |
-| `trainer.output_path` | `trainer: {output_path: "results/my_guidance"}` | **CRITICAL:** Where your trained guidance model is saved. |
-| `data.ase_db_path` | `data: {ase_db_path: "data/my_dataset.db"}` | Path to your compiled ASE database. |
-
-*(Note: Data caching and preparation work identically to the standard diffusion and regression pipelines. See [Tutorial 0](00_data_preparation.md) and [Tutorial 1](01_training_diffusion.md).)*
-
-### Data Settings
+### Essential Paths & Data Settings
 
 | Parameter | Example Override | Notes / Recommendations |
 | :--- | :--- | :--- |
-| `data.batch_size` | `data: {batch_size: 128}` | A larger batch size can often be used for this task. |
-| `data.data_type` | `data: {data_type: "pyg"}` | **CRITICAL:** For regression and guidance tasks, the data type must be set to `pyg`. |
+| `trainer.output_path` | `"training_outputs/my_guidance"` | **Required:** Output directory for logs and checkpoints. |
+| `data.ase_db_path` | `"data/my_dataset.db"` | Compiled ASE database with property labels. |
+| `data.dataset_name` | `"my_guidance_pyg"` | Unique cache name matching your chosen `data_type`. |
+| `data.data_type` | `"pyg"` | **Required:** `"pyg"` for `guidance` and `guidance_esen`. |
+| `data.batch_size` | `128` | Larger batches stabilise noisy-timestep gradients. |
 
-### Guidance Task Hyperparameters
-
-| Parameter | Example Override | Notes / Recommendations |
-| :--- | :--- | :--- |
-| `tasks.task_learn` | `tasks: {task_learn: ["S1_exc"]}` | **CRITICAL:** The property from your dataset the model should learn to predict on noisy data. |
-| `tasks.hidden_size` | `tasks: {hidden_size: 512}` | A wider model (`512`) is often a good choice. |
-| `tasks.num_layers` | `tasks: {num_layers: 1}` | For property prediction, it is preferred to have just one block of EGCL. |
-| `tasks.num_sublayers`| `tasks: {num_sublayers: 4}` | Inside the single EGCL block, use multiple sublayers for a deeper model. |
-
-### Noise Injection Settings (The Key Difference)
-
-These parameters control how noise is added to the molecules during training.
+### Architecture & Noise-Injection Settings
 
 | Parameter | Example Override | Notes / Recommendations |
 | :--- | :--- | :--- |
-| `tasks.diffusion_steps` | `tasks: {diffusion_steps: 900}` | The number of steps in the diffusion process. **Should match your generative diffusion model.** |
-| `tasks.nu_arr` | `tasks: {nu_arr: [2, 2, 2]}` | Powers of the polynomial noise schedule for `[coords, atom types, charges]`. The guidance task builds its noise model from these (there is no named-schedule key here — `diffusion_noise_schedule` is ignored). |
-| `tasks.t_max` | `tasks: {t_max: 0.7}` | The maximum noise timestep (from 0.0 to 1.0) the model will be trained on. |
+| `tasks.task_learn` | `["S1_exc", "T1_exc"]` | **Required:** Target properties to predict on noisy geometries. |
+| `tasks.hidden_size` | `512` | Hidden width (EGCL default: `num_layers: 1`, `num_sublayers: 4`). |
+| `tasks.diffusion_steps` | `900` | Number of diffusion timesteps. **Must match your base generative model.** |
+| `tasks.nu_arr` | `[2, 2, 2]` | Polynomial noise schedule powers for `[coords, atom types, charges]` (note: `diffusion_noise_schedule` is ignored by guidance tasks). |
+| `tasks.t_max` | `0.8` | Maximum normalised noise level $t \in [0, 1]$ seen during training. |
+| `tasks.loss_weighting` | `"linear"` | Timestep loss weighting: `"none"`, `"linear"` *(default)*, or `"snr"`. |
+| `tasks.norm_values` | `[1, 4, 10]` | Input scaling `[coords, atom types, charges]` matching the base diffusion model. |
+| `tasks.diffusion_noise_precision` | `1e-5` | Precision parameter of the polynomial noise schedule. |
+
+---
 
 ## Putting It All Together
 
-Here is a complete `my_guidance_run.yaml` example:
+Here is a complete, runnable `my_guidance_run.yaml`:
 
 ```yaml
 defaults:
   - data: mol_dataset
   - tasks: guidance
-  - logger: wandb
+  - engine: lightning
+  - logger: default
   - trainer: regression
   - _self_
 
@@ -87,11 +83,11 @@ trainer:
   output_path: "training_outputs/my_guidance_model"
   num_epochs: 100
 
-logger:
-  project_wandb: "My_Guidance_Models"
-
 data:
+  ase_db_path: "data/my_dataset.db"
+  dataset_name: "my_guidance_pyg"
   data_type: "pyg"
+  atom_vocab: [H, C, N, O, F]
   batch_size: 128
 
 tasks:
@@ -101,9 +97,10 @@ tasks:
   num_sublayers: 4
   diffusion_steps: 900
   t_max: 0.8
+  loss_weighting: "linear"
 ```
 
-Launch the training as usual:
+Launch training:
 
 ```bash
 MolCraftDiff train my_guidance_run.yaml
@@ -113,16 +110,14 @@ MolCraftDiff train my_guidance_run.yaml
 
 ## Verify the Result
 
-Evaluate the guidance checkpoint on a held-out split, then compare its saved `diffusion_steps` and noise schedule with the base generator before using it for sampling.
+Check that validation loss decreases across timesteps and verify that `diffusion_steps`, `nu_arr`, and `norm_values` match the base generative checkpoint before plugging this model into Gradient Guidance.
 
 ## Troubleshooting
 
-- Unstable or meaningless guidance commonly indicates a mismatch in `diffusion_steps` or `nu_arr`.
-- If training behaves like an ordinary regressor, confirm that the `guidance` task—not `regression`—was selected.
-- If a target cannot be loaded, check `tasks.task_learn` against the dataset property names.
+- **Unstable or noisy guidance at generation time:** Almost always a mismatch in `diffusion_steps`, `nu_arr`, or `norm_values` relative to the base diffusion model.
+- **Zero or NaN gradients with `guidance_esen`:** Confirm `tasks.sphere_embedding_type` is `"mlp"` or `"gaussian"`.
+- **Target not found:** Check `tasks.task_learn` against the exact ASE row keys / CSV column names.
 
-## Next Steps: Property-Directed Generation
+## Next Steps
 
-Once your time-aware guidance model is trained, you can use it with **Gradient Guidance (GG)** to steer the diffusion generation process towards molecules with specific properties.
-
-Learn how to configure your generative model to use this guidance model in **[Tutorial 7: Property-Directed Generation (CFG/GG)](07_property_directed.md)**.
+Deploy your time-aware guidance checkpoint with Gradient Guidance (GG) or hybrid CFG+GG in **[Tutorial 7: Property-Directed Generation](07_property_directed.md)**.

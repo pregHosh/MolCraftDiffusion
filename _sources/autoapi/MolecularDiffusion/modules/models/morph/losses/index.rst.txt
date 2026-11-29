@@ -1,0 +1,251 @@
+MolecularDiffusion.modules.models.morph.losses
+==============================================
+
+.. py:module:: MolecularDiffusion.modules.models.morph.losses
+
+.. autoapi-nested-parse::
+
+   Molecular jump-flow training objective and loss accumulator for Morph.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.morph.losses.DEFAULT_LOSS_WEIGHTS
+   MolecularDiffusion.modules.models.morph.losses.LOSS_GROUPS
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.morph.losses.InverseSquaredTimeLossWeighting
+   MolecularDiffusion.modules.models.morph.losses.LearnableWeightedLoss
+   MolecularDiffusion.modules.models.morph.losses.LossAccumulator
+   MolecularDiffusion.modules.models.morph.losses.LossTerm
+   MolecularDiffusion.modules.models.morph.losses.MorphFlowLoss
+   MolecularDiffusion.modules.models.morph.losses.UnifiedWeightedLoss
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.morph.losses.class_loss
+   MolecularDiffusion.modules.models.morph.losses.do_action_loss
+   MolecularDiffusion.modules.models.morph.losses.rate_loss
+   MolecularDiffusion.modules.models.morph.losses.reduce_loss
+   MolecularDiffusion.modules.models.morph.losses.typed_gmm_loss
+   MolecularDiffusion.modules.models.morph.losses.unimodal_insertion_loss
+   MolecularDiffusion.modules.models.morph.losses.zero_dependency
+
+
+Module Contents
+---------------
+
+.. py:class:: InverseSquaredTimeLossWeighting(clamp_max: float = 100.0)
+
+   Clipped inverse-square time weighting ``1 / (1 - t + 1e-6)^2``.
+
+   Initialize maximum clamp threshold.
+
+
+   .. py:attribute:: clamp_max
+
+
+.. py:class:: LearnableWeightedLoss(initial_weights: collections.abc.Mapping[str, float], component_keys: list[str])
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Kendall-Gal log-variance learnable component weighting.
+
+   Initialize log-variance parameters ``s``.
+
+
+   .. py:method:: forward(losses_dict: collections.abc.Mapping[str, torch.Tensor]) -> torch.Tensor
+
+      Combine available losses with learned uncertainty weights.
+
+
+
+   .. py:attribute:: component_keys
+
+
+   .. py:attribute:: s
+
+
+.. py:class:: LossAccumulator(weight_module: UnifiedWeightedLoss, groups: dict[str, list[str]], time_weight_modules: dict[str, collections.abc.Callable[[torch.Tensor], torch.Tensor]] | None = None)
+
+   Collect raw losses, apply time/component weights, and build metrics.
+
+   Initialize loss accumulator.
+
+
+   .. py:method:: add_stat(key: str, value: torch.Tensor | float) -> None
+
+      Record a diagnostic scalar.
+
+
+
+   .. py:method:: add_stats(stats: collections.abc.Mapping[str, torch.Tensor | float]) -> None
+
+      Record multiple diagnostic scalars.
+
+
+
+   .. py:method:: begin_batch() -> None
+
+      Clear per-batch statistics.
+
+
+
+   .. py:method:: log_dict() -> dict[str, torch.Tensor | float]
+
+      Return flat dictionary of pure and weighted loss terms.
+
+
+
+   .. py:method:: set_batch_losses(batch_losses: collections.abc.Mapping[str, LossTerm], t: torch.Tensor | None = None) -> None
+
+      Apply per-graph time weights and masks, reducing each component.
+
+
+
+   .. py:method:: total_loss() -> torch.Tensor
+
+      Return total weighted training loss.
+
+
+
+.. py:class:: LossTerm
+
+   Per-graph loss values and optional boolean inclusion mask.
+
+
+   .. py:attribute:: graph_mask
+      :type:  torch.Tensor | None
+      :value: None
+
+
+
+   .. py:attribute:: values
+      :type:  torch.Tensor
+
+
+.. py:class:: MorphFlowLoss(*, representation: MolecularDiffusion.modules.models.morph.vocab.Representation = Representation.MOLECULE, insertion_head_mode: str = 'unimodal', exclude_scaffold_from_sub_loss: bool = False, exclude_scaffold_from_x_loss: bool = False, freeze_keep_charges: bool = False)
+
+   Compute Morph's 11-term jump-flow objective from head predictions.
+
+   Initialize representation and scaffold loss-exclusion flags.
+
+
+   .. py:method:: compute(*, model: Any, preds: collections.abc.Mapping[str, Any], mols_t: MolecularDiffusion.modules.models.morph.vocab.ChemBatch, mols_1: MolecularDiffusion.modules.models.morph.vocab.ChemBatch, ins_targets: MolecularDiffusion.modules.models.morph.vocab.InsertionTargets, t: torch.Tensor, atom_type_weights: torch.Tensor, edge_token_weights: torch.Tensor, charge_token_weights: torch.Tensor, loss_accumulator: LossAccumulator) -> tuple[torch.Tensor, dict[str, torch.Tensor | float]]
+
+      Evaluate weighted flow loss and return ``(loss, log_dict)``.
+
+
+
+   .. py:attribute:: exclude_scaffold_from_sub_loss
+      :value: False
+
+
+
+   .. py:attribute:: exclude_scaffold_from_x_loss
+      :value: False
+
+
+
+   .. py:attribute:: freeze_keep_charges
+      :value: False
+
+
+
+   .. py:attribute:: insertion_head_mode
+      :value: 'unimodal'
+
+
+
+   .. py:attribute:: representation
+
+
+.. py:class:: UnifiedWeightedLoss(manual_weights: collections.abc.Mapping[str, float], component_keys: list[str], use_learnable: bool = False)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Fixed or learnable component loss combiner.
+
+   Initialize fixed buffer or ``LearnableWeightedLoss``.
+
+
+   .. py:method:: forward(losses_dict: collections.abc.Mapping[str, torch.Tensor]) -> torch.Tensor
+
+      Return weighted sum of loss components.
+
+
+
+   .. py:method:: get_weight_tensors() -> dict[str, torch.Tensor]
+
+      Return detached component weights keyed by name.
+
+
+
+   .. py:attribute:: component_keys
+
+
+   .. py:attribute:: manual_weights
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: use_learnable
+      :value: False
+
+
+
+.. py:function:: class_loss(class_pred: torch.Tensor, class_target: torch.Tensor, class_weights: torch.Tensor | None, do_action_mask: torch.Tensor, batch: torch.Tensor, num_graphs: int, reduction: str = 'mean') -> tuple[torch.Tensor, torch.Tensor]
+
+   Compute masked cross-entropy loss pooled per graph.
+
+
+.. py:function:: do_action_loss(do_action_pred: torch.Tensor, num_actions: torch.Tensor, batch: torch.Tensor, num_graphs: int, reduction: str = 'mean') -> torch.Tensor
+
+   Compute BCE loss for substitution and deletion decisions.
+
+
+.. py:function:: rate_loss(rate_pred: torch.Tensor, num_actions: torch.Tensor, batch: torch.Tensor, num_graphs: int, reduction: str = 'mean') -> torch.Tensor
+
+   Compute full Poisson NLL loss for insertion count predictions.
+
+
+.. py:function:: reduce_loss(loss: torch.Tensor, reduction: str = 'mean') -> torch.Tensor
+
+   Reduce ``loss`` according to ``mean``, ``sum``, or ``none``.
+
+
+.. py:function:: typed_gmm_loss(gmm_output: collections.abc.Mapping[str, torch.Tensor], target_x: torch.Tensor, target_a: torch.Tensor, target_c: torch.Tensor, class_weights_a: torch.Tensor | None, class_weights_c: torch.Tensor | None, reduction: str = 'mean', include_c: bool = True) -> tuple[torch.Tensor, tuple[torch.Tensor, torch.Tensor]]
+
+   Compute mixture NLL loss over inserted positions, atoms, and charges.
+
+
+.. py:function:: unimodal_insertion_loss(uni_output: collections.abc.Mapping[str, torch.Tensor], target_x: torch.Tensor, target_a: torch.Tensor, target_c: torch.Tensor, class_weights_a: torch.Tensor | None, class_weights_c: torch.Tensor | None, reduction: str = 'mean', include_c: bool = True, return_components: bool = False) -> torch.Tensor | tuple[torch.Tensor, dict[str, torch.Tensor]]
+
+   Compute unimodal nearest-insertion MSE + weighted CE loss.
+
+
+.. py:function:: zero_dependency(value: torch.Tensor) -> torch.Tensor
+
+   Return scalar zero while retaining ``value`` in the autograd graph.
+
+
+.. py:data:: DEFAULT_LOSS_WEIGHTS
+   :type:  dict[str, float]
+
+.. py:data:: LOSS_GROUPS
+   :type:  dict[str, list[str]]
+

@@ -8,14 +8,14 @@
         <link rel="prefetch" href="../_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
-        <title>Tutorial 8: Prediction and Evaluation Modes - MolCraftDiffusion</title>
+        <title>Tutorial 8: Prediction &amp; Evaluation Modes - MolCraftDiffusion</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=e7d56144" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=e473de32" />
     
     
 
@@ -24,26 +24,38 @@
   body {
     --color-code-background: #f2f2f2;
   --color-code-foreground: #1e1e1e;
-  --color-brand-primary: #4A90D9;
-  --color-brand-content: #4A90D9;
-  --font-stack: Inter, sans-serif;
-  --font-stack--monospace: JetBrains Mono, monospace;
+  --color-brand-primary: #3A94D8;
+  --color-brand-content: #2E7DB8;
+  --color-admonition-title--note: #3A94D8;
+  --color-admonition-title-background--note: rgba(58, 148, 216, 0.12);
+  --color-admonition-title--tip: #1F9D7A;
+  --color-admonition-title-background--tip: rgba(31, 157, 122, 0.12);
+  --font-stack: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-stack--monospace: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
   
   }
   @media not print {
     body[data-theme="dark"] {
       --color-code-background: #202020;
   --color-code-foreground: #d0d0d0;
-  --color-brand-primary: #6BAAD9;
-  --color-brand-content: #6BAAD9;
+  --color-brand-primary: #6BB6EB;
+  --color-brand-content: #7CC0EE;
+  --color-admonition-title--note: #6BB6EB;
+  --color-admonition-title-background--note: rgba(107, 182, 235, 0.14);
+  --color-admonition-title--tip: #4AC4A0;
+  --color-admonition-title-background--tip: rgba(74, 196, 160, 0.14);
   
     }
     @media (prefers-color-scheme: dark) {
       body:not([data-theme="light"]) {
         --color-code-background: #202020;
   --color-code-foreground: #d0d0d0;
-  --color-brand-primary: #6BAAD9;
-  --color-brand-content: #6BAAD9;
+  --color-brand-primary: #6BB6EB;
+  --color-brand-content: #7CC0EE;
+  --color-admonition-title--note: #6BB6EB;
+  --color-admonition-title-background--note: rgba(107, 182, 235, 0.14);
+  --color-admonition-title--tip: #4AC4A0;
+  --color-admonition-title-background--tip: rgba(74, 196, 160, 0.14);
   
       }
     }
@@ -210,6 +222,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../architectures.html">Model Architectures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_templates.html">Configuration Templates</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Model Zoo</span></p>
 <ul>
@@ -223,35 +236,24 @@
 <li class="toctree-l1"><a class="reference internal" href="../model_zoo/data.html">Using Zoo Datasets</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../model_zoo/registering.html">Registering Your Own Model</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<p class="caption" role="heading"><span class="caption-text">Tutorials &amp; Guides</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">Tutorials</a><input aria-label="Toggle navigation of Tutorials" checked="" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="00_data_preparation.html">Tutorial 0: Data Preparation &amp; Management</a></li>
-<li class="toctree-l2"><a class="reference internal" href="01_training_diffusion.html">Tutorial 1: Training a Diffusion Model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="02_training_regressor.html">Tutorial 2: Training a Regressor Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="01_training_diffusion.html">Tutorial 1: Training a Diffusion &amp; Generative Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="02_training_regressor.html">Tutorial 2: Training a Property Predictor (Regressor / Classifier)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="03_training_guidance.html">Tutorial 3: Training a Time-Aware Guidance Model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="04_finetuning.html">Tutorial 4: Fine-Tuning a Diffusion Model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="05_generation_overview.html">Tutorial 5: Molecule Generation Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="04_finetuning.html">Tutorial 4: Fine-Tuning &amp; Adaptation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="05_generation_overview.html">Tutorial 5: Generation Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="06_structure_guided.html">Tutorial 6: Structure-Guided Generation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="07_property_directed.html">Tutorial 7: Property-Directed Generation</a></li>
-<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Tutorial 8: Prediction and Evaluation Modes</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Tutorial 8: Prediction &amp; Evaluation Modes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="09_analyze.html">Tutorial 9: Analyse Module - 3D Molecular Structure Analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="10_generation_sweeps.html">Tutorial 10: Generation Parameter Sweeps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="11_zoo_and_multi_arch.html">Tutorial 11: Model Zoo &amp; Multi-Architecture Workflows</a></li>
 </ul>
 </li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Applications</span></p>
-<ul>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../applications/index.html">Applications</a><input aria-label="Toggle navigation of Applications" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="../applications/local_chemical_space.html">Application: Local Chemical Space Exploration</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../applications/library_design.html">Application: Library Design with Structure-Directed Generation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../applications/inverse_design.html">Application: Inverse Design</a></li>
-</ul>
-</li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
-<ul>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../workflows/index.html">Workflows</a><input aria-label="Toggle navigation of Workflows" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../workflows/index.html">Workflows</a><input aria-label="Toggle navigation of Workflows" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/generate_and_filter.html">Workflow Example: Generate and Filter</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/transfer_learning.html">Workflow Example: Transfer Learning and Generate</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/conditioned_generation.html">Workflow Example: Conditioned Generation</a></li>
@@ -259,12 +261,14 @@
 <li class="toctree-l2"><a class="reference internal" href="../workflows/visualization.html">Workflow: Visualise the Generated Chemical Space</a></li>
 </ul>
 </li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../applications/index.html">Applications</a><input aria-label="Toggle navigation of Applications" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../applications/local_chemical_space.html">Application: Local Chemical Space Exploration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../applications/library_design.html">Application: Library Design with Structure-Directed Generation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../applications/inverse_design.html">Application: Inverse Design</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Configuration Templates</span></p>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../config_templates.html">Configuration Templates</a></li>
+</li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api.html">API Reference</a><input aria-label="Toggle navigation of API Reference" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../autoapi/MolecularDiffusion/index.html">MolecularDiffusion</a><input aria-label="Toggle navigation of MolecularDiffusion" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -340,6 +344,7 @@
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/diffpharma_data/index.html">MolecularDiffusion.data.integrations.diffpharma_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/diffpharma_prep/index.html">MolecularDiffusion.data.integrations.diffpharma_prep</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/diffsbdd_data/index.html">MolecularDiffusion.data.integrations.diffsbdd_data</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/enscond_data/index.html">MolecularDiffusion.data.integrations.enscond_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/goflow_data/index.html">MolecularDiffusion.data.integrations.goflow_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/kgdiff_data/index.html">MolecularDiffusion.data.integrations.kgdiff_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/oareactdiff_data/index.html">MolecularDiffusion.data.integrations.oareactdiff_data</a></li>
@@ -530,10 +535,10 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section id="tutorial-8-prediction-and-evaluation-modes">
-<h1>Tutorial 8: Prediction and Evaluation Modes<a class="headerlink" href="#tutorial-8-prediction-and-evaluation-modes" title="Link to this heading">¶</a></h1>
+          <section class="tex2jax_ignore mathjax_ignore" id="tutorial-8-prediction-evaluation-modes">
+<span id="tutorial-8-prediction--evaluation-modes"></span><h1>Tutorial 8: Prediction &amp; Evaluation Modes<a class="headerlink" href="#tutorial-8-prediction-evaluation-modes" title="Link to this heading">¶</a></h1>
 <blockquote>
-<div><p><strong>Prerequisites:</strong> <a class="reference internal" href="02_training_regressor.html"><span class="std std-doc">Tutorial 2 — Training a Regressor</span></a> · <strong>You’ll learn:</strong> predicting properties for new molecules and benchmarking a model against a labelled set · <strong>Next:</strong> <a class="reference internal" href="09_analyze.html"><span class="std std-doc">Tutorial 9 — Analyse</span></a></p>
+<div><p><strong>Prerequisites:</strong> <a class="reference internal" href="02_training_regressor.html"><span class="std std-doc">Tutorial 2 — Training a Property Predictor</span></a> · <strong>You’ll learn:</strong> predicting properties for unlabelled 3D molecules (<code class="docutils literal notranslate"><span class="pre">predict</span></code>) and benchmarking accuracy against ground truth (<code class="docutils literal notranslate"><span class="pre">eval-predict</span></code>) · <strong>Next:</strong> <a class="reference internal" href="09_analyze.html"><span class="std std-doc">Tutorial 9 — Analyse</span></a></p>
 </div></blockquote>
 <section id="at-a-glance">
 <h2>At a Glance<a class="headerlink" href="#at-a-glance" title="Link to this heading">¶</a></h2>
@@ -546,159 +551,108 @@
 </thead>
 <tbody>
 <tr class="row-even"><td class="text-left"><p><strong>Objective</strong></p></td>
-<td class="text-left"><p>Predict properties for new molecules or evaluate predictions against labels.</p></td>
+<td class="text-left"><p>Run inference on new 3D structures (<code class="docutils literal notranslate"><span class="pre">predict</span></code>) or benchmark accuracy against a labelled set (<code class="docutils literal notranslate"><span class="pre">eval-predict</span></code>).</p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><strong>You need</strong></p></td>
-<td class="text-left"><p>A regression/guidance checkpoint and either XYZ inputs or a labelled dataset.</p></td>
+<td class="text-left"><p>A regressor or guidance checkpoint (<code class="docutils literal notranslate"><span class="pre">.ckpt</span></code> or <code class="docutils literal notranslate"><span class="pre">.pkl</span></code>), plus input <code class="docutils literal notranslate"><span class="pre">.xyz</span></code> structures or a labelled dataset.</p></td>
 </tr>
 <tr class="row-even"><td class="text-left"><p><strong>Main command</strong></p></td>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">predict</span> <span class="pre">my_prediction.yaml</span></code> or <code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">eval-predict</span> <span class="pre">my_evaluation.yaml</span></code></p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><strong>Success looks like</strong></p></td>
-<td class="text-left"><p>Prediction tables and, for evaluation, comparison metrics and plots are written to the configured output directory.</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">predictions.csv</span></code> plus distribution plots (<code class="docutils literal notranslate"><span class="pre">predict</span></code>) or correlation/distribution plots (<code class="docutils literal notranslate"><span class="pre">eval-predict</span></code>).</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>This tutorial explains how to use the inference capabilities of MolCraftDiffusion. There are two main modes for inference:</p>
+<p>MolCraftDiffusion provides two inference commands:</p>
 <ol class="arabic simple">
-<li><p><strong>Prediction (<code class="docutils literal notranslate"><span class="pre">predict</span></code>)</strong>: For generating predictions on a set of new molecules (XYZ files) without ground truth labels.</p></li>
-<li><p><strong>Evaluation (<code class="docutils literal notranslate"><span class="pre">eval-predict</span></code>)</strong>: For benchmarking a model against a labelled dataset to calculate error metrics.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">predict</span></code></strong> — Unlabelled inference for scalar property regressors and guidance models over a directory of <code class="docutils literal notranslate"><span class="pre">.xyz</span></code> structures.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">eval-predict</span></code></strong> — Labelled benchmarking of a regressor or guidance model against ground truth from an ASE <code class="docutils literal notranslate"><span class="pre">.db</span></code> or CSV + XYZ.</p></li>
 </ol>
 </section>
 <hr class="docutils" />
 <section id="part-1-prediction-mode-predict">
 <h2>Part 1: Prediction Mode (<code class="docutils literal notranslate"><span class="pre">predict</span></code>)<a class="headerlink" href="#part-1-prediction-mode-predict" title="Link to this heading">¶</a></h2>
-<p>Use this mode when you have a folder of geometry files (e.g., <code class="docutils literal notranslate"><span class="pre">.xyz</span></code>) and want to predict their properties using a trained model.</p>
-<section id="configuration">
-<h3>1. Configuration<a class="headerlink" href="#configuration" title="Link to this heading">¶</a></h3>
-<p>Create a configuration file (e.g., <code class="docutils literal notranslate"><span class="pre">my_prediction.yaml</span></code>) to specify your input files and model checkpoint. You can create this file in any directory.</p>
+<p>Create <code class="docutils literal notranslate"><span class="pre">my_prediction.yaml</span></code> in any working directory:</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># @package _global_</span>
-
 <span class="nt">defaults</span><span class="p">:</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">tasks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">guidance</span><span class="w">      </span><span class="c1"># Base template bundled with package</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">interference</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prediction</span><span class="w"> </span><span class="c1"># Base template bundled with package</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">tasks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">guidance</span><span class="w">            </span><span class="c1"># or: tasks: regression / regression_esen / regression_equiformer / regression_mol3d</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">interference</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prediction</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">_self_</span>
 
-<span class="c1"># 1. Run Name (used for logging)</span>
 <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"screening_run"</span>
 
-<span class="c1"># 2. Model Checkpoint</span>
-<span class="c1"># Path to the .pkl file of your trained model.</span>
-<span class="c1"># Note: Even though the parameter is named 'directory', it expects a file path.</span>
-<span class="nt">chkpt_directory</span><span class="p">:</span><span class="w"> </span><span class="s">"trained_models/guidance-epoch=195-metric=0.1975.pkl"</span>
+<span class="c1"># Path to a Lightning .ckpt or legacy .pkl checkpoint file</span>
+<span class="nt">chkpt_directory</span><span class="p">:</span><span class="w"> </span><span class="s">"trained_models/my_regressor.ckpt"</span>
 
-<span class="c1"># 3. Input Data</span>
-<span class="c1"># Directory containing your .xyz files.</span>
+<span class="c1"># Directory containing input .xyz files</span>
 <span class="nt">xyz_directory</span><span class="p">:</span><span class="w"> </span><span class="s">"test_xyz_pred/"</span>
-
-<span class="c1"># 4. Output Location</span>
 <span class="nt">output_directory</span><span class="p">:</span><span class="w"> </span><span class="s">"test_output/my_predictions"</span>
 
-<span class="c1"># 5. Model Specifics</span>
-<span class="c1"># These must match the configuration used during training.</span>
-<span class="c1"># If unknown, check the 'atom_vocab' and 'node_feature' in your training config.</span>
+<span class="c1"># Must match the checkpoint's training config</span>
 <span class="nt">atom_vocab</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">H</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">B</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">C</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">N</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">O</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">F</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Al</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Si</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">P</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">S</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Cl</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">As</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Se</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Br</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">I</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Hg</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Bi</span><span class="p p-Indicator">]</span>
-<span class="nt">node_feature</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">null</span><span class="w">  </span><span class="c1"># e.g., null, "atom_geom", "atom_topological"</span>
-
-<span class="c1"># 6. Constraints</span>
-<span class="c1"># Skip molecules larger than this size to avoid memory issues</span>
+<span class="nt">node_feature</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">null</span><span class="w">             </span><span class="c1"># e.g. null, "geometric_fast", "atom_topological"</span>
 <span class="nt">max_atoms</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100</span>
 </pre></div>
 </div>
-</section>
-<section id="running-the-command">
-<h3>2. Running the Command<a class="headerlink" href="#running-the-command" title="Link to this heading">¶</a></h3>
-<p>Execute the prediction using the <code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span></code> CLI, pointing to your config file:</p>
+<p>Run inference:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>MolCraftDiff<span class="w"> </span>predict<span class="w"> </span>my_prediction.yaml
 </pre></div>
 </div>
-</section>
-<section id="output">
-<h3>3. Output<a class="headerlink" href="#output" title="Link to this heading">¶</a></h3>
-<p>The script will process each XYZ file in the directory and output the results to your specified <code class="docutils literal notranslate"><span class="pre">output_directory</span></code>:</p>
+<p>Outputs in <code class="docutils literal notranslate"><span class="pre">output_directory</span></code>:</p>
 <ul class="simple">
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">predictions.csv</span></code></strong>: A table with an <code class="docutils literal notranslate"><span class="pre">xyz_path</span></code> column (the source file of each molecule) and its predicted properties.</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">*_hist.png</span></code></strong>: Histogram of the predicted values.</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">*_kde.png</span></code></strong>: Kernel Density Estimation plot of the predicted distribution.</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">kde_all.png</span></code></strong>: A combined plot if multiple properties were predicted.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">predictions.csv</span></code></strong> — <code class="docutils literal notranslate"><span class="pre">xyz_path</span></code> plus one column per predicted property.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">*_hist.png</span></code></strong>, <strong><code class="docutils literal notranslate"><span class="pre">*_kde.png</span></code></strong>, and <strong><code class="docutils literal notranslate"><span class="pre">kde_all.png</span></code></strong> — Distribution plots of predicted values.</p></li>
 </ul>
-</section>
 </section>
 <hr class="docutils" />
 <section id="part-2-evaluation-mode-eval-predict">
 <h2>Part 2: Evaluation Mode (<code class="docutils literal notranslate"><span class="pre">eval-predict</span></code>)<a class="headerlink" href="#part-2-evaluation-mode-eval-predict" title="Link to this heading">¶</a></h2>
-<p>Use this mode when you have a labelled dataset (ground truth) and want to quantify how well your model performs (e.g., calculating Mean Absolute Error, plotting correlation).</p>
-<section id="id1">
-<h3>1. Configuration<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h3>
-<p>Create a configuration file (e.g., <code class="docutils literal notranslate"><span class="pre">my_evaluation.yaml</span></code>). This looks more like a training config because it needs to load a full dataset object.</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">eval-predict</span></code> to benchmark a regressor or guidance model against known ground-truth labels. It accepts either <strong>ASE <code class="docutils literal notranslate"><span class="pre">.db</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">data.ase_db_path</span></code>, recommended) or <strong>CSV + XYZ</strong> (<code class="docutils literal notranslate"><span class="pre">data.filename</span></code> + <code class="docutils literal notranslate"><span class="pre">data.xyz_dir</span></code>).</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># @package _global_</span>
-
 <span class="nt">defaults</span><span class="p">:</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">data</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mol_dataset</span><span class="w">    </span><span class="c1"># Base template bundled with package</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">tasks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">guidance</span><span class="w">      </span><span class="c1"># Base template bundled with package</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">data</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mol_dataset</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">tasks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">regression</span><span class="w">          </span><span class="c1"># or: tasks: guidance / regression_esen</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">trainer</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">default</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">hydra</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">default</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">_self_</span>
 
 <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"benchmark_run"</span>
 <span class="nt">output_directory</span><span class="p">:</span><span class="w"> </span><span class="s">"output_pred/benchmark"</span>
+<span class="nt">seed</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">9</span>
 
-<span class="c1"># 1. Data Configuration</span>
 <span class="nt">data</span><span class="p">:</span>
-<span class="w">  </span><span class="c1"># Path where processed data (.pt files) are stored/cached</span>
 <span class="w">  </span><span class="nt">root</span><span class="p">:</span><span class="w"> </span><span class="s">"data/processed/"</span>
-<span class="w">  </span>
-<span class="w">  </span><span class="c1"># Path to the CSV file containing ground truth labels</span>
-<span class="w">  </span><span class="nt">filename</span><span class="p">:</span><span class="w"> </span><span class="s">"data/test_set.csv"</span>
-<span class="w">  </span>
-<span class="w">  </span><span class="c1"># Unique name for this dataset (cached as 'processed_data_test_set_benchmark.pt')</span>
+<span class="w">  </span><span class="nt">ase_db_path</span><span class="p">:</span><span class="w"> </span><span class="s">"data/test_set.db"</span><span class="w">     </span><span class="c1"># Recommended: use ase_db_path for .db inputs</span>
+<span class="w">  </span><span class="c1"># Alternatively, for CSV+XYZ omit ase_db_path and set:</span>
+<span class="w">  </span><span class="c1"># filename: "data/test_set.csv"</span>
+<span class="w">  </span><span class="c1"># xyz_dir: "data/test_xyz/"</span>
 <span class="w">  </span><span class="nt">dataset_name</span><span class="p">:</span><span class="w"> </span><span class="s">"test_set_benchmark"</span>
-<span class="w">  </span>
-<span class="w">  </span><span class="c1"># Directory containing corresponding .xyz files</span>
-<span class="w">  </span><span class="nt">xyz_dir</span><span class="p">:</span><span class="w"> </span><span class="s">"data/test_xyz/"</span>
-<span class="w">  </span>
 <span class="w">  </span><span class="nt">max_atom</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100</span>
-<span class="w">  </span><span class="nt">data_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pyg</span><span class="w"> </span><span class="c1"># Keep as 'pyg' for regression/guidance tasks</span>
-<span class="w">  </span>
-<span class="w">  </span><span class="c1"># CRITICAL: Set train_ratio to 0.0 to treat the whole file as a test set</span>
-<span class="w">  </span><span class="nt">train_ratio</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.0</span><span class="w"> </span>
+<span class="w">  </span><span class="nt">data_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pyg</span>
+<span class="w">  </span><span class="nt">train_ratio</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.0</span><span class="w">                    </span><span class="c1"># Treat the entire dataset as the evaluation split</span>
 <span class="w">  </span><span class="nt">batch_size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
 
-<span class="c1"># 2. Task &amp; Model Configuration</span>
 <span class="nt">tasks</span><span class="p">:</span>
-<span class="w">  </span><span class="c1"># Path to the trained model checkpoint</span>
-<span class="w">  </span><span class="nt">chkpt_path</span><span class="p">:</span><span class="w"> </span><span class="s">"trained_models/guidance-epoch=195-metric=0.1975.pkl"</span>
-<span class="w">  </span>
-<span class="w">  </span><span class="c1"># List of tasks/columns to evaluate against</span>
-<span class="w">  </span><span class="nt">task_learn</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"gap"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"homo"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"lumo"</span><span class="p p-Indicator">]</span><span class="w"> </span>
-
-<span class="c1"># 3. Reproducibility</span>
-<span class="nt">seed</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">9</span>
+<span class="w">  </span><span class="nt">chkpt_path</span><span class="p">:</span><span class="w"> </span><span class="s">"trained_models/my_regressor.ckpt"</span>
+<span class="w">  </span><span class="nt">task_learn</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"gap"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"homo"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"lumo"</span><span class="p p-Indicator">]</span>
 </pre></div>
 </div>
-</section>
-<section id="id2">
-<h3>2. Running the Command<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h3>
-<p>Execute the evaluation using the <code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span></code> CLI, pointing to your config file:</p>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
+<p><strong>Using an ASE <code class="docutils literal notranslate"><span class="pre">.db</span></code> with <code class="docutils literal notranslate"><span class="pre">eval-predict</span></code>:</strong> Always pass the database via <strong><code class="docutils literal notranslate"><span class="pre">data.ase_db_path</span></code></strong>, NOT <code class="docutils literal notranslate"><span class="pre">data.filename</span></code>. Passing a <code class="docutils literal notranslate"><span class="pre">.db</span></code> path to <code class="docutils literal notranslate"><span class="pre">data.filename</span></code> without setting <code class="docutils literal notranslate"><span class="pre">data.ase_db_path</span></code> attempts to parse it as a CSV and fails.</p>
+</div>
+<p>Run evaluation:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>MolCraftDiff<span class="w"> </span>eval-predict<span class="w"> </span>my_evaluation.yaml
 </pre></div>
 </div>
-</section>
-<section id="id3">
-<h3>3. Output<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h3>
-<p>The script calculates predictions and matches them with the ground truth from your CSV. Results are saved to <code class="docutils literal notranslate"><span class="pre">output_directory</span></code>:</p>
+<p>Outputs written to <code class="docutils literal notranslate"><span class="pre">output_directory</span></code>:</p>
 <ul class="simple">
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">predictions.csv</span></code></strong>: Contains <code class="docutils literal notranslate"><span class="pre">filename</span></code>, <code class="docutils literal notranslate"><span class="pre">y_true</span></code> (ground truth), and <code class="docutils literal notranslate"><span class="pre">y_pred</span></code> (prediction) for every molecule.</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">*_correlation.png</span></code></strong>: Scatter plot comparing True vs. Predicted values.</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">*_kde.png</span></code> / <code class="docutils literal notranslate"><span class="pre">*_hist.png</span></code></strong>: Distribution plots.</p></li>
-<li><p><strong>Console Output</strong>: Summary statistics (Mean, Std, Min, Max) for the predictions.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">predictions.csv</span></code></strong> — Three columns: <code class="docutils literal notranslate"><span class="pre">filename</span></code>, <code class="docutils literal notranslate"><span class="pre">y_true</span></code>, and <code class="docutils literal notranslate"><span class="pre">y_pred</span></code> (with list-encoded values for multi-target runs).</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">*_correlation.png</span></code></strong> — True vs. predicted scatter plots with error metrics.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">*_kde.png</span></code></strong>, <strong><code class="docutils literal notranslate"><span class="pre">*_hist.png</span></code></strong>, and <strong><code class="docutils literal notranslate"><span class="pre">kde_all.png</span></code></strong> — Target property distribution plots (ground-truth summary stats are also printed to the console).</p></li>
 </ul>
-<div class="admonition important">
-<p class="admonition-title">Important</p>
-<p><strong>Ground-truth source.</strong> <code class="docutils literal notranslate"><span class="pre">eval-predict</span></code> reads ground-truth labels from either a <code class="docutils literal notranslate"><span class="pre">.csv</span></code> (with a <code class="docutils literal notranslate"><span class="pre">filename</span></code> column plus the property columns) <strong>or</strong> directly from an ASE <code class="docutils literal notranslate"><span class="pre">.db</span></code>. If the CSV <code class="docutils literal notranslate"><span class="pre">filename</span></code> is missing or a placeholder, it falls back to the ASE database, so pointing <code class="docutils literal notranslate"><span class="pre">data.filename</span></code> at a <code class="docutils literal notranslate"><span class="pre">.db</span></code> works too.</p>
-</div>
-</section>
 </section>
 <hr class="docutils" />
 <section id="summary-of-differences">
@@ -712,25 +666,25 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td class="text-left"><p><strong>Input</strong></p></td>
-<td class="text-left"><p>Folder of XYZ files</p></td>
-<td class="text-left"><p>CSV file + Folder of XYZ files</p></td>
+<tr class="row-even"><td class="text-left"><p><strong>Inputs</strong></p></td>
+<td class="text-left"><p>XYZ folder (<code class="docutils literal notranslate"><span class="pre">xyz_directory</span></code>)</p></td>
+<td class="text-left"><p>ASE <code class="docutils literal notranslate"><span class="pre">.db</span></code> (<code class="docutils literal notranslate"><span class="pre">data.ase_db_path</span></code>) or CSV + XYZ (<code class="docutils literal notranslate"><span class="pre">data.filename</span></code> + <code class="docutils literal notranslate"><span class="pre">data.xyz_dir</span></code>)</p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><strong>Ground Truth</strong></p></td>
 <td class="text-left"><p>Not required</p></td>
-<td class="text-left"><p>Required (in CSV)</p></td>
+<td class="text-left"><p>Required</p></td>
 </tr>
-<tr class="row-even"><td class="text-left"><p><strong>Output</strong></p></td>
-<td class="text-left"><p>Predictions only</p></td>
-<td class="text-left"><p>Predictions vs. Ground Truth</p></td>
+<tr class="row-even"><td class="text-left"><p><strong>Outputs</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">predictions.csv</span></code> &amp; distribution plots</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">predictions.csv</span></code> (<code class="docutils literal notranslate"><span class="pre">filename,</span> <span class="pre">y_true,</span> <span class="pre">y_pred</span></code>), correlation &amp; distribution plots</p></td>
 </tr>
-<tr class="row-odd"><td class="text-left"><p><strong>Use Case</strong></p></td>
-<td class="text-left"><p>Screening new molecules</p></td>
-<td class="text-left"><p>Benchmarking model accuracy</p></td>
-</tr>
-<tr class="row-even"><td class="text-left"><p><strong>Config Key</strong></p></td>
+<tr class="row-odd"><td class="text-left"><p><strong>Checkpoint Key</strong></p></td>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">chkpt_directory</span></code></p></td>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tasks.chkpt_path</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Max-Atoms Key</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">max_atoms</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">data.max_atom</span></code></p></td>
 </tr>
 </tbody>
 </table>
@@ -738,14 +692,14 @@
 </section>
 <section id="verify-the-result">
 <h2>Verify the Result<a class="headerlink" href="#verify-the-result" title="Link to this heading">¶</a></h2>
-<p>Open <code class="docutils literal notranslate"><span class="pre">predictions.csv</span></code> and confirm that the number of rows matches the accepted input molecules and that every requested property has a prediction column. For evaluation, confirm that target and prediction arrays have equal lengths before interpreting aggregate metrics.</p>
+<p>Inspect <code class="docutils literal notranslate"><span class="pre">predictions.csv</span></code> to verify row counts match your input structures. For <code class="docutils literal notranslate"><span class="pre">eval-predict</span></code>, inspect <code class="docutils literal notranslate"><span class="pre">*_correlation.png</span></code> and verify <code class="docutils literal notranslate"><span class="pre">y_true</span></code> and <code class="docutils literal notranslate"><span class="pre">y_pred</span></code> have matching vector lengths.</p>
 </section>
 <section id="troubleshooting">
 <h2>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p>Missing molecules are often larger than <code class="docutils literal notranslate"><span class="pre">max_atoms</span></code> or contain elements absent from <code class="docutils literal notranslate"><span class="pre">atom_vocab</span></code>.</p></li>
-<li><p>A checkpoint loading error usually indicates a task, feature, or vocabulary mismatch.</p></li>
-<li><p>Missing ground truth means the requested property is absent from both the CSV columns and ASE row data.</p></li>
+<li><p><strong>Molecules skipped:</strong> Structures exceeding <code class="docutils literal notranslate"><span class="pre">max_atoms</span></code> (<code class="docutils literal notranslate"><span class="pre">predict</span></code>) / <code class="docutils literal notranslate"><span class="pre">data.max_atom</span></code> (<code class="docutils literal notranslate"><span class="pre">eval-predict</span></code>) or containing elements outside <code class="docutils literal notranslate"><span class="pre">atom_vocab</span></code> are filtered out.</p></li>
+<li><p><strong>Checkpoint load error:</strong> Check that <code class="docutils literal notranslate"><span class="pre">tasks:</span></code>, <code class="docutils literal notranslate"><span class="pre">atom_vocab</span></code>, and <code class="docutils literal notranslate"><span class="pre">node_feature</span></code> match the checkpoint’s training settings.</p></li>
+<li><p><strong>CSV parser error on <code class="docutils literal notranslate"><span class="pre">.db</span></code> in <code class="docutils literal notranslate"><span class="pre">eval-predict</span></code>:</strong> Set <code class="docutils literal notranslate"><span class="pre">data.ase_db_path</span></code> instead of <code class="docutils literal notranslate"><span class="pre">data.filename</span></code>.</p></li>
 </ul>
 </section>
 </section>
@@ -779,7 +733,7 @@
         <div class="bottom-of-page">
           <div class="left-details">
             <div class="copyright">
-                Copyright &#169; 2025, pregHosh
+                Copyright &#169; 2025-2026, pregHosh
             </div>
             Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
             
@@ -822,20 +776,10 @@
         <div class="toc-tree-container">
           <div class="toc-tree">
             <ul>
-<li><a class="reference internal" href="#">Tutorial 8: Prediction and Evaluation Modes</a><ul>
+<li><a class="reference internal" href="#">Tutorial 8: Prediction &amp; Evaluation Modes</a><ul>
 <li><a class="reference internal" href="#at-a-glance">At a Glance</a></li>
-<li><a class="reference internal" href="#part-1-prediction-mode-predict">Part 1: Prediction Mode (<code class="docutils literal notranslate"><span class="pre">predict</span></code>)</a><ul>
-<li><a class="reference internal" href="#configuration">1. Configuration</a></li>
-<li><a class="reference internal" href="#running-the-command">2. Running the Command</a></li>
-<li><a class="reference internal" href="#output">3. Output</a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#part-2-evaluation-mode-eval-predict">Part 2: Evaluation Mode (<code class="docutils literal notranslate"><span class="pre">eval-predict</span></code>)</a><ul>
-<li><a class="reference internal" href="#id1">1. Configuration</a></li>
-<li><a class="reference internal" href="#id2">2. Running the Command</a></li>
-<li><a class="reference internal" href="#id3">3. Output</a></li>
-</ul>
-</li>
+<li><a class="reference internal" href="#part-1-prediction-mode-predict">Part 1: Prediction Mode (<code class="docutils literal notranslate"><span class="pre">predict</span></code>)</a></li>
+<li><a class="reference internal" href="#part-2-evaluation-mode-eval-predict">Part 2: Evaluation Mode (<code class="docutils literal notranslate"><span class="pre">eval-predict</span></code>)</a></li>
 <li><a class="reference internal" href="#summary-of-differences">Summary of Differences</a></li>
 <li><a class="reference internal" href="#verify-the-result">Verify the Result</a></li>
 <li><a class="reference internal" href="#troubleshooting">Troubleshooting</a></li>

@@ -1,0 +1,770 @@
+MolecularDiffusion.modules.tasks.conditional.enscond
+====================================================
+
+.. py:module:: MolecularDiffusion.modules.tasks.conditional.enscond
+
+.. autoapi-nested-parse::
+
+   Lightning-compatible Task, Factory, and PocketGenerator for EnsCond.
+
+   Integrates ``EnsCondFlow`` (`arXiv:2609.15077v1`, MIT) through platform
+   seams ``S1``, ``S2``, ``S3``-``S5``, ``S7``/``S7c``/``S8``, ``S11``, ``S12``,
+   ``S14``, ``S20``, and ``S21`` with zero core platform modifications.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.tasks.conditional.enscond.HEAVY_ATOM_VOCAB
+   MolecularDiffusion.modules.tasks.conditional.enscond.logger
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.tasks.conditional.enscond.EnsCondPocketGenerator
+   MolecularDiffusion.modules.tasks.conditional.enscond.EnsCondTask
+   MolecularDiffusion.modules.tasks.conditional.enscond.ModelTaskFactory
+
+
+Module Contents
+---------------
+
+.. py:class:: EnsCondPocketGenerator(task: EnsCondTask, pocket_db: str | None = None, pocket_index: int = 0, num_generate: int = 20, batch_size: int = 4, num_steps: int | None = None, mol_size: list[int] | None = None, output_path: str = 'generated_enscond_pocket', seed: int = 42, device: str | None = None, n_frames: int = 0, pocket_slice: bool = False, pocket_offset: int = 0, min_qed: float = MIN_QED, max_size: int = 48, profile_cond: str = 'pharma', cfg_gamma: float = 2.0, shape_std_dev: float = 0.3, shape_resample: float = 0.2, pair_rmsd_target: float | None = None, pair_rmsd_std: float = PAIR_RMSD_STD_DEV, psa3d_target: float | None = None, psa3d_std: float = PSA3D_STD_DEV, off_pocket_db: str | None = None, off_pocket_indices: list[int] | None = None, neg_weight: float = 0.5, off_reduce: str = 'mean', restore_pocket_com: bool = True, write_sdf: bool = True, sdf_output_path: str | None = None, **kwargs: Any)
+
+   Bases: :py:obj:`MolecularDiffusion.modules.tasks.conditional.pocket_generator.PocketGenerator`
+
+
+   Thin ``PocketGenerator`` hook subclass (`S12`, no ``run()`` override).
+
+   Supports both single-pocket tiling (`pocket_slice=False`, `pocket_index=i`)
+   and Table 3 disjoint 48-pocket benchmark iteration (`pocket_slice=True`,
+   `pocket_offset=0|48|96`), crystal binding-profile/pharmacophore
+   conditioning (`profile_cond='pharma'|'profile'|'shape'|'none'`), scalar
+   ensemble property targets (`pair_rmsd_target`, `psa3d_target`), optional
+   off-target pocket contrast (`off_pocket_db`, `off_pocket_indices`), and
+   exact 10-class ``MolBuilder`` per-molecule SDF output in ``_after_batch``.
+
+
+   .. py:attribute:: cfg_gamma
+
+
+   .. py:attribute:: db_required_msg
+      :value: 'EnsCondPocketGenerator requires `interference.pocket_db` pointing to a converted SPINDR `.db`...
+
+
+
+   .. py:attribute:: max_size
+      :value: 48
+
+
+
+   .. py:attribute:: min_qed
+
+
+   .. py:attribute:: n_frames
+      :value: 0
+
+
+
+   .. py:attribute:: neg_weight
+
+
+   .. py:attribute:: off_pocket_db
+      :value: None
+
+
+
+   .. py:attribute:: off_pocket_indices
+
+
+   .. py:attribute:: off_reduce
+      :value: ''
+
+
+
+   .. py:attribute:: pair_rmsd_std
+
+
+   .. py:attribute:: pair_rmsd_target
+      :value: None
+
+
+
+   .. py:attribute:: pocket_offset
+      :value: 0
+
+
+
+   .. py:attribute:: pocket_slice
+      :value: False
+
+
+
+   .. py:attribute:: profile_cond
+      :value: ''
+
+
+
+   .. py:attribute:: psa3d_std
+
+
+   .. py:attribute:: psa3d_target
+      :value: None
+
+
+
+   .. py:attribute:: restore_pocket_com
+      :value: True
+
+
+
+   .. py:attribute:: sdf_output_path
+      :value: None
+
+
+
+   .. py:attribute:: seed_numpy
+      :value: True
+
+
+
+   .. py:attribute:: shape_resample
+
+
+   .. py:attribute:: shape_std_dev
+
+
+   .. py:attribute:: tag
+      :value: 'enscond'
+
+
+
+   .. py:attribute:: write_sdf
+      :value: True
+
+
+
+.. py:class:: EnsCondTask(model: MolecularDiffusion.modules.models.enscond.model.EnsCondModel, *, task_type: str = 'diffusion_enscond', atom_vocab: list[str] | None = None, condition_names: list[str] | None = None, max_size: int = 48, learn_size: bool = True, pad_coord_mode: str = 'com', perm_ot: bool = True, time_alpha: float = 1.5, time_beta: float = 1.0, train_coord_noise_std: float = 0.2, coord_shift_std: float = 3.0, cfg_feat_freq: float = 0.7, shape_min_std_dev: float = 0.1, shape_max_std_dev: float = 1.0, eval_shape_std_dev: float = 0.3, shape_resample: float = 0.2, rotate_prob: float = 0.5, mol_pharmaco_dropout: float = 0.5, xtal_pharmaco_dropout: float = 0.2, n_atoms_hist: dict[int, int] | None = None, sdf_output_path: str | None = None, write_sdf: bool = True, reference_sdf: str | None = None, positive_reference_sdfs: list[str] | None = None, negative_reference_sdf: str | None = None, negative_reference_sdfs: list[str] | None = None, positive_rotated: bool | list[bool] = False, negative_rotated: bool | list[bool] = True, mode_weights: list[float] | None = None, pos_weights: list[float] | None = None, neg_weight: float = 0.5, pair_db_path: str | None = None, pair_mode: str = 'pos_pos', pair_offset: int = 0, rand_rot: bool = True, profile_cond: str = 'none', cfg_gamma: float = 0.0, shape_std_dev: float = 0.3, pair_rmsd_target: float | None = None, pair_rmsd_std: float = PAIR_RMSD_STD_DEV, psa3d_target: float | None = None, psa3d_std: float = PSA3D_STD_DEV)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Task wrapper binding ``EnsCondModel`` to MolCraftDiffusion's engine.
+
+
+   .. py:method:: criterion(pred: torch.Tensor, target: torch.Tensor) -> torch.Tensor
+      :staticmethod:
+
+
+      Linear validation loss (prevents fallback MSE squaring).
+
+
+
+   .. py:method:: evaluate(pred: torch.Tensor, target: torch.Tensor) -> dict[str, torch.Tensor]
+      :staticmethod:
+
+
+      Epoch-end validation metrics.
+
+
+
+   .. py:method:: forward(batch: Any) -> tuple[torch.Tensor, dict[str, torch.Tensor]]
+
+      Compute time-weighted flow-matching endpoint loss on ``batch``.
+
+
+
+   .. py:method:: predict_and_target(batch: Any) -> tuple[torch.Tensor, torch.Tensor]
+
+      Deterministic validation loss for ``EngineLightning``.
+
+
+
+   .. py:method:: reset_generation_state() -> None
+
+      Reset multi-batch SDF and pair-slice cursors.
+
+
+
+   .. py:method:: sample(batch_size: int | None = None, nodesxsample: torch.Tensor | list[int] | None = None, num_steps: int | None = None, batch: dict[str, Any] | None = None, **kwargs: Any) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]
+
+      Generate molecules under uncond, multi-cond, or pocket setup.
+
+
+
+   .. py:method:: sample_conditonal(nodesxsample: torch.Tensor | list[int] | None = None, target_value: list[Any] | None = None, n_frames: int = 0, mode: str = 'ddpm', num_steps: int | None = None, **kwargs: Any) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]
+
+      Conditional generation hook called by ``GenerativeFactory``.
+
+
+
+   .. py:method:: sample_guidance_conitional(target_function: Any = None, target_value: list[Any] | None = None, negative_target_value: list[Any] | None = None, nodesxsample: torch.Tensor | list[int] | None = None, cfg_scale: float = 1.0, cfg_scale_schedule: str | None = None, guidance_ver: str = 'cfg', n_frames: int = 0, num_steps: int | None = None, **kwargs: Any) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]
+
+      CFG generation hook called by ``GenerativeFactory``.
+
+
+
+   .. py:property:: atom_vocab
+      :type: list[str]
+
+
+      12-element heavy-atom decode vocabulary (`H` stripped).
+
+
+   .. py:property:: cat_noise_level
+      :type: float
+
+
+      Forward ``cat_noise_level`` onto ``self.model.integrator``.
+
+
+   .. py:property:: cat_strategy
+      :type: str
+
+
+      Forward ``cat_strategy`` onto ``self.model.integrator``.
+
+
+   .. py:attribute:: cfg_feat_freq
+
+
+   .. py:attribute:: cfg_gamma
+
+
+   .. py:property:: cfg_scale
+      :type: float
+
+
+      Seam S7c alias mapping ``cfg_scale`` to ``self.cfg_gamma``.
+
+
+   .. py:attribute:: condition
+      :value: ['mean_pairwise_rmsd', 'psa3d']
+
+
+
+   .. py:attribute:: coord_shift_std
+
+
+   .. py:property:: device
+      :type: torch.device
+
+
+      Device of the underlying model parameters.
+
+
+   .. py:attribute:: eval_interpolant
+
+
+   .. py:attribute:: eval_shape_std_dev
+
+
+   .. py:attribute:: last_bond_types
+      :type:  torch.Tensor | None
+      :value: None
+
+
+
+   .. py:attribute:: last_rdkit_mols
+      :type:  list[Any]
+      :value: []
+
+
+
+   .. py:attribute:: last_sample_meta
+      :type:  list[dict[str, Any]]
+      :value: []
+
+
+
+   .. py:attribute:: learn_size
+      :value: True
+
+
+
+   .. py:attribute:: max_size
+      :value: 48
+
+
+
+   .. py:attribute:: mode_weights
+
+
+   .. py:attribute:: model
+
+
+   .. py:attribute:: mol_pharmaco_dropout
+
+
+   .. py:attribute:: neg_weight
+
+
+   .. py:attribute:: negative_reference_sdf
+      :value: None
+
+
+
+   .. py:attribute:: negative_reference_sdfs
+
+
+   .. py:attribute:: negative_rotated
+      :value: True
+
+
+
+   .. py:attribute:: pad_coord_mode
+      :value: ''
+
+
+
+   .. py:attribute:: pair_db_path
+      :value: None
+
+
+
+   .. py:attribute:: pair_mode
+      :value: ''
+
+
+
+   .. py:attribute:: pair_offset
+      :value: 0
+
+
+
+   .. py:attribute:: pair_rmsd_std
+
+
+   .. py:attribute:: pair_rmsd_target
+      :value: None
+
+
+
+   .. py:attribute:: perm_ot
+      :value: True
+
+
+
+   .. py:attribute:: pos_weights
+
+
+   .. py:attribute:: positive_reference_sdfs
+
+
+   .. py:attribute:: positive_rotated
+      :value: False
+
+
+
+   .. py:attribute:: profile_cond
+      :value: ''
+
+
+
+   .. py:attribute:: prop_dist_model
+      :type:  Any
+      :value: None
+
+
+
+   .. py:attribute:: property_norms
+      :type:  Any
+      :value: None
+
+
+
+   .. py:attribute:: psa3d_std
+
+
+   .. py:attribute:: psa3d_target
+      :value: None
+
+
+
+   .. py:attribute:: rand_rot
+      :value: True
+
+
+
+   .. py:attribute:: reference_sdf
+      :value: None
+
+
+
+   .. py:attribute:: rotate_prob
+
+
+   .. py:attribute:: sdf_output_path
+      :value: None
+
+
+
+   .. py:attribute:: shape_max_std_dev
+
+
+   .. py:attribute:: shape_min_std_dev
+
+
+   .. py:attribute:: shape_resample
+
+
+   .. py:attribute:: shape_std_dev
+
+
+   .. py:attribute:: split
+      :value: 'train'
+
+
+
+   .. py:property:: step_size
+      :type: str
+
+
+      Forward ``step_size`` onto ``self.model.integrator``.
+
+
+   .. py:attribute:: task_type
+      :value: 'diffusion_enscond'
+
+
+
+   .. py:attribute:: time_alpha
+
+
+   .. py:attribute:: time_beta
+
+
+   .. py:attribute:: train_coord_noise_std
+
+
+   .. py:attribute:: train_interpolant
+
+
+   .. py:attribute:: write_sdf
+      :value: True
+
+
+
+   .. py:attribute:: xtal_pharmaco_dropout
+
+
+.. py:class:: ModelTaskFactory(task_type: str = 'diffusion_enscond', d_model: int = 384, n_heads: int = 16, d_edge: int = 64, n_layers: int = 16, n_blocks: int = 4, ff_factor: int = 4, d_emb: int = 64, dropout: float = 0.1, enc_d_model: int = 128, enc_n_heads: int = 8, enc_n_layers: int = 8, include_pocket: bool = True, n_props: int = 2, n_point_types: int = 8, max_size: int = 48, learn_size: bool = True, pad_coord_mode: str = 'com', perm_ot: bool = True, time_alpha: float = 1.5, time_beta: float = 1.0, train_coord_noise_std: float = 0.2, coord_shift_std: float = 3.0, type_loss_weight: float = 0.3, bond_loss_weight: float = 5.0, cfg_freq: float = 0.9, cfg_feat_freq: float = 0.7, shape_min_std_dev: float = 0.1, shape_max_std_dev: float = 1.0, eval_shape_std_dev: float = 0.3, shape_resample: float = 0.2, rotate_prob: float = 0.5, mol_pharmaco_dropout: float = 0.5, xtal_pharmaco_dropout: float = 0.2, n_inf_steps: int = 100, step_size: str = 'decay', cat_strategy: str = 'sample', cat_noise_level: float = 3.0, inf_coord_noise_std: float = 0.0, sdf_output_path: str | None = None, write_sdf: bool = True, reference_sdf: str | None = None, positive_reference_sdfs: list[str] | None = None, negative_reference_sdf: str | None = None, negative_reference_sdfs: list[str] | None = None, positive_rotated: bool | list[bool] = False, negative_rotated: bool | list[bool] = True, mode_weights: list[float] | None = None, pos_weights: list[float] | None = None, neg_weight: float = 0.5, pair_db_path: str | None = None, pair_mode: str = 'pos_pos', pair_offset: int = 0, rand_rot: bool = True, profile_cond: str = 'none', cfg_gamma: float = 0.0, cfg_scale: float | None = None, shape_std_dev: float = 0.3, pair_rmsd_target: float | None = None, pair_rmsd_std: float = PAIR_RMSD_STD_DEV, psa3d_target: float | None = None, psa3d_std: float = PSA3D_STD_DEV, atom_vocab: list[str] | None = None, condition_names: list[str] | None = None, train_set: Any = None, chkpt_path: str | None = None, **kwargs: Any)
+
+   Hydra factory (`S1`/`S2`/`S7`) constructing ``EnsCondTask``.
+
+
+   .. py:method:: build() -> EnsCondTask
+
+      Instantiate (or return cached) ``EnsCondTask``.
+
+
+
+   .. py:attribute:: atom_vocab
+      :value: ['B', 'C', 'N', 'O', 'F', 'Si', 'P', 'S', 'Cl', 'Br', 'I', 'Bi']
+
+
+
+   .. py:attribute:: bond_loss_weight
+
+
+   .. py:attribute:: cat_noise_level
+      :value: 3.0
+
+
+
+   .. py:attribute:: cat_strategy
+      :value: ''
+
+
+
+   .. py:attribute:: cfg_feat_freq
+
+
+   .. py:attribute:: cfg_freq
+
+
+   .. py:attribute:: cfg_gamma
+
+
+   .. py:attribute:: chkpt_path
+      :value: None
+
+
+
+   .. py:attribute:: condition_names
+      :value: None
+
+
+
+   .. py:attribute:: coord_shift_std
+
+
+   .. py:attribute:: d_edge
+      :value: 64
+
+
+
+   .. py:attribute:: d_emb
+      :value: 64
+
+
+
+   .. py:attribute:: d_model
+      :value: 384
+
+
+
+   .. py:attribute:: dropout
+
+
+   .. py:attribute:: enc_d_model
+      :value: 128
+
+
+
+   .. py:attribute:: enc_n_heads
+      :value: 8
+
+
+
+   .. py:attribute:: enc_n_layers
+      :value: 8
+
+
+
+   .. py:attribute:: eval_shape_std_dev
+
+
+   .. py:attribute:: extra_kwargs
+
+
+   .. py:attribute:: ff_factor
+      :value: 4
+
+
+
+   .. py:attribute:: generation_time_keys
+      :type:  tuple[str, ...]
+      :value: ('sdf_output_path', 'write_sdf', 'reference_sdf', 'positive_reference_sdfs',...
+
+
+
+   .. py:attribute:: include_pocket
+      :value: True
+
+
+
+   .. py:attribute:: inf_coord_noise_std
+
+
+   .. py:attribute:: learn_size
+      :value: True
+
+
+
+   .. py:attribute:: max_size
+      :value: 48
+
+
+
+   .. py:attribute:: mode_weights
+      :value: None
+
+
+
+   .. py:attribute:: mol_pharmaco_dropout
+
+
+   .. py:attribute:: n_blocks
+      :value: 4
+
+
+
+   .. py:attribute:: n_heads
+      :value: 16
+
+
+
+   .. py:attribute:: n_inf_steps
+      :value: 100
+
+
+
+   .. py:attribute:: n_layers
+      :value: 16
+
+
+
+   .. py:attribute:: n_point_types
+      :value: 8
+
+
+
+   .. py:attribute:: n_props
+      :value: 2
+
+
+
+   .. py:attribute:: neg_weight
+
+
+   .. py:attribute:: negative_reference_sdf
+      :value: None
+
+
+
+   .. py:attribute:: negative_reference_sdfs
+      :value: None
+
+
+
+   .. py:attribute:: negative_rotated
+      :value: True
+
+
+
+   .. py:attribute:: pad_coord_mode
+      :value: ''
+
+
+
+   .. py:attribute:: pair_db_path
+      :value: None
+
+
+
+   .. py:attribute:: pair_mode
+      :value: ''
+
+
+
+   .. py:attribute:: pair_offset
+      :value: 0
+
+
+
+   .. py:attribute:: pair_rmsd_std
+
+
+   .. py:attribute:: pair_rmsd_target
+      :value: None
+
+
+
+   .. py:attribute:: perm_ot
+      :value: True
+
+
+
+   .. py:attribute:: pos_weights
+      :value: None
+
+
+
+   .. py:attribute:: positive_reference_sdfs
+      :value: None
+
+
+
+   .. py:attribute:: positive_rotated
+      :value: False
+
+
+
+   .. py:attribute:: profile_cond
+      :value: ''
+
+
+
+   .. py:attribute:: psa3d_std
+
+
+   .. py:attribute:: psa3d_target
+      :value: None
+
+
+
+   .. py:attribute:: rand_rot
+      :value: True
+
+
+
+   .. py:attribute:: reference_sdf
+      :value: None
+
+
+
+   .. py:attribute:: rotate_prob
+
+
+   .. py:attribute:: sdf_output_path
+      :value: None
+
+
+
+   .. py:attribute:: shape_max_std_dev
+
+
+   .. py:attribute:: shape_min_std_dev
+
+
+   .. py:attribute:: shape_resample
+
+
+   .. py:attribute:: shape_std_dev
+
+
+   .. py:attribute:: step_size
+      :value: ''
+
+
+
+   .. py:attribute:: task
+      :type:  EnsCondTask | None
+      :value: None
+
+
+
+   .. py:attribute:: task_type
+      :value: 'diffusion_enscond'
+
+
+
+   .. py:attribute:: time_alpha
+
+
+   .. py:attribute:: time_beta
+
+
+   .. py:attribute:: train_coord_noise_std
+
+
+   .. py:attribute:: train_set
+      :value: None
+
+
+
+   .. py:attribute:: type_loss_weight
+
+
+   .. py:attribute:: write_sdf
+      :value: True
+
+
+
+   .. py:attribute:: xtal_pharmaco_dropout
+
+
+.. py:data:: HEAVY_ATOM_VOCAB
+   :type:  tuple[str, ...]
+   :value: ('B', 'C', 'N', 'O', 'F', 'Si', 'P', 'S', 'Cl', 'Br', 'I', 'Bi')
+
+
+.. py:data:: logger
+

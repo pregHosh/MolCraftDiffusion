@@ -1,0 +1,200 @@
+MolecularDiffusion.modules.models.morph.schedules
+=================================================
+
+.. py:module:: MolecularDiffusion.modules.models.morph.schedules
+
+.. autoapi-nested-parse::
+
+   Flow-matching kappa schedules and exact integrated hazards for Morph.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.morph.schedules.BetaSchedule
+   MolecularDiffusion.modules.models.morph.schedules.CubicSchedule
+   MolecularDiffusion.modules.models.morph.schedules.FastPowerSchedule
+   MolecularDiffusion.modules.models.morph.schedules.KappaSchedule
+   MolecularDiffusion.modules.models.morph.schedules.LinearSchedule
+   MolecularDiffusion.modules.models.morph.schedules.SmoothstepSchedule
+
+
+Module Contents
+---------------
+
+.. py:class:: BetaSchedule(k_alpha: float, k_beta: float)
+
+   Bases: :py:obj:`KappaSchedule`
+
+
+   Beta-CDF schedule evaluated through SciPy.
+
+   Initialize Beta shape parameters.
+
+
+   .. py:method:: kappa_t(t: torch.Tensor) -> torch.Tensor
+
+      Evaluate Beta CDF.
+
+
+
+   .. py:method:: kappa_t_dot(t: torch.Tensor) -> torch.Tensor
+
+      Evaluate Beta PDF.
+
+
+
+   .. py:attribute:: k_alpha
+
+
+   .. py:attribute:: k_beta
+
+
+.. py:class:: CubicSchedule
+
+   Bases: :py:obj:`KappaSchedule`
+
+
+   Cubic schedule ``kappa(t) = t^3``.
+
+
+   .. py:method:: kappa_t(t: torch.Tensor) -> torch.Tensor
+
+      Evaluate cubic CDF.
+
+
+
+   .. py:method:: kappa_t_dot(t: torch.Tensor) -> torch.Tensor
+
+      Evaluate cubic PDF.
+
+
+
+.. py:class:: FastPowerSchedule(beta_val: float = 1.5)
+
+   Bases: :py:obj:`KappaSchedule`
+
+
+   Analytic power schedule ``kappa(t) = 1 - (1 - t)^beta``.
+
+   Initialize power exponent ``beta_val``.
+
+
+   .. py:method:: kappa_and_rate(t: torch.Tensor, epsilon: float = 1e-06) -> tuple[torch.Tensor, torch.Tensor]
+
+      Evaluate power CDF and closed-form hazard together.
+
+
+
+   .. py:method:: kappa_t(t: torch.Tensor) -> torch.Tensor
+
+      Evaluate analytic power CDF.
+
+
+
+   .. py:method:: kappa_t_dot(t: torch.Tensor) -> torch.Tensor
+
+      Evaluate analytic power PDF.
+
+
+
+   .. py:method:: rate(t: torch.Tensor, epsilon: float = 1e-06) -> torch.Tensor
+
+      Evaluate closed-form hazard ``beta / (1 - t)``.
+
+
+
+   .. py:attribute:: beta
+      :type:  torch.Tensor
+
+
+.. py:class:: KappaSchedule
+
+   Bases: :py:obj:`torch.nn.Module`, :py:obj:`abc.ABC`
+
+
+   Abstract base class for flow-matching time schedules (kappa CDFs).
+
+
+   .. py:method:: integrated_rate(t: torch.Tensor, dt: float | torch.Tensor, epsilon: float = 1e-06) -> torch.Tensor
+
+      Return exact hazard integrated over ``[t, t + dt]``.
+
+
+
+   .. py:method:: kappa_and_rate(t: torch.Tensor, epsilon: float = 1e-06) -> tuple[torch.Tensor, torch.Tensor]
+
+      Evaluate CDF ``kappa(t)`` and hazard simultaneously.
+
+
+
+   .. py:method:: kappa_t(t: torch.Tensor) -> torch.Tensor
+      :abstractmethod:
+
+
+      Map time ``t`` in ``[0, 1]`` to ``kappa(t)``.
+
+
+
+   .. py:method:: kappa_t_dot(t: torch.Tensor) -> torch.Tensor
+      :abstractmethod:
+
+
+      Evaluate derivative ``d kappa / d t``.
+
+
+
+   .. py:method:: rate(t: torch.Tensor, epsilon: float = 1e-06) -> torch.Tensor
+
+      Evaluate instantaneous hazard ``kappa'(t) / (1 - kappa(t))``.
+
+
+
+.. py:class:: LinearSchedule
+
+   Bases: :py:obj:`KappaSchedule`
+
+
+   Linear schedule ``kappa(t) = t``.
+
+
+   .. py:method:: kappa_t(t: torch.Tensor) -> torch.Tensor
+
+      Evaluate linear CDF.
+
+
+
+   .. py:method:: kappa_t_dot(t: torch.Tensor) -> torch.Tensor
+
+      Evaluate constant unit derivative.
+
+
+
+.. py:class:: SmoothstepSchedule(shift: float = 0.8)
+
+   Bases: :py:obj:`KappaSchedule`
+
+
+   Time-warped smoothstep schedule ``3 t^(2p) - 2 t^(3p)``.
+
+   Initialize time-warp exponent ``shift``.
+
+
+   .. py:method:: kappa_t(t: torch.Tensor) -> torch.Tensor
+
+      Evaluate clamped smoothstep CDF.
+
+
+
+   .. py:method:: kappa_t_dot(t: torch.Tensor) -> torch.Tensor
+
+      Evaluate smoothstep derivative.
+
+
+
+   .. py:attribute:: shift
+
+

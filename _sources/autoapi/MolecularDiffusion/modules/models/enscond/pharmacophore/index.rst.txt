@@ -1,0 +1,65 @@
+MolecularDiffusion.modules.models.enscond.pharmacophore
+=======================================================
+
+.. py:module:: MolecularDiffusion.modules.models.enscond.pharmacophore
+
+.. autoapi-nested-parse::
+
+   SMARTS pharmacophore extraction and directional features for EnsCond.
+
+   Ported from upstream ``enscondflow/util/rdkit/pharmacophore.py`` and
+   ``defs/pharmacophore.fdef`` (MIT, commit ``5d557afd6187``).
+   The SMARTS definitions are inlined via ``BuildFeatureFactoryFromString`` so no
+   external ``.fdef`` file lookup is required at runtime.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.enscond.pharmacophore.PHARMACOPHORE_FDEF
+   MolecularDiffusion.modules.models.enscond.pharmacophore.PharmacophoreFinder
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.enscond.pharmacophore.PharmacophoreFeature
+
+
+Module Contents
+---------------
+
+.. py:class:: PharmacophoreFeature
+
+   Single detected SMARTS pharmacophore point with optional direction.
+
+
+   .. py:attribute:: atom_ids
+      :type:  tuple[int, ...]
+
+
+   .. py:attribute:: direction
+      :type:  numpy.ndarray | None
+      :value: None
+
+
+
+   .. py:attribute:: position
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: type
+      :type:  int
+
+
+.. py:data:: PHARMACOPHORE_FDEF
+   :value: ''
+
+
+.. py:data:: PharmacophoreFinder
+

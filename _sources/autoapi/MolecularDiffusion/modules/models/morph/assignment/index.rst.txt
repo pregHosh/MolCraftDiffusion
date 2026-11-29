@@ -1,0 +1,63 @@
+MolecularDiffusion.modules.models.morph.assignment
+==================================================
+
+.. py:module:: MolecularDiffusion.modules.models.morph.assignment
+
+.. autoapi-nested-parse::
+
+   Equivariant partial-OT and scaffold-constrained alignment for Morph.
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.morph.assignment.distance_and_class_based_assignment
+   MolecularDiffusion.modules.models.morph.assignment.distance_based_assignment
+   MolecularDiffusion.modules.models.morph.assignment.mcs_constrained_assignment
+   MolecularDiffusion.modules.models.morph.assignment.partial_optimal_transport_single
+   MolecularDiffusion.modules.models.morph.assignment.pre_align_positions
+   MolecularDiffusion.modules.models.morph.assignment.scaffold_based_assignment_single
+   MolecularDiffusion.modules.models.morph.assignment.scaffold_insertion_candidates
+
+
+Module Contents
+---------------
+
+.. py:function:: distance_and_class_based_assignment(x0: numpy.ndarray, x1: numpy.ndarray, a0: numpy.ndarray, a1: numpy.ndarray, c_move: float = 1.0, c_sub: float = 0.0, c_ins: float = 6.125, c_del: float = 6.125, squared: bool = True) -> tuple[numpy.ndarray, numpy.ndarray]
+
+   Solve augmented partial OT over move/sub/ins/del actions.
+
+
+.. py:function:: distance_based_assignment(x0: numpy.ndarray, x1: numpy.ndarray, squared: bool = True) -> tuple[numpy.ndarray, numpy.ndarray]
+
+   Assign points between ``x0`` and ``x1`` via the Hungarian algorithm.
+
+
+.. py:function:: mcs_constrained_assignment(x0: numpy.ndarray, x1: numpy.ndarray, a0: numpy.ndarray, a1: numpy.ndarray, mcs_pairs: list[tuple[int, int]], c_move: float = 1.0, c_sub: float = 0.0, c_ins: float = 6.125, c_del: float = 6.125, squared: bool = True) -> tuple[numpy.ndarray, numpy.ndarray]
+
+   Run partial OT on non-MCS atoms while locking ``mcs_pairs``.
+
+
+.. py:function:: partial_optimal_transport_single(sample_data: MolecularDiffusion.modules.models.morph.vocab.ChemAtomicData, target_data: MolecularDiffusion.modules.models.morph.vocab.ChemAtomicData, c_move: float = 1.0, c_sub: float = 0.0, c_ins: float = 6.125, c_del: float = 6.125, optimal_transport: str = 'equivariant', pre_align: bool = False, squared: bool = True, pre_align_iters: int = 2) -> tuple[MolecularDiffusion.modules.models.morph.vocab.ChemAtomicData, MolecularDiffusion.modules.models.morph.vocab.ChemAtomicData]
+
+   Align a single source/target pair via equivariant partial OT.
+
+
+.. py:function:: pre_align_positions(x0: numpy.ndarray, x1: numpy.ndarray, num_iterations: int = 2, squared: bool = True) -> tuple[numpy.ndarray, numpy.ndarray]
+
+   Alternate Hungarian assignment and Kabsch rigid alignment.
+
+
+.. py:function:: scaffold_based_assignment_single(sample_data: MolecularDiffusion.modules.models.morph.vocab.ChemAtomicData, target_data: MolecularDiffusion.modules.models.morph.vocab.ChemAtomicData, scaffold_pairs: list[tuple[int, int]], c_move: float = 1.0, c_sub: float = 0.0, c_ins: float = 6.125, c_del: float = 6.125, optimal_transport: str = 'equivariant', squared: bool = True) -> tuple[MolecularDiffusion.modules.models.morph.vocab.ChemAtomicData, MolecularDiffusion.modules.models.morph.vocab.ChemAtomicData]
+
+   Align scaffold source and target molecule locking ``scaffold_pairs``.
+
+
+.. py:function:: scaffold_insertion_candidates(target: MolecularDiffusion.modules.models.morph.vocab.ChemAtomicData, n_scaffold: int, future_indices: torch.Tensor, orig_to_interp: torch.Tensor) -> torch.Tensor
+
+   Return eligible existing spawn parents per future atom for scaffolds.
+
+

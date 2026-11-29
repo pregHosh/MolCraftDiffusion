@@ -11,17 +11,12 @@ This workflow is for cases where you do not just want plausible molecules, but m
 
 ## Conceptual Flow
 
-```text
-                 [Base or adapted model]
-                         |
-          +--------------+--------------+
-          |                             |
-          v                             v
- [Property guidance]           [Structure guidance]
-          |                             |
-          v                             v
-[Property-directed generation] [Structure-directed generation]
-```
+:::{figure} ../asset/figures/wf_conditioned_generation.png
+:alt: Conditioned generation workflow branching into property and structure guidance
+:class: mc-figure
+
+Two complementary conditioning routes from any compatible checkpoint: property-directed steering (CFG, GG, hybrid, Bandpass CFG) and structure-directed steering (inpainting, outpainting, SILVR).
+:::
 
 ## What Changes with Conditioning
 

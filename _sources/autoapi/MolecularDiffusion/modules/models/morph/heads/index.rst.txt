@@ -1,0 +1,323 @@
+MolecularDiffusion.modules.models.morph.heads
+=============================================
+
+.. py:module:: MolecularDiffusion.modules.models.morph.heads
+
+.. autoapi-nested-parse::
+
+   Prediction heads and insertion decoders for Morph DiT.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.morph.heads.GMMInsertionHead
+   MolecularDiffusion.modules.models.morph.heads.InsertionEdgeHead
+   MolecularDiffusion.modules.models.morph.heads.InsertionEdgePredictorMixin
+   MolecularDiffusion.modules.models.morph.heads.MultiHeadModule
+   MolecularDiffusion.modules.models.morph.heads.SwiGLUReadoutAdapter
+   MolecularDiffusion.modules.models.morph.heads.UnimodalInsertionHead
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.morph.heads.get_typed_gmm_components
+   MolecularDiffusion.modules.models.morph.heads.sample_from_typed_gmm
+
+
+Module Contents
+---------------
+
+.. py:class:: GMMInsertionHead(hidden_dim: int, num_components: int, N_a: int, N_c: int, readout_dim: int | None = None, output_init_std: float = 0.001, sigma_min: float = 0.05, sigma_max: float = 2.0, sigma_init: float = 0.5)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Mixture insertion head for multi-component spatial/type prediction.
+
+   Initialize bounded Gaussian mixture insertion head.
+
+
+   .. py:method:: forward(h: torch.Tensor, x: torch.Tensor, edge_index: tuple[torch.Tensor, torch.Tensor]) -> dict[str, torch.Tensor]
+
+      Predict typed Gaussian mixture parameters per spawning node.
+
+
+
+   .. py:method:: initialize_class_priors(atom: torch.Tensor | None = None, charge: torch.Tensor | None = None) -> None
+
+      Initialize mixture component categorical biases.
+
+
+
+   .. py:attribute:: N_a
+
+
+   .. py:attribute:: N_c
+
+
+   .. py:attribute:: adapter
+
+
+   .. py:attribute:: atom_projection
+
+
+   .. py:attribute:: charge_projection
+
+
+   .. py:attribute:: mixture_projection
+
+
+   .. py:attribute:: num_components
+
+
+   .. py:attribute:: offset_projection
+
+
+   .. py:attribute:: scale_projection
+
+
+   .. py:attribute:: sigma_max
+
+
+   .. py:attribute:: sigma_min
+
+
+.. py:class:: InsertionEdgeHead(hidden_dim: int, n_edge_types: int, n_atom_types: int, n_charge_types: int, readout_dim: int, rbf_embedding_args: collections.abc.Mapping[str, Any] | MolecularDiffusion.modules.models.morph.layers.RBFEmbedding | None = None, output_init_std: float = 0.001)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Insertion-edge head with asymmetric existing and symmetric branches.
+
+   Initialize inserted-to-existing and inserted-pair decoders.
+
+
+   .. py:method:: forward(h: torch.Tensor, x: torch.Tensor, node_atom_types: torch.Tensor, spawn_node_idx: torch.Tensor, existing_node_idx: torch.Tensor, ins: MolecularDiffusion.modules.models.morph.vocab.InsertedAtoms) -> torch.Tensor
+
+      Predict bond logits from future atoms to existing atoms.
+
+
+
+   .. py:method:: forward_inserted_to_inserted(h: torch.Tensor, x: torch.Tensor, spawn_src_idx: torch.Tensor, spawn_dst_idx: torch.Tensor, src: MolecularDiffusion.modules.models.morph.vocab.InsertedAtoms, dst: MolecularDiffusion.modules.models.morph.vocab.InsertedAtoms) -> torch.Tensor
+
+      Predict bond logits between pairs of newly inserted atoms.
+
+
+
+   .. py:method:: initialize_edge_prior(probabilities: torch.Tensor) -> None
+
+      Initialize both insertion-bond decoders from bond marginals.
+
+
+
+   .. py:method:: predict_inserted_to_existing(h: torch.Tensor, x: torch.Tensor, node_atom_types: torch.Tensor, batch: torch.Tensor, insertion_indices: torch.Tensor, node_counts: torch.Tensor, ins: MolecularDiffusion.modules.models.morph.vocab.InsertedAtoms) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]
+
+      Predict bond logits from all insertions to all intra-graph nodes.
+
+
+
+   .. py:attribute:: edge_mlp
+
+
+   .. py:attribute:: hidden_dim
+
+
+   .. py:attribute:: inserted_endpoint
+
+
+   .. py:attribute:: inserted_pair_decoder
+
+
+   .. py:attribute:: n_atom_types
+
+
+   .. py:attribute:: n_charge_types
+
+
+   .. py:attribute:: n_edge_types
+
+
+   .. py:attribute:: rbf_embedding
+
+
+.. py:class:: InsertionEdgePredictorMixin
+
+   Shared prediction glue for Morph DiT backbones with heads.
+
+
+   .. py:method:: predict_inserted_to_existing_edges(mols_t: MolecularDiffusion.modules.models.morph.vocab.ChemBatch, out_dict: collections.abc.Mapping[str, Any], spawn_node_idx: torch.Tensor, existing_node_idx: torch.Tensor, ins: MolecularDiffusion.modules.models.morph.vocab.InsertedAtoms) -> torch.Tensor
+
+      Decode future-to-current bonds using cached ``h_latent``.
+
+
+
+   .. py:method:: predict_inserted_to_inserted_edges(mols_t: MolecularDiffusion.modules.models.morph.vocab.ChemBatch, out_dict: collections.abc.Mapping[str, Any], spawn_src_idx: torch.Tensor, spawn_dst_idx: torch.Tensor, src: MolecularDiffusion.modules.models.morph.vocab.InsertedAtoms, dst: MolecularDiffusion.modules.models.morph.vocab.InsertedAtoms) -> torch.Tensor
+
+      Decode future-to-future bonds using cached ``h_latent``.
+
+
+
+   .. py:attribute:: heads
+      :type:  MultiHeadModule
+
+
+   .. py:attribute:: ins_edge_head
+      :type:  InsertionEdgeHead
+
+
+   .. py:attribute:: insertion_head
+      :type:  torch.nn.Module
+
+
+.. py:class:: MultiHeadModule(heads_configs: collections.abc.Mapping[str, Any], output_init_std: float = 0.001, independent_adapters: bool = True)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Task-specific SwiGLU readout adapters and linear projections.
+
+   Initialize node, graph, and edge prediction heads.
+
+
+   .. py:method:: forward(h: torch.Tensor, batch: torch.Tensor | None, edge_attr: torch.Tensor | None = None, full_to_triu: torch.Tensor | None = None) -> dict[str, torch.Tensor]
+
+      Evaluate node, graph, and edge heads.
+
+
+
+   .. py:method:: initialize_class_priors(*, atom: torch.Tensor | None = None, charge: torch.Tensor | None = None, edge: torch.Tensor | None = None) -> None
+
+      Initialize categorical head output biases from token marginals.
+
+
+
+   .. py:attribute:: adapters
+
+
+   .. py:attribute:: edge_heads
+
+
+   .. py:attribute:: graph_aggregation
+      :value: ''
+
+
+
+   .. py:attribute:: has_edge_heads
+      :value: False
+
+
+
+   .. py:attribute:: has_graph_heads
+      :value: False
+
+
+
+   .. py:attribute:: head_adapter_keys
+      :type:  dict[str, str]
+
+
+   .. py:attribute:: head_types
+      :type:  dict[str, str]
+
+
+   .. py:attribute:: heads
+
+
+   .. py:attribute:: independent_adapters
+      :value: True
+
+
+
+   .. py:attribute:: output_init_std
+
+
+   .. py:attribute:: rate_heads
+
+
+.. py:class:: SwiGLUReadoutAdapter(input_dim: int, output_dim: int)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Pre-normalized SwiGLU feature adapter.
+
+   Initialize RMSNorm and SwiGLU gate/value projection.
+
+
+   .. py:method:: forward(features: torch.Tensor) -> torch.Tensor
+
+      Normalize ``features`` and apply SiLU-gated projection.
+
+
+
+   .. py:attribute:: gate_value
+
+
+   .. py:attribute:: input_dim
+
+
+   .. py:attribute:: norm
+
+
+   .. py:attribute:: output_dim
+
+
+.. py:class:: UnimodalInsertionHead(hidden_dim: int, N_a: int, N_c: int, readout_dim: int, output_init_std: float = 0.001, independent_adapters: bool = True)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Position and categorical content head for nearest pending insertion.
+
+   Initialize unimodal insertion adapters and linear projections.
+
+
+   .. py:method:: forward(h: torch.Tensor, x: torch.Tensor, edge_index: tuple[torch.Tensor, torch.Tensor]) -> dict[str, torch.Tensor]
+
+      Predict insertion position ``mu`` and ``a_logits``/``c_logits``.
+
+
+
+   .. py:method:: initialize_class_priors(atom: torch.Tensor | None = None, charge: torch.Tensor | None = None) -> None
+
+      Initialize inserted-atom and charge biases from token priors.
+
+
+
+   .. py:attribute:: N_a
+
+
+   .. py:attribute:: N_c
+
+
+   .. py:attribute:: atom_projection
+
+
+   .. py:attribute:: charge_projection
+
+
+   .. py:attribute:: independent_adapters
+      :value: True
+
+
+
+   .. py:attribute:: offset_projection
+
+
+.. py:function:: get_typed_gmm_components(gmm_output: collections.abc.Mapping[str, torch.Tensor]) -> tuple[torch.distributions.Categorical, torch.distributions.Independent, torch.distributions.Categorical, torch.distributions.Categorical]
+
+   Build Torch distributions from GMM insertion head predictions.
+
+
+.. py:function:: sample_from_typed_gmm(gmm_params: collections.abc.Mapping[str, torch.Tensor], num_samples: int, num_components: int = 10, dimension: int = 3, n_atom_types: int = 10, n_charge_types: int = 5, squeeze_output: bool = False) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]
+
+   Sample inserted atom positions, types, and charges from a typed GMM.
+
+

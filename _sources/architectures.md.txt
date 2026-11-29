@@ -79,6 +79,7 @@ space directly. Each needs **both** of its configs, VAE first.
 | :--- | :--- | :--- | :--- |
 | GeoLDM | `vae_geoldm.yaml` (`vae_geoldm`) | `diffusion_geoldm.yaml` (`diffusion_geoldm`) | The established latent option, but you train two models and the autoencoder here uses the setup the original authors themselves reported as unstable — expect worse than the published numbers. The default EDM is the safer choice. |
 | ADiT | `vae_transformer.yaml` (`vae_transformer`) or `vae_equiformer.yaml` (`vae_equiformer`) | `diffusion_adit.yaml` (`diffusion_adit`) | For **large datasets and long training runs**, not for a few thousand molecules. Two encoder choices: the plain transformer is cheaper, Equiformer is more robust to how the molecule is oriented. Nothing here is pre-trained — you train both stages yourself. |
+| `diffusion_morph.yaml` | `diffusion_morph` | Morph (diffusion transformer, variable-size flow matching) | **The one that changes atom count mid-run** — draws bonds and formal charges like FlowMol3 and JODO, but adds and deletes atoms as it goes, so you can grow variable-sized substituents onto a fixed 3D scaffold (in vacuum or a protein pocket) or aim at size-sensitive targets like logP without guessing the final atom count upfront. Ask for SDF output to keep the bonds and charges; it runs end to end, though its output quality has not been checked against the published results. |
 
 ## 2. Synthesizable / retroanalysis-constrained generation
 
@@ -120,6 +121,7 @@ Synthesizable generation can also be steered by a pharmacophore — see section 
 | `diffusion_diffdec.yaml` | `diffusion_diffdec` | **Scaffold** + anchor atom + **protein pocket** | **R-group decoration**: keep a scaffold fixed, pick one attachment point, and grow a substituent there inside the pocket. Choose it over DiffLinker when you are growing off a scaffold rather than bridging two fragments. One R-group per run, and the model picks its size for you, up to about 10 heavy atoms. |
 | `pharmacophore.yaml` | `diffusion_pharmacophore` | **Pharmacophore** points, electrostatics, shape | ShEPhERD — ligand-based design when you have a reference molecule but **no protein structure**. Reach for it over DiffSMol above when you need electrostatics and pharmacophores as well as shape. Shape matching needs to be trained in; the shipped setup covers pharmacophores and electrostatics. Along with ShEPhERD-2 below, it is one of only two models in this table that generate bonds. |
 | `diffusion_shepherd2.yaml` | `diffusion_shepherd2` | **Pharmacophore** points, electrostatics, surface | ShEPhERD-2 — the one for **arguing with a reference molecule instead of copying it**: mark some pharmacophores as must-haves, pin a scaffold and redesign around it, or ask for a molecule that matches two references at once (or matches one while avoiding the other). Lead-like and drug-sized with explicit hydrogens where ShEPhERD above is small-fragment, and it draws the bonds for you — but the shape channel was never trained, so pure shape matching still belongs to ShEPhERD or DiffSMol. |
+| `diffusion_enscond.yaml` | `diffusion_enscond` | **Shapes, pharmacophores, or pockets** (targeted or avoided) + ensemble flexibility / 3D PSA | EnsCond — **the one for multi-state, pocket-selectivity, and ensemble-property design**, and the only **pocket-conditioned** model here that **draws bonds and formal charges for you**: combine any mix of shapes, pharmacophores, or pockets to match and off-targets to avoid from one checkpoint while steering conformational flexibility or 3D polar surface area. Capped at 48 heavy atoms; pocket runs need `interference=gen_enscond_pocket`, and keep SDF output enabled or the bonds and charges are discarded. |
 
 ## 4. Conformer generation
 
@@ -378,6 +380,13 @@ Backbones and objectives integrated here are based on the following work.
   — the successor to **ShEPhERD** (above), replacing its DDPM objective and
   EquiformerV2 backbone with an EDM/Karras formulation over EquiformerV3, and
   adding composition over several reference profiles.
+- **EnsCond** — Irwin, Tibo, Janet & Olsson. *Ensemble-Conditioned Molecular
+  Design.* 2026. [arXiv:2609.15077](https://arxiv.org/abs/2609.15077) — joint
+  continuous and discrete flow matching over heavy-atom coordinates, charged
+  atom tokens and Kekulé/stereo bond matrices with centre-of-mass padding for
+  flexible molecule size, conditioned via compositional vector fields on
+  3D shape, directional pharmacophore points (following **ShEPhERD** above),
+  protein pockets and ensemble-averaged 3D PSA / pairwise RMSD.
 - **LoQI** — Nikitin, Anstine, Zubatyuk, Paliwal & Isayev. *Scalable
   Low-Energy Molecular Conformer Generation with Quantum Mechanical Accuracy.*
   ChemRxiv 2025.
@@ -424,3 +433,10 @@ Backbones and objectives integrated here are based on the following work.
   & Xia, *GotenNet: Rethinking Efficient 3D Equivariant Graph Neural
   Networks*, ICLR 2025
   ([OpenReview](https://openreview.net/forum?id=5wxCQDtbMo)).
+- **Morph** — Franke, Schmid, Ivković, Jorner & Krause. *Generative Molecular
+  Morphing for Flexible-Size Design via Unbalanced Optimal Transport.* 2026.
+  [arXiv:2606.07239](https://arxiv.org/abs/2606.07239) — generates 3D
+  coordinates, atom types, formal charges and bonds together like **FlowMol3**
+  and **JODO** (above), coupled with discrete atom insertions and deletions so
+  molecule size adapts during sampling; the released checkpoints use a **DiT**
+  backbone (see **ADiT** below).

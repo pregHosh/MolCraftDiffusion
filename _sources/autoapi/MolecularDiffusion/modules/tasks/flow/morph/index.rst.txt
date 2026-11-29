@@ -1,0 +1,560 @@
+MolecularDiffusion.modules.tasks.flow.morph
+===========================================
+
+.. py:module:: MolecularDiffusion.modules.tasks.flow.morph
+
+.. autoapi-nested-parse::
+
+   Morph task, graph3d batch adapter, and pocket-conditioned generator.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.tasks.flow.morph.DEFAULT_POCKET_ATOM_TOKENS
+   MolecularDiffusion.modules.tasks.flow.morph.GEOM_ATOM_DIST
+   MolecularDiffusion.modules.tasks.flow.morph.GEOM_ATOM_VOCAB
+   MolecularDiffusion.modules.tasks.flow.morph.GEOM_CHARGE_DIST
+   MolecularDiffusion.modules.tasks.flow.morph.GEOM_CHARGE_TOKENS
+   MolecularDiffusion.modules.tasks.flow.morph.GEOM_COORDINATE_STD
+   MolecularDiffusion.modules.tasks.flow.morph.GEOM_EDGE_DIST
+   MolecularDiffusion.modules.tasks.flow.morph.GEOM_EDGE_TOKENS
+   MolecularDiffusion.modules.tasks.flow.morph.GEOM_N_ATOMS_DIST
+   MolecularDiffusion.modules.tasks.flow.morph.logger
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.tasks.flow.morph.Graph3DToMorphBatchAdapter
+   MolecularDiffusion.modules.tasks.flow.morph.ModelTaskFactory
+   MolecularDiffusion.modules.tasks.flow.morph.MorphPocketGenerator
+   MolecularDiffusion.modules.tasks.flow.morph.MorphTask
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.tasks.flow.morph.parse_pocket_pdb
+
+
+Module Contents
+---------------
+
+.. py:class:: Graph3DToMorphBatchAdapter(vocab: MolecularDiffusion.modules.models.morph.Vocab, coordinate_std: float = 1.0)
+
+   Task-side adapter between canonical ``graph3d`` batches and Morph.
+
+   Build atomic-number, formal-charge, and bond lookup tables.
+
+
+   .. py:method:: chembatch_to_platform_outputs(chem_batch: MolecularDiffusion.modules.models.morph.ChemBatch) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]
+
+      Convert sampled ``ChemBatch`` to padded platform tensors + bonds.
+
+
+
+   .. py:method:: pyg_batch_to_graphs(batch: Any, *, coordinate_std: float | None = None, to_cpu: bool = False) -> list[MolecularDiffusion.modules.models.morph.ChemAtomicData]
+
+      Convert a ``graph3d`` batch dict or PyG ``Batch``/``Data``.
+
+
+
+   .. py:attribute:: bond_lookup
+
+
+   .. py:attribute:: charge_lookup
+
+
+   .. py:attribute:: charge_max
+
+
+   .. py:attribute:: charge_min
+
+
+   .. py:attribute:: charge_vals
+
+
+   .. py:attribute:: coordinate_std
+
+
+   .. py:attribute:: edge_to_canonical
+
+
+   .. py:attribute:: vocab
+
+
+   .. py:attribute:: z_lookup
+
+
+.. py:class:: ModelTaskFactory(task_type: str = 'diffusion_morph', conditioning_mode: str = 'none', representation: str = 'molecule', insertion_head_mode: str = 'unimodal', atom_vocab: collections.abc.Sequence[str] | None = None, edge_tokens: collections.abc.Sequence[str] | None = None, charge_tokens: collections.abc.Sequence[str] | None = None, atom_type_distribution: collections.abc.Sequence[float] | None = None, edge_type_distribution: collections.abc.Sequence[float] | None = None, charge_type_distribution: collections.abc.Sequence[float] | None = None, n_atoms_distribution: collections.abc.Sequence[float] | None = None, coordinate_std: float = GEOM_COORDINATE_STD, d_model: int = 512, out_node_nf: int = 256, out_edge_nf: int = 256, num_layers: int = 8, nhead: int = 16, mlp_ratio: float = 4.0, edge_pair_dim: int = 256, pair_bias_hidden_dim: int = 32, qk_norm: bool = True, atom_embed_dim: int = 64, atom_out_dim: int = 128, edge_embed_dim: int = 64, edge_out_dim: int = 128, time_embed_dim: int = 128, count_embed_dim: int = 64, count_out_dim: int = 128, count_min_period: float = 128.0, count_max_period: float = 1024.0, count_max_count: float = 96.0, num_rbf: int = 128, rbf_dmax: float = 3.5, rbf_out_dim: int = 64, head_adapter_dim: int = 256, head_independent_adapters: bool = True, head_output_init_std: float = 0.001, incident_bond_embedding: bool = False, lora_enabled: bool = False, lora_rank: int = 8, lora_alpha: float = 8.0, lora_dropout: float = 0.0, lora_freeze_base: bool = True, ctx_dim: int = 128, cross_attn_mlp_ratio: float | None = None, use_cross_attn: bool = True, use_distance_bias: bool = True, dist_bias_init_gamma: float = 1.0, pocket_atom_tokens: collections.abc.Sequence[str] | None = None, pocket_num_charges: int = 1, pocket_attn_layers: int = 2, scaffold_attn_layers: int = 4, num_integration_steps: int = 100, time_strategy: str = 'log', time_beta_alpha: float = 2.0, time_beta_beta: float = 1.0, sample_time_strategy: str = 'linear', move_noise_scale: float = 0.5, ins_noise_scale: float = 0.65, jitter_scale: float = 0.1, renoise_insertions: bool = True, exact_schedule_integration: bool = True, del_shift: float = 0.8, ins_shift: float = 0.8, sub_shift: float = 1.5, sub_e_shift: float = 1.5, optimal_transport: str = 'equivariant', pre_align_iters: int = 2, c_move: float = 1.0, c_sub: float = 0.0, c_ins: float = 6.125, c_del: float = 6.125, n_atoms_strategy: str = 'uniform', uniform_n_atoms_padding: int = 5, prior_min_atoms: int | None = None, prior_max_atoms: int | None = None, max_atoms: int | None = None, rotate: bool = True, allow_charged: bool = True, loss_weights: collections.abc.Mapping[str, float] | None = None, use_learnable_loss_weights: bool = False, use_time_weights: bool = False, type_loss_token_weights: str = 'uniform', weight_alpha: float = 0.4, pretrained_ckpt: str | None = None, pretrained_prefer_ema: bool = True, freeze_pretrained_backbone: bool = False, freeze_output_heads: bool | None = None, freeze_keep_positions: bool = False, freeze_keep_charges: bool = False, exclude_scaffold_from_sub_loss: bool = False, exclude_scaffold_from_x_loss: bool = False, insertion_assignment: str = 'nearest', sdf_output_path: str | None = None, target_values_path: str | None = None, scaffold_sdf_path: str | None = None, scaffold_mol_index: int | None = None, train_set: torch.utils.data.Dataset | None = None, **kwargs: Any)
+
+   Hydra factory for ``MorphTask`` (`tasks/diffusion_morph.yaml`).
+
+   Store configuration and optional injected ``train_set``.
+
+
+   .. py:method:: build() -> MorphTask
+
+      Build ``MorphDiTBackboneWithHeads`` and wrap in ``MorphTask``.
+
+
+
+   .. py:attribute:: conditioning_mode
+      :value: 'none'
+
+
+
+   .. py:attribute:: distributions
+
+
+   .. py:attribute:: extra_kwargs
+
+
+   .. py:attribute:: generation_time_keys
+      :value: ('sdf_output_path', 'target_values_path', 'scaffold_sdf_path', 'scaffold_mol_index',...
+
+
+
+   .. py:attribute:: insertion_head_mode
+      :value: 'unimodal'
+
+
+
+   .. py:attribute:: model_kwargs
+      :type:  dict[str, Any]
+
+
+   .. py:attribute:: pocket_atom_tokens
+      :value: ['C', 'N', 'O', 'S']
+
+
+
+   .. py:attribute:: representation
+      :value: 'molecule'
+
+
+
+   .. py:attribute:: task_kwargs
+      :type:  dict[str, Any]
+
+
+   .. py:attribute:: task_type
+      :value: 'diffusion_morph'
+
+
+
+   .. py:attribute:: vocab
+
+
+.. py:class:: MorphPocketGenerator(task: MorphTask, pocket_db: str | None = None, pocket_index: int = 0, pocket_pdb: str | None = None, scaffold_sdf: str | None = None, scaffold_mol_index: int = 0, ligand_sdf: str | None = None, panel_manifest: str | None = None, max_pocket_atoms: int | None = 512, write_sdf: bool = True, write_smiles: bool = True, num_generate: int = 20, batch_size: int = 4, num_steps: int | None = None, mol_size: list[int] | None = None, output_path: str = 'generated_pocket', seed: int = 42, device: str | None = None, **kwargs: Any)
+
+   Bases: :py:obj:`MolecularDiffusion.modules.tasks.conditional.pocket_generator.PocketGenerator`
+
+
+   Pocket-conditioned and joint scaffold+pocket (DiffDec) generator.
+
+   Initialize Morph pocket generator via shared ``PocketGenerator``.
+
+
+   .. py:attribute:: db_required_msg
+      :value: None
+
+
+
+   .. py:attribute:: ligand_sdf
+      :value: None
+
+
+
+   .. py:attribute:: max_pocket_atoms
+      :value: 512
+
+
+
+   .. py:attribute:: panel_manifest
+      :value: None
+
+
+
+   .. py:attribute:: pocket_pdb
+      :value: None
+
+
+
+   .. py:attribute:: scaffold_mol_index
+      :value: 0
+
+
+
+   .. py:attribute:: scaffold_sdf
+      :value: None
+
+
+
+   .. py:attribute:: seed_numpy
+      :value: True
+
+
+
+   .. py:attribute:: tag
+      :value: 'morph'
+
+
+
+   .. py:attribute:: write_sdf
+      :value: True
+
+
+
+   .. py:attribute:: write_smiles
+      :value: True
+
+
+
+.. py:class:: MorphTask(*, model: MolecularDiffusion.modules.models.morph.MorphDiTBackboneWithHeads, vocab: MolecularDiffusion.modules.models.morph.Vocab, distributions: MolecularDiffusion.modules.models.morph.Distributions, task_type: str = 'diffusion_morph', conditioning_mode: str = 'none', representation: str = 'molecule', insertion_head_mode: str = 'unimodal', num_integration_steps: int = 100, time_strategy: str = 'log', time_beta_alpha: float = 2.0, time_beta_beta: float = 1.0, sample_time_strategy: str = 'linear', move_noise_scale: float = 0.5, ins_noise_scale: float = 0.65, jitter_scale: float = 0.1, renoise_insertions: bool = True, exact_schedule_integration: bool = True, del_shift: float = 0.8, ins_shift: float = 0.8, sub_shift: float = 1.5, sub_e_shift: float = 1.5, optimal_transport: str = 'equivariant', pre_align_iters: int = 2, c_move: float = 1.0, c_sub: float = 0.0, c_ins: float = 6.125, c_del: float = 6.125, n_atoms_strategy: str = 'uniform', uniform_n_atoms_padding: int = 5, prior_min_atoms: int | None = None, prior_max_atoms: int | None = None, max_atoms: int | None = None, rotate: bool = True, allow_charged: bool = True, loss_weights: collections.abc.Mapping[str, float] | None = None, use_learnable_loss_weights: bool = False, use_time_weights: bool = False, type_loss_token_weights: str = 'uniform', weight_alpha: float = 0.4, pretrained_ckpt: str | None = None, pretrained_prefer_ema: bool = True, freeze_pretrained_backbone: bool = False, freeze_output_heads: bool | None = None, freeze_keep_positions: bool = False, freeze_keep_charges: bool = False, exclude_scaffold_from_sub_loss: bool = False, exclude_scaffold_from_x_loss: bool = False, insertion_assignment: str = 'nearest', sdf_output_path: str | None = None, target_values_path: str | None = None, scaffold_sdf_path: str | None = None, scaffold_mol_index: int | None = None, pocket_atom_tokens: collections.abc.Sequence[str] | None = None)
+
+   Bases: :py:obj:`MolecularDiffusion.modules.tasks.task.Task`
+
+
+   MolCraft ``Task`` binding Morph DiT to jump-flow training & sampling.
+
+   Initialize MorphTask, model, schedules, losses, and buffers.
+
+
+   .. py:method:: evaluate(pred: torch.Tensor, target: torch.Tensor) -> dict[str, torch.Tensor]
+
+      Aggregate per-batch validation losses into ``val_loss``.
+
+
+
+   .. py:method:: forward(batch: Any) -> tuple[torch.Tensor, dict[str, torch.Tensor | float]]
+
+      Build Morph jump-flow bridge from ``graph3d`` batch and get loss.
+
+
+
+   .. py:method:: predict_and_target(batch: Any, all_loss: Any = None, metric: Any = None) -> tuple[torch.Tensor, torch.Tensor]
+
+      Return detached scalar validation loss and zero target.
+
+
+
+   .. py:method:: preprocess(train_set: Any = None, valid_set: Any = None, test_set: Any = None) -> None
+
+      Refresh empirical stats and ``coordinate_std_buf`` (seam S15).
+
+
+
+   .. py:method:: reset_generation_cursors() -> None
+
+      Reset multi-batch cursors and SDF truncation flag.
+
+
+
+   .. py:method:: sample(batch_size: int | None = None, nodesxsample: torch.Tensor | int | None = None, num_steps: int | None = None, batch: collections.abc.Mapping[str, Any] | None = None, mode: str | None = None, n_frames: int = 0, atomic_numbers: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]
+
+      Sample variable-atom 3D molecular graphs via ``RateIntegrator``.
+
+
+
+   .. py:method:: sample_conditonal(nodesxsample: torch.Tensor | int | None = None, target_value: collections.abc.Sequence[float] | torch.Tensor | float | None = None, mode: str | None = None, n_frames: int = 0, batch_size: int | None = None, atomic_numbers: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]
+
+      Conditional sampling entry point for ``GenerativeFactory``.
+
+
+
+   .. py:attribute:: adapter
+
+
+   .. py:attribute:: allow_charged
+      :value: True
+
+
+
+   .. py:attribute:: atom_type_distribution
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: atom_type_weights
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: atom_vocab
+
+
+   .. py:attribute:: c_del
+
+
+   .. py:attribute:: c_ins
+
+
+   .. py:attribute:: c_move
+
+
+   .. py:attribute:: c_sub
+
+
+   .. py:attribute:: charge_token_weights
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: charge_type_distribution
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: conditioning_mode
+      :value: ''
+
+
+
+   .. py:attribute:: coordinate_std_buf
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: del_schedule
+
+
+   .. py:property:: device
+      :type: torch.device
+
+
+      Return device of model parameters.
+
+
+   .. py:attribute:: edge_token_weights
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: edge_type_distribution
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: flow_loss
+
+
+   .. py:attribute:: freeze_keep_charges
+      :value: False
+
+
+
+   .. py:attribute:: freeze_keep_positions
+      :value: False
+
+
+
+   .. py:attribute:: ins_noise_scale
+
+
+   .. py:attribute:: ins_schedule
+
+
+   .. py:attribute:: insertion_assignment
+      :value: ''
+
+
+
+   .. py:attribute:: insertion_head_mode
+      :value: 'unimodal'
+
+
+
+   .. py:attribute:: jitter_scale
+
+
+   .. py:attribute:: last_bond_types
+      :type:  torch.Tensor | None
+      :value: None
+
+
+
+   .. py:attribute:: last_sampled_chembatch
+      :type:  MolecularDiffusion.modules.models.morph.ChemBatch | None
+      :value: None
+
+
+
+   .. py:attribute:: loss_accumulator
+
+
+   .. py:attribute:: loss_weight_wrapper
+
+
+   .. py:attribute:: model
+
+
+   .. py:attribute:: move_noise_scale
+
+
+   .. py:attribute:: n_atoms_distribution
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: n_atoms_strategy
+      :value: ''
+
+
+
+   .. py:property:: n_node_dist
+      :type: dict[int, float]
+
+
+      Return ``{n_atoms: weight}`` histogram for ``GenerativeFactory``.
+
+
+   .. py:attribute:: optimal_transport
+      :value: ''
+
+
+
+   .. py:attribute:: pocket_vocab
+
+
+   .. py:attribute:: pre_align_iters
+      :value: 2
+
+
+
+   .. py:attribute:: prior_max_atoms
+      :value: None
+
+
+
+   .. py:attribute:: prior_min_atoms
+      :value: None
+
+
+
+   .. py:attribute:: prop_dist_model
+      :value: None
+
+
+
+   .. py:attribute:: representation
+
+
+   .. py:attribute:: rotate
+      :value: True
+
+
+
+   .. py:attribute:: sample_conditional
+
+
+   .. py:attribute:: sample_time_strategy
+      :value: ''
+
+
+
+   .. py:attribute:: scaffold_mol_index
+      :value: None
+
+
+
+   .. py:attribute:: scaffold_sdf_path
+      :value: None
+
+
+
+   .. py:attribute:: sdf_output_path
+      :value: None
+
+
+
+   .. py:attribute:: sub_e_schedule
+
+
+   .. py:attribute:: sub_schedule
+
+
+   .. py:attribute:: target_values_path
+      :value: None
+
+
+
+   .. py:attribute:: task_type
+      :value: 'diffusion_morph'
+
+
+
+   .. py:attribute:: time_beta_alpha
+
+
+   .. py:attribute:: time_beta_beta
+
+
+   .. py:attribute:: type_loss_token_weights
+      :value: ''
+
+
+
+   .. py:attribute:: uniform_n_atoms_padding
+      :value: 5
+
+
+
+   .. py:attribute:: vocab
+
+
+   .. py:attribute:: weight_alpha
+
+
+.. py:function:: parse_pocket_pdb(pdb_path: str | pathlib.Path) -> dict[str, Any]
+
+   Parse heavy ATOM/HETATM coordinates and elements from a PDB file.
+
+
+.. py:data:: DEFAULT_POCKET_ATOM_TOKENS
+   :type:  list[str]
+   :value: ['C', 'N', 'O', 'S']
+
+
+.. py:data:: GEOM_ATOM_DIST
+   :type:  list[float]
+   :value: [0.0009399419, 0.402464956, 0.0038200417, 0.0046220524, 0.4455429018, 1.74633e-05, 0.0632230863,...
+
+
+.. py:data:: GEOM_ATOM_VOCAB
+   :type:  list[str]
+   :value: ['Br', 'C', 'Cl', 'F', 'H', 'I', 'N', 'O', 'P', 'S']
+
+
+.. py:data:: GEOM_CHARGE_DIST
+   :type:  list[float]
+   :value: [1.29301e-06, 0.0020575423, 0.9950409532, 0.0029000416, 1.64495e-07]
+
+
+.. py:data:: GEOM_CHARGE_TOKENS
+   :type:  list[str]
+   :value: ['-2', '-1', '0', '1', '2']
+
+
+.. py:data:: GEOM_COORDINATE_STD
+   :type:  float
+   :value: 2.4406259059906006
+
+
+.. py:data:: GEOM_EDGE_DIST
+   :type:  list[float]
+   :value: [0.9558339715, 0.0369106568, 0.0072185327, 3.68054e-05]
+
+
+.. py:data:: GEOM_EDGE_TOKENS
+   :type:  list[str]
+   :value: ['<NO_BOND>', '1', '2', '3']
+
+
+.. py:data:: GEOM_N_ATOMS_DIST
+   :type:  list[float]
+   :value: [0.0, 0.0, 0.0, 1.771274e-07, 0.0, 3.542548e-07, 3.542548e-07, 3.542548e-07, 1.239892e-06,...
+
+
+.. py:data:: logger
+

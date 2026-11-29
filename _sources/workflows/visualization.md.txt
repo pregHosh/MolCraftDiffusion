@@ -20,17 +20,12 @@ Each run writes `<output>.npy` (the `(N, D)` feature matrix), `<output>.csv` (ro
 - **Effect of guidance** — plot unconditional vs. property-directed side-by-side to see the shift.
 :::
 
-```text
- [Generated 3D molecules]     [Reference / training set]
-            |                             |
-            +---------- Featurise --------+      (same backend & settings)
-                          |
-                  [Stack feature matrix]
-                          |
-                 [UMAP / t-SNE to 2D]
-                          |
-        [Scatter — colour by source, property, or cluster]
-```
+:::{figure} ../asset/figures/wf_visualization.png
+:alt: Chemical space visualisation workflow using SOAP, UMA, or SSL3D embeddings
+:class: mc-figure
+
+Featurise generated and reference 3D sets with identical settings (`analyze featurize`), stack the matrices, and project jointly with UMAP or t-SNE to inspect coverage, novelty, and guidance shifts.
+:::
 
 ---
 

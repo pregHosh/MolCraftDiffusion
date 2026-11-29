@@ -1,0 +1,162 @@
+MolecularDiffusion.modules.models.enscond.interpolate
+=====================================================
+
+.. py:module:: MolecularDiffusion.modules.models.enscond.interpolate
+
+.. autoapi-nested-parse::
+
+   Prior sampler and Hungarian OT flow-matching interpolant for EnsCond.
+
+   Ported from upstream ``enscondflow/data/interpolate.py`` and
+   ``enscondflow/data/datamodules.py`` (MIT, commit
+   ``5d557afd61875182d30e4cdfb121951ad7c0fd1c``).
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.enscond.interpolate.GraphInterpolant
+   MolecularDiffusion.modules.models.enscond.interpolate.GraphNoise
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.enscond.interpolate.graph_batch_to_dict
+   MolecularDiffusion.modules.models.enscond.interpolate.protein_batch_to_dict
+
+
+Module Contents
+---------------
+
+.. py:class:: GraphInterpolant(prior_sampler: GraphNoise, coord_noise_std: float = 0.0, perm_ot: bool = False, time_alpha: float = 1.0, time_beta: float = 1.0, pad_to: int | None = None, pad_coord_mode: str = 'com')
+
+   CoM-padded continuous/discrete interpolant (`interpolate.py:88`).
+
+
+   .. py:method:: convert_mol_atoms(mol: MolecularDiffusion.modules.models.enscond.features.EnsCondMol) -> MolecularDiffusion.modules.models.enscond.features.EnsCondMol
+      :staticmethod:
+
+
+      Map ``mol.charged_symbols`` to integer ``AtomVocab`` indices.
+
+
+
+   .. py:method:: convert_pocket_atoms(pocket: MolecularDiffusion.modules.models.enscond.features.EnsCondProtein) -> MolecularDiffusion.modules.models.enscond.features.EnsCondProtein
+      :staticmethod:
+
+
+      Map ``pocket.charged_symbols`` to integer ``AtomVocab`` indices.
+
+
+
+   .. py:method:: interpolate_to_tensors(items: list[MolecularDiffusion.modules.models.enscond.features.EnsCondMol | MolecularDiffusion.modules.models.enscond.features.EnsCondComplex]) -> dict[str, Any]
+
+      Interpolate a homogeneous or mixed batch into PyTorch dicts.
+
+
+
+   .. py:attribute:: coord_noise_std
+      :value: 0.0
+
+
+
+   .. py:property:: hparams
+      :type: dict[str, Any]
+
+
+      Upstream hyperparameter dict.
+
+
+   .. py:attribute:: pad_coord_mode
+      :value: 'com'
+
+
+
+   .. py:attribute:: pad_to
+      :value: None
+
+
+
+   .. py:attribute:: perm_ot
+      :value: False
+
+
+
+   .. py:attribute:: prior_sampler
+
+
+   .. py:attribute:: time_alpha
+      :value: 1.0
+
+
+
+   .. py:attribute:: time_beta
+      :value: 1.0
+
+
+
+.. py:class:: GraphNoise(coord_noise: str = 'gaussian', cat_noise: str = 'uniform', zero_com: bool = True)
+
+   Zero-CoM Gaussian + discrete prior (`interpolate.py:16`).
+
+
+   .. py:method:: sample_molecule(n_atoms: int, n_conformers: int = 1) -> MolecularDiffusion.modules.models.enscond.features.EnsCondMol
+
+      Draw a random prior molecule with ``n_atoms`` slots.
+
+
+
+   .. py:attribute:: atom_mask_idx
+
+
+   .. py:attribute:: bond_mask_idx
+
+
+   .. py:attribute:: cat_noise
+      :value: 'uniform'
+
+
+
+   .. py:attribute:: coord_noise
+      :value: 'gaussian'
+
+
+
+   .. py:property:: hparams
+      :type: dict[str, Any]
+
+
+      Upstream hyperparameter dict.
+
+
+   .. py:attribute:: n_atom_types
+
+
+   .. py:attribute:: n_bond_types
+
+
+   .. py:attribute:: zero_com
+      :value: True
+
+
+
+.. py:function:: graph_batch_to_dict(mols: list[MolecularDiffusion.modules.models.enscond.features.EnsCondMol]) -> dict[str, torch.Tensor]
+
+   Collate padded ``list[EnsCondMol]`` into a PyTorch tensor dict.
+
+
+.. py:function:: protein_batch_to_dict(proteins: list[MolecularDiffusion.modules.models.enscond.features.EnsCondProtein | None]) -> dict[str, torch.Tensor]
+
+   Collate ``list[EnsCondProtein | None]`` into pocket tensor dict.
+
+   ``None`` entries (for molecule-only items in a mixed batch) collate with
+   ``mask = 0`` across all pocket positions so cross-attention gives exact
+   ``-inf`` logits and zero gradient.
+
+

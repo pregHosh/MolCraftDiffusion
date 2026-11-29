@@ -1,0 +1,141 @@
+MolecularDiffusion.modules.models.enscond.integrator
+====================================================
+
+.. py:module:: MolecularDiffusion.modules.models.enscond.integrator
+
+.. autoapi-nested-parse::
+
+   Continuous-discrete flow-matching ODE/CTMC integrator for EnsCond.
+
+   Ported from upstream ``enscondflow/eval/integrator.py`` (MIT, commit
+   ``5d557afd61875182d30e4cdfb121951ad7c0fd1c``).
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.enscond.integrator.Integrator
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.enscond.integrator.categorical_step_probs
+
+
+Module Contents
+---------------
+
+.. py:class:: Integrator(steps: int, step_size: str = 'decay', coord_noise_std: float = 0.0, cat_strategy: str = 'sample', cat_noise_level: float = 0, coord_sch: str = 'identity', atom_sch: str = 'identity', bond_sch: str = 'identity', corrector_sch_a: float = 0.0, corrector_sch_b: float = 0.0, eps: float = 1e-05)
+
+   Euler continuous + multiflow discrete integrator (`integrator.py:7`).
+
+
+   .. py:method:: schedule_time(sch: str, t: torch.Tensor) -> torch.Tensor
+      :staticmethod:
+
+
+      Map ``t in [0, 1]`` through time schedule ``sch``.
+
+
+
+   .. py:method:: schedule_time_derivative(sch: str, t: torch.Tensor) -> torch.Tensor
+      :staticmethod:
+
+
+      Derivative of ``schedule_time``.
+
+
+
+   .. py:method:: step(curr: dict[str, torch.Tensor], pred_dists: dict[str, torch.Tensor], t: torch.Tensor, step_size: float, coord_vel: torch.Tensor | None = None) -> dict[str, torch.Tensor]
+
+      Take one continuous + discrete integration step.
+
+
+
+   .. py:method:: step_coords(curr_coords: torch.Tensor, pred_coords: torch.Tensor, t: torch.Tensor, step_size: float, coord_vel: torch.Tensor | None = None) -> torch.Tensor
+
+      Advance coordinates by one Euler step.
+
+
+
+   .. py:method:: step_graph(curr: dict[str, torch.Tensor], preds: dict[str, torch.Tensor], t: torch.Tensor, step_size: float) -> dict[str, torch.Tensor]
+
+      Advance discrete ``atomics`` and ``bonds`` by one step.
+
+
+
+   .. py:attribute:: atom_mask_idx
+
+
+   .. py:attribute:: atom_sch
+      :value: 'identity'
+
+
+
+   .. py:attribute:: bond_mask_idx
+
+
+   .. py:attribute:: bond_sch
+      :value: 'identity'
+
+
+
+   .. py:attribute:: cat_noise_level
+      :value: 0
+
+
+
+   .. py:attribute:: cat_strategy
+      :value: 'sample'
+
+
+
+   .. py:attribute:: coord_noise_std
+
+
+   .. py:attribute:: coord_sch
+      :value: 'identity'
+
+
+
+   .. py:attribute:: corrector_sch_a
+      :value: 0.0
+
+
+
+   .. py:attribute:: corrector_sch_b
+      :value: 0.0
+
+
+
+   .. py:attribute:: eps
+      :value: 1e-05
+
+
+
+   .. py:property:: hparams
+      :type: dict[str, Any]
+
+
+      Upstream hyperparameter dict.
+
+
+   .. py:attribute:: step_size
+      :value: 'decay'
+
+
+
+   .. py:attribute:: steps
+
+
+.. py:function:: categorical_step_probs(curr: torch.Tensor, pred_dist: torch.Tensor, t: torch.Tensor, step_size: float, cat_noise_level: float = 0.0, eps: float = 1e-05) -> torch.Tensor
+
+   Multiflow categorical transition probabilities (`integrator.py:148`).
+
+

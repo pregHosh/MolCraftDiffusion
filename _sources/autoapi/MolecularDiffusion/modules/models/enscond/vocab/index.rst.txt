@@ -1,0 +1,184 @@
+MolecularDiffusion.modules.models.enscond.vocab
+===============================================
+
+.. py:module:: MolecularDiffusion.modules.models.enscond.vocab
+
+.. autoapi-nested-parse::
+
+   Atom, bond, and element vocabularies for EnsCond.
+
+   Ported from upstream ``enscondflow/repr/vocab.py``, ``repr/util.py``,
+   ``repr/bonds.py``, and ``util/rdkit/pt.py`` (MIT, commit
+   ``5d557afd61875182d30e4cdfb121951ad7c0fd1c``), adapted to Python 3.11 generics
+   and MolCraftDiffusion's canonical 5-class ``graph3d`` bond contract.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.enscond.vocab.AtomVocab
+   MolecularDiffusion.modules.models.enscond.vocab.BondVocab
+   MolecularDiffusion.modules.models.enscond.vocab.CHARGED_ATOM_TYPES
+   MolecularDiffusion.modules.models.enscond.vocab.ENSCOND_BOND_TO_KEKULE
+   MolecularDiffusion.modules.models.enscond.vocab.FULL_ATOM_VOCAB
+   MolecularDiffusion.modules.models.enscond.vocab.HEAVY_ATOM_VOCAB
+   MolecularDiffusion.modules.models.enscond.vocab.LIGAND_RES_TOKEN
+   MolecularDiffusion.modules.models.enscond.vocab.MASK_TOKEN
+   MolecularDiffusion.modules.models.enscond.vocab.PAD_TOKEN
+   MolecularDiffusion.modules.models.enscond.vocab.PICKLE_PROTOCOL
+   MolecularDiffusion.modules.models.enscond.vocab.PT
+   MolecularDiffusion.modules.models.enscond.vocab.SUPPORTED_STEREO
+   MolecularDiffusion.modules.models.enscond.vocab.T
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.enscond.vocab.Vocabulary
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.enscond.vocab.enscond_bond_to_kekule_order
+
+
+Module Contents
+---------------
+
+.. py:class:: Vocabulary(tokens: list[T])
+
+   Bases: :py:obj:`collections.abc.Mapping`\ [\ :py:obj:`T`\ , :py:obj:`int`\ ], :py:obj:`Generic`\ [\ :py:obj:`T`\ ]
+
+
+   Bidirectional token <-> integer index mapping (`repr/vocab.py:28`).
+
+
+   .. py:method:: contains_index(index: int) -> bool
+
+      Return True if ``index`` is in the vocabulary.
+
+
+
+   .. py:method:: contains_token(token: T) -> bool
+
+      Return True if ``token`` is in the vocabulary.
+
+
+
+   .. py:method:: from_bytes(data: bytes) -> Vocabulary[object]
+      :staticmethod:
+
+
+      Deserialize a serialized token list.
+
+
+
+   .. py:method:: get_index(token: T) -> int
+
+      Return integer index for ``token``.
+
+
+
+   .. py:method:: get_token(index: int) -> T
+
+      Return token at ``index``.
+
+
+
+   .. py:method:: indices_from_tokens(tokens: list[T]) -> list[int]
+
+      Convert a list of tokens into integer indices.
+
+
+
+   .. py:method:: iter_indices() -> collections.abc.Iterator[int]
+
+      Iterate over vocabulary indices.
+
+
+
+   .. py:method:: iter_tokens() -> collections.abc.Iterator[T]
+
+      Iterate over vocabulary tokens in index order.
+
+
+
+   .. py:method:: to_bytes() -> bytes
+
+      Serialize token list with pickle.
+
+
+
+   .. py:method:: tokens_from_indices(indices: list[int]) -> list[T]
+
+      Convert a list of integer indices into tokens.
+
+
+
+   .. py:attribute:: idx_token_map
+      :type:  dict[int, T]
+
+
+   .. py:attribute:: token_idx_map
+      :type:  dict[T, int]
+
+
+.. py:function:: enscond_bond_to_kekule_order(bond_idx: int) -> int
+
+   Map a 10-class ``BondVocab`` index to a Kekule order ``0..3``.
+
+
+.. py:data:: AtomVocab
+   :type:  Vocabulary[str]
+
+.. py:data:: BondVocab
+
+.. py:data:: CHARGED_ATOM_TYPES
+   :type:  list[str]
+   :value: ['Br_1', 'S_1', 'S_0', 'F_-1', 'O_0', 'I_0', 'Bi_2', 'N_1', 'F_0', 'O_-1', 'C_1', 'C_-1',...
+
+
+.. py:data:: ENSCOND_BOND_TO_KEKULE
+   :type:  dict[int, int]
+
+.. py:data:: FULL_ATOM_VOCAB
+   :type:  list[str]
+   :value: ['H', 'B', 'C', 'N', 'O', 'F', 'Si', 'P', 'S', 'Cl', 'Br', 'I', 'Bi']
+
+
+.. py:data:: HEAVY_ATOM_VOCAB
+   :type:  list[str]
+   :value: ['B', 'C', 'N', 'O', 'F', 'Si', 'P', 'S', 'Cl', 'Br', 'I', 'Bi']
+
+
+.. py:data:: LIGAND_RES_TOKEN
+   :value: 'LIG'
+
+
+.. py:data:: MASK_TOKEN
+   :value: 'MASK'
+
+
+.. py:data:: PAD_TOKEN
+   :value: 'PAD'
+
+
+.. py:data:: PICKLE_PROTOCOL
+   :value: 4
+
+
+.. py:data:: PT
+
+.. py:data:: SUPPORTED_STEREO
+   :type:  tuple[rdkit.Chem.BondStereo, ...]
+
+.. py:data:: T
+

@@ -1,0 +1,120 @@
+MolecularDiffusion.modules.models.morph.interpolation
+=====================================================
+
+.. py:module:: MolecularDiffusion.modules.models.morph.interpolation
+
+.. autoapi-nested-parse::
+
+   Flow-matching bridge interpolation and insertion targets for Morph.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.morph.interpolation.Interpolator
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.morph.interpolation.existing_graph_layout
+
+
+Module Contents
+---------------
+
+.. py:class:: Interpolator(distributions: MolecularDiffusion.modules.models.morph.vocab.Distributions, optimal_transport: str = 'equivariant', move_noise_scale: float = 0.5, ins_noise_scale: float = 0.65, ins_schedule: MolecularDiffusion.modules.models.morph.schedules.KappaSchedule | None = None, del_schedule: MolecularDiffusion.modules.models.morph.schedules.KappaSchedule | None = None, sub_schedule: MolecularDiffusion.modules.models.morph.schedules.KappaSchedule | None = None, sub_e_schedule: MolecularDiffusion.modules.models.morph.schedules.KappaSchedule | None = None, c_move: float = 1.0, c_sub: float = 0.0, c_ins: float = 6.125, c_del: float = 6.125, pre_align_iters: int = 2, atom_type_noise_prob: float = 0.0, noise_distributions: MolecularDiffusion.modules.models.morph.vocab.Distributions | None = None, jitter_scale: float = 0.1, insertion_assignment: str = 'nearest', include_prior_context: bool = False)
+
+   Flow-matching bridge interpolator operating on ``ChemAtomicData``.
+
+   Initialize bridge interpolator schedules, noise scales, and OT.
+
+
+   .. py:method:: interpolate_continuous(x0: torch.Tensor, x1: torch.Tensor, t: torch.Tensor) -> torch.Tensor
+      :staticmethod:
+
+
+      Linearly interpolate continuous tensors at time ``t``.
+
+
+
+   .. py:method:: interpolate_discrete(y0_idx: torch.Tensor, y1_idx: torch.Tensor, t: torch.Tensor) -> torch.Tensor
+      :staticmethod:
+
+
+      Bernoulli interpolate class indices keeping ``y0_idx``.
+
+
+
+   .. py:method:: interpolate_single(sample_data: MolecularDiffusion.modules.models.morph.vocab.ChemAtomicData, target_data: MolecularDiffusion.modules.models.morph.vocab.ChemAtomicData, t_scalar: float, scaffold_pairs: list[tuple[int, int]] | None = None, existing_noise: str = 'move') -> tuple[MolecularDiffusion.modules.models.morph.vocab.ChemAtomicData, MolecularDiffusion.modules.models.morph.vocab.ChemAtomicData, MolecularDiffusion.modules.models.morph.vocab.InsertionTargets]
+
+      Interpolate a single training pair into ``(mol_t, mol_1, ins)``.
+
+
+
+   .. py:attribute:: atom_type_noise_prob
+
+
+   .. py:attribute:: c_del
+
+
+   .. py:attribute:: c_ins
+
+
+   .. py:attribute:: c_move
+
+
+   .. py:attribute:: c_sub
+
+
+   .. py:attribute:: del_schedule
+
+
+   .. py:attribute:: include_prior_context
+      :value: False
+
+
+
+   .. py:attribute:: ins_noise_scale
+
+
+   .. py:attribute:: ins_schedule
+
+
+   .. py:attribute:: insertion_assignment
+      :value: 'nearest'
+
+
+
+   .. py:attribute:: jitter_scale
+
+
+   .. py:attribute:: move_noise_scale
+
+
+   .. py:attribute:: optimal_transport
+      :value: 'equivariant'
+
+
+
+   .. py:attribute:: pre_align_iters
+      :value: 2
+
+
+
+   .. py:attribute:: sub_e_schedule
+
+
+   .. py:attribute:: sub_schedule
+
+
+.. py:function:: existing_graph_layout(mask_exists: torch.Tensor, full_edge_index: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]
+
+   Return node map, retained complete edges, and source-edge mask.
+
+

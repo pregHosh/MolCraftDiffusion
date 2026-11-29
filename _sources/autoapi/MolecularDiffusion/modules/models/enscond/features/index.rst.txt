@@ -1,0 +1,563 @@
+MolecularDiffusion.modules.models.enscond.features
+==================================================
+
+.. py:module:: MolecularDiffusion.modules.models.enscond.features
+
+.. autoapi-nested-parse::
+
+   Conformer profiles, stochastic augmentations, and transforms for EnsCond.
+
+   Ported from upstream ``enscondflow/data/profile.py``,
+   ``enscondflow/data/features.py``, ``enscondflow/scriptutil.py``, and
+   ``enscondflow/eval_pocket.py`` (MIT, commit
+   ``5d557afd61875182d30e4cdfb121951ad7c0fd1c``), without ``h5py``, ``prolif``, or
+   ``MDAnalysis``. Reuses ``remove_mean_with_mask`` and ``kabsch_align``.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.enscond.features.MEAN_PAIRWISE_RMSD_MEAN
+   MolecularDiffusion.modules.models.enscond.features.MEAN_PAIRWISE_RMSD_STD
+   MolecularDiffusion.modules.models.enscond.features.MIN_QED
+   MolecularDiffusion.modules.models.enscond.features.PAIR_RMSD_STD_DEV
+   MolecularDiffusion.modules.models.enscond.features.PI_TYPE_MAP
+   MolecularDiffusion.modules.models.enscond.features.PSA3D_MEAN
+   MolecularDiffusion.modules.models.enscond.features.PSA3D_STD
+   MolecularDiffusion.modules.models.enscond.features.PSA3D_STD_DEV
+   MolecularDiffusion.modules.models.enscond.features.SINGLE_ATOM_TYPE_MAP
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.enscond.features.BindingProfile
+   MolecularDiffusion.modules.models.enscond.features.ConfProfile
+   MolecularDiffusion.modules.models.enscond.features.EnsCondComplex
+   MolecularDiffusion.modules.models.enscond.features.EnsCondMol
+   MolecularDiffusion.modules.models.enscond.features.EnsCondProtein
+   MolecularDiffusion.modules.models.enscond.features.InteractionProfile
+   MolecularDiffusion.modules.models.enscond.features.InteractionRecord
+   MolecularDiffusion.modules.models.enscond.features.Pharmacophores
+   MolecularDiffusion.modules.models.enscond.features.StochasticProfile
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.enscond.features.complex_transform
+   MolecularDiffusion.modules.models.enscond.features.compute_mean_pairwise_rmsd
+   MolecularDiffusion.modules.models.enscond.features.compute_psa3d
+   MolecularDiffusion.modules.models.enscond.features.mol_transform
+   MolecularDiffusion.modules.models.enscond.features.prep_complex
+   MolecularDiffusion.modules.models.enscond.features.profile_batch_to_dict
+   MolecularDiffusion.modules.models.enscond.features.rdkit_mol_to_enscond_bonds
+
+
+Module Contents
+---------------
+
+.. py:class:: BindingProfile(name: str = 'binding-profile', raise_on_err: bool = False)
+
+   Crystal protein-ligand interaction profile (`features.py:755-924`).
+
+
+   .. py:attribute:: CACHE_KEY
+      :value: '_binding_profile'
+
+
+
+   .. py:attribute:: name
+      :value: 'binding-profile'
+
+
+
+   .. py:attribute:: raise_on_err
+      :value: False
+
+
+
+   .. py:attribute:: shape_profile
+
+
+.. py:class:: ConfProfile(positions: numpy.ndarray, types: numpy.ndarray, atom_ids: list[tuple[int, ...]], directions: numpy.ndarray | None = None, rotated: bool = False, profile_mode: int = 0, pos_noise_std: float = 0.0)
+
+   Shape and pharmacophore point cloud profile (`data/profile.py`).
+
+
+   .. py:method:: batch_profiles(profiles: list[ConfProfile]) -> tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray, numpy.ndarray, numpy.ndarray, numpy.ndarray, numpy.ndarray]
+      :staticmethod:
+
+
+      Pad a batch of ``ConfProfile`` objects into 7 numpy arrays.
+
+
+
+   .. py:attribute:: atom_ids
+
+
+   .. py:attribute:: directions
+
+
+   .. py:attribute:: pos_noise_std
+      :value: 0.0
+
+
+
+   .. py:attribute:: positions
+
+
+   .. py:attribute:: profile_mode
+      :value: 0
+
+
+
+   .. py:attribute:: rotated
+      :value: False
+
+
+
+   .. py:attribute:: types
+
+
+.. py:class:: EnsCondComplex(protein: EnsCondProtein, ligand: EnsCondMol, interactions: list[InteractionRecord] | None = None, meta: dict[str, Any] | None = None)
+
+   Protein-ligand binding complex (`repr/complex.py`).
+
+
+   .. py:method:: copy() -> EnsCondComplex
+
+      Deep copy binding complex.
+
+
+
+   .. py:method:: copy_with(protein: EnsCondProtein | None = None, ligand: EnsCondMol | None = None) -> EnsCondComplex
+
+      Return copy with updated protein or ligand.
+
+
+
+   .. py:method:: remove_hs() -> EnsCondComplex
+
+      Strip explicit hydrogens from both protein and ligand.
+
+
+
+   .. py:method:: rotate(rotation: scipy.spatial.transform.Rotation) -> EnsCondComplex
+
+      Rotate both ligand and protein by ``rotation``.
+
+
+
+   .. py:method:: shift_to_ligand_origin() -> tuple[EnsCondComplex, numpy.ndarray]
+
+      Shift both ligand and protein so ligand CoM is at the origin.
+
+
+
+   .. py:method:: shift_to_pocket_origin() -> tuple[EnsCondComplex, numpy.ndarray]
+
+      Shift both ligand and protein so pocket CoM is at the origin.
+
+
+
+   .. py:attribute:: interactions
+      :value: None
+
+
+
+   .. py:attribute:: ligand
+
+
+   .. py:attribute:: meta
+      :type:  dict[str, Any]
+
+
+   .. py:attribute:: protein
+
+
+.. py:class:: EnsCondMol(atomics: numpy.ndarray, bonds: numpy.ndarray, charges: numpy.ndarray | None = None, coords: numpy.ndarray | None = None, weights: numpy.ndarray | None = None, meta: dict[str, Any] | None = None)
+
+   In-memory molecular conformer ensemble (`enscondflow/repr/mol.py`).
+
+
+   .. py:method:: center_com() -> EnsCondMol
+
+      Return a copy with each conformer centered at its heavy/atom CoM.
+
+
+
+   .. py:method:: copy() -> EnsCondMol
+
+      Deep copy molecule and metadata.
+
+
+
+   .. py:method:: copy_with(atomics: numpy.ndarray | None = None, bonds: numpy.ndarray | None = None, charges: numpy.ndarray | None = None, coords: numpy.ndarray | None = None, weights: numpy.ndarray | None = None) -> EnsCondMol
+
+      Return a copy with selected fields replaced.
+
+
+
+   .. py:method:: from_canonical(numbers: numpy.ndarray, formal_charge: numpy.ndarray, bond_index: numpy.ndarray, bond_type: numpy.ndarray, coords: numpy.ndarray, weights: numpy.ndarray | None = None, enscond_bond_type: numpy.ndarray | None = None, meta: dict[str, Any] | None = None) -> EnsCondMol
+      :staticmethod:
+
+
+      Build ``EnsCondMol`` from canonical 5-class ``graph3d`` fields.
+
+
+
+   .. py:method:: from_rdkit(rdkit_mol: rdkit.Chem.rdchem.Mol) -> EnsCondMol
+      :staticmethod:
+
+
+      Construct ``EnsCondMol`` from an RDKit ``Mol`` (`mol.py:256`).
+
+
+
+   .. py:method:: get_conformer(idx: int = 0) -> numpy.ndarray
+
+      Return a copy of conformer ``idx`` with shape ``(N, 3)``.
+
+
+
+   .. py:method:: pad(n_atoms: int, pad_atomic: int = 0, pad_charge: int = 0, pad_coord_mode: str = 'com', in_place: bool = False) -> EnsCondMol
+
+      Pad molecule to ``n_atoms`` slots using ``pad_coord_mode``.
+
+
+
+   .. py:method:: permute(indices: list[int] | numpy.ndarray, in_place: bool = False) -> EnsCondMol
+
+      Subset or permute atom indices and remap bonds accordingly.
+
+
+
+   .. py:method:: remove_hs() -> EnsCondMol
+
+      Return a copy with explicit hydrogen atoms (`Z == 1`) stripped.
+
+
+
+   .. py:method:: rotate(rotation: scipy.spatial.transform.Rotation) -> EnsCondMol
+
+      Rotate all conformers by ``rotation``.
+
+
+
+   .. py:method:: shift(delta: numpy.ndarray) -> EnsCondMol
+
+      Translate coordinates by ``delta (3,)``.
+
+
+
+   .. py:method:: to_rdkit(sanitise: bool = False) -> rdkit.Chem.rdchem.Mol
+
+      Convert to RDKit ``Mol`` via ``mol_from_atoms``.
+
+
+
+   .. py:property:: adjacency
+      :type: numpy.ndarray
+
+
+      Return symmetric dense ``[N, N]`` ``BondVocab`` matrix.
+
+
+   .. py:attribute:: atomics
+
+
+   .. py:attribute:: bonds
+
+
+   .. py:property:: charged_symbols
+      :type: list[str]
+
+
+      Return ``'<Symbol>_<fc>'`` token strings for ``AtomVocab``.
+
+
+   .. py:attribute:: charges
+
+
+   .. py:attribute:: meta
+      :type:  dict[str, Any]
+
+
+   .. py:property:: n_conformers
+      :type: int
+
+
+      Number of conformers stored on this molecule.
+
+
+   .. py:property:: seq_length
+      :type: int
+
+
+      Number of atom slots in this molecule.
+
+
+   .. py:attribute:: weights
+
+
+.. py:class:: EnsCondProtein(atomics: numpy.ndarray, coords: numpy.ndarray, charges: numpy.ndarray | None = None, res_names: list[str] | numpy.ndarray | None = None, atom_names: list[str] | numpy.ndarray | None = None, res_ids: numpy.ndarray | None = None, meta: dict[str, Any] | None = None)
+
+   Heavy-atom protein pocket representation (`repr/protein.py`).
+
+
+   .. py:method:: copy() -> EnsCondProtein
+
+      Deep copy pocket representation.
+
+
+
+   .. py:method:: copy_with(atomics: numpy.ndarray | None = None, coords: numpy.ndarray | None = None, charges: numpy.ndarray | None = None) -> EnsCondProtein
+
+      Return copy with updated arrays.
+
+
+
+   .. py:method:: remove_hs() -> EnsCondProtein
+
+      Strip explicit hydrogens (`Z == 1`) from pocket.
+
+
+
+   .. py:method:: rotate(rotation: scipy.spatial.transform.Rotation) -> EnsCondProtein
+
+      Rotate pocket coordinates by ``rotation``.
+
+
+
+   .. py:method:: shift(delta: numpy.ndarray) -> EnsCondProtein
+
+      Translate pocket coordinates by ``delta (3,)``.
+
+
+
+   .. py:attribute:: atom_names
+
+
+   .. py:attribute:: atomics
+
+
+   .. py:property:: charged_symbols
+      :type: list[str]
+
+
+      Return ``'<Symbol>_<fc>'`` token strings for ``AtomVocab``.
+
+
+   .. py:attribute:: charges
+
+
+   .. py:attribute:: coords
+
+
+   .. py:attribute:: meta
+      :type:  dict[str, Any]
+
+
+   .. py:attribute:: res_ids
+
+
+   .. py:attribute:: res_names
+
+
+   .. py:property:: seq_length
+      :type: int
+
+
+      Number of pocket atoms.
+
+
+.. py:class:: InteractionProfile(name: str = 'profile', include_pharms: bool = True, conf_idx: int = 0, raise_on_err: bool = False)
+
+   Ligand heavy-atom shape + SMARTS pharmacophore (`features.py:714`).
+
+
+   .. py:attribute:: conf_idx
+      :value: 0
+
+
+
+   .. py:attribute:: include_pharms
+      :value: True
+
+
+
+   .. py:attribute:: name
+      :value: 'profile'
+
+
+
+   .. py:attribute:: pharm
+
+
+   .. py:attribute:: raise_on_err
+      :value: False
+
+
+
+.. py:class:: InteractionRecord
+
+   Lightweight protein-ligand interaction (`repr/interactions.py`).
+
+
+   .. py:attribute:: interaction_type
+      :type:  str
+
+
+   .. py:attribute:: ligand_atoms
+      :type:  tuple[int, ...]
+
+
+   .. py:attribute:: protein_atoms
+      :type:  tuple[int, ...]
+      :value: (0,)
+
+
+
+.. py:class:: Pharmacophores(conf_idx: int = 0, raise_on_err: bool = False)
+
+   Molecule SMARTS pharmacophores with H-donor + ring-normal directions.
+
+
+   .. py:attribute:: CACHE_KEY
+      :value: '_pharmacophores'
+
+
+
+   .. py:attribute:: conf_idx
+      :value: 0
+
+
+
+   .. py:attribute:: raise_on_err
+      :value: False
+
+
+
+.. py:class:: StochasticProfile(profile_feat: InteractionProfile | BindingProfile, pos_std_dev: float | tuple[float, float] = 0.0, rotate_prob: float = 0.0, shape_resample: float = 0.0, local_pharm_dropout: float = 0.0, global_pharm_dropout: float = 0.0, global_shape_dropout: float = 0.0, raise_on_err: bool = False)
+
+   Stochastic shape/pharma noise, dropout, rotation (`features.py:926`).
+
+
+   .. py:attribute:: global_pharm_dropout
+      :value: 0.0
+
+
+
+   .. py:attribute:: global_shape_dropout
+      :value: 0.0
+
+
+
+   .. py:attribute:: local_pharm_dropout
+      :value: 0.0
+
+
+
+   .. py:attribute:: name
+
+
+   .. py:attribute:: pos_std_dev
+      :value: 0.0
+
+
+
+   .. py:attribute:: profile_feat
+
+
+   .. py:attribute:: raise_on_err
+      :value: False
+
+
+
+   .. py:attribute:: rotate_prob
+      :value: 0.0
+
+
+
+   .. py:attribute:: shape_resample
+      :value: 0.0
+
+
+
+.. py:function:: complex_transform(system: EnsCondComplex, rand_rot: bool = True, profile_feat: StochasticProfile | BindingProfile | None = None, feat_dropout: float = 0.0, pocket_rotate_prob: float = 0.5) -> EnsCondComplex
+
+   Prepare ``EnsCondComplex`` for pocket training (`scriptutil.py:264`).
+
+
+.. py:function:: compute_mean_pairwise_rmsd(coords: numpy.ndarray, max_pairs: int = 200) -> float
+
+   Mean pairwise Kabsch RMSD across conformers (`features.py:414-446`).
+
+
+.. py:function:: compute_psa3d(rdkit_mol: rdkit.Chem.rdchem.Mol) -> float
+
+   Mean 3D polar SASA across conformers (`features.py:448-490`).
+
+
+.. py:function:: mol_transform(molecule: EnsCondMol, rand_rot: bool = False, conf_sample: bool = True, profile_feat: StochasticProfile | InteractionProfile | None = None, feat_dropout: float = 0.0, shift_std: float = 0.0) -> EnsCondMol
+
+   Conformer selection, SMARTS extraction, H strip, and CoM shift.
+
+
+.. py:function:: prep_complex(system: EnsCondComplex, profile_feat: StochasticProfile | BindingProfile | None = None, pocket_cond: bool = False, pair_rmsd_cond: float | None = None, psa3d_cond: float | None = None, pair_rmsd_std: float = PAIR_RMSD_STD_DEV, psa3d_std: float = PSA3D_STD_DEV) -> EnsCondComplex
+
+   Prepare ``EnsCondComplex`` for evaluation (`eval_pocket.py:48-123`).
+
+
+.. py:function:: profile_batch_to_dict(batch: list[ConfProfile]) -> dict[str, Any]
+
+   Convert ``list[ConfProfile]`` into the tensor dictionary for encoder.
+
+
+.. py:function:: rdkit_mol_to_enscond_bonds(mol: rdkit.Chem.rdchem.Mol) -> numpy.ndarray
+
+   Extract upper-triangular ``[E, 3]`` 10-class ``BondVocab`` array.
+
+
+.. py:data:: MEAN_PAIRWISE_RMSD_MEAN
+   :value: 2.3
+
+
+.. py:data:: MEAN_PAIRWISE_RMSD_STD
+   :value: 0.5
+
+
+.. py:data:: MIN_QED
+   :value: 0.3
+
+
+.. py:data:: PAIR_RMSD_STD_DEV
+   :value: 0.1
+
+
+.. py:data:: PI_TYPE_MAP
+   :type:  dict[str, str]
+
+.. py:data:: PSA3D_MEAN
+   :value: 105.0
+
+
+.. py:data:: PSA3D_STD
+   :value: 50.0
+
+
+.. py:data:: PSA3D_STD_DEV
+   :value: 10.0
+
+
+.. py:data:: SINGLE_ATOM_TYPE_MAP
+   :type:  dict[str, str]
+

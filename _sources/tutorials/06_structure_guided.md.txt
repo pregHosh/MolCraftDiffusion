@@ -34,21 +34,24 @@ Structure-guided generation allows you to influence the output of the diffusion 
 *   **SILVR**: Producing a new molecule that *resembles* a reference — typically a set of crystallographic fragments in a binding site — without copying any of it.
 
 
-![Workflow overview](../asset/ip_op.png)
+:::{figure} ../asset/figures/structure_guided_scheme.png
+:alt: Inpainting, outpainting, and SILVR structure-guided generation overview
+:class: mc-figure
+
+Structure-guided generation modes: **Inpainting** freezes unmasked atoms and re-diffuses masked regions (coral), **Outpainting** grows substituents from fixed cores, and **SILVR** softly pulls all atoms toward reference fragments with no frozen constraints.
+:::
 
 The process involves providing a reference structure in an XYZ file and specifying which parts of the structure to modify or keep fixed. **Note that all atom indices are 0-indexed.** You can create your experiment configuration files in any directory, as the base templates are bundled with the package.
 
 ### 1.1 Which mode do I want?
 
-All three take a `reference_structure_path` and all three run on the same
-unconditionally-trained EDM checkpoint — no retraining, no extra model. The
-difference is **what happens to the reference atoms during denoising**:
+All three take a `reference_structure_path` (or inline `reference_atoms` / checkpoint-embedded `reference_scaffold`) and run on an unconditionally trained EDM or Flow-Matching checkpoint — no retraining, no extra model. The difference is **what happens to the reference atoms during denoising**:
 
 | | Inpainting | Outpainting | SILVR |
 | :--- | :--- | :--- | :--- |
 | **Reference atoms are…** | **frozen** (except the ones you mask) | **frozen** | **never frozen** — every atom stays mobile the whole way |
 | **Guidance is…** | hard: unmasked atoms are pinned | hard: scaffold is pinned, growth is seeded and constrained | soft: each step nudges the latent towards a re-noised reference |
-| **You must specify** | `mask_node_index` — which atoms to regenerate | `connectors` — where to grow and how many bonds | `silvr_rate` — how hard to pull (that's it) |
+| **You specify** | `mask_node_index` — which atoms to regenerate | `connectors` — growth points & bond counts (auto-derived if omitted) | `silvr_rate` — how hard to pull (that's it) |
 | **Output contains the reference** | yes, atom-for-atom | yes, atom-for-atom | **no** — a new molecule that merely resembles it |
 | **`mol_size` vs reference** | ≥ reference (clamped up) | **strictly >** reference | ≥ reference (clamped up) |
 | **Geometric constraints** | overlap-push | overlap-push + bonding | none |
@@ -78,10 +81,10 @@ The `condition_configs` section for inpainting uses a sub-dictionary called `inp
 | `condition_component` | `condition_configs` | Component to inpaint (`x` positions only, `h` features only, `xh` both). |
 | `center_saved_scaffold` | `condition_configs` | Translate scaffold so its centre of mass is at the origin before generation. |
 | `use_noised_conditioning` | `condition_configs` | Add noise to the scaffold at each denoising step. Set `True` if the model was trained with noised conditioning. |
-| `n_retrys` | `condition_configs` | Keep at `0`; retries are currently disabled for structure-guided generation. |
-| `t_retry` | `condition_configs` | Timestep (0–T) to restart from on retry (inactive while `n_retrys=0`). |
-| `n_frames` | `condition_configs` | Number of trajectory frames to save for visualisation (0 = disabled). |
-| `mask_node_index` | `inpaint_cfgs` | **CRITICAL:** 0-indexed list of atom indices to remove and regenerate. |
+| `n_retrys` | `condition_configs` | Set to `0`; retries are currently inactive in `GenerativeFactory` and non-zero values force `batch_size = 1`. |
+| `t_retry` | `condition_configs` | Timestep (0–T) to restart from on retry (inactive while `n_retrys: 0`). |
+| `n_frames` | `interference` *(top-level)* | Number of trajectory frames to save for visualisation (`0` = disabled). **Must be set at `interference.n_frames`** — setting it inside `condition_configs` has no effect. |
+| `mask_node_index` | `inpaint_cfgs` | **CRITICAL:** 0-indexed list of atom indices to remove and regenerate (note: the bundled `gen_inpaint` template includes placeholder indices — always override this list for your molecule). |
 | `denoising_strength` | `inpaint_cfgs` | How much noise is added to the masked region (0–1). Higher = more creative freedom, lower = stays closer to the original. |
 | `noise_initial_mask` | `inpaint_cfgs` | Add noise to the initial masked positions before denoising starts. |
 | `constraint_strength` | `inpaint_cfgs` | Fraction of denoising during which overlap-push constraints are active (`s < constraint_strength`). Default: `0.8`. |
@@ -139,27 +142,25 @@ The `condition_configs` section for outpainting uses a sub-dictionary called `ou
 | `condition_component` | `condition_configs` | Component to outpaint (`x`, `h`, or `xh`). |
 | `center_saved_scaffold` | `condition_configs` | Translate scaffold so its CoM is at the origin before generation. |
 | `use_noised_conditioning` | `condition_configs` | Add noise to the scaffold at each denoising step. |
-| `n_retrys` | `condition_configs` | Keep at `0`; retries are currently disabled for structure-guided generation. |
-| `t_retry` | `condition_configs` | Timestep (0–T) to restart from on retry (inactive while `n_retrys=0`). |
-> **Key name.** `connectors` is the single key for every outpaint mode
-> (`outpaint`, `outpaintft`, `outpaint_cfg`, `outpaint_gg`, `outpaint_cfggg`).
-> `connector_dicts` and `connector_indices` are deprecated aliases that still
-> work and warn. `n_bonds` is honoured by plain `outpaint` only; the other modes
-> apply no bonding constraint and use the keys alone.
-
-| `connectors` | `outpaint_cfgs` | **CRITICAL:** `{atom_index: [n_bonds]}` — which scaffold atoms to grow from and how many bonds each should form. |
+| `n_retrys` | `condition_configs` | Set explicitly to `0`. **Important:** the bundled `gen_outpaint` template ships `n_retrys: 3`, which forces `batch_size = 1` without enabling retries — overriding `n_retrys: 0` restores full batch throughput. |
+| `t_retry` | `condition_configs` | Timestep (0–T) to restart from on retry (inactive while `n_retrys: 0`). |
+| `connectors` | `outpaint_cfgs` | `{atom_index: [n_bonds]}` — which scaffold atoms to grow from and how many bonds each should form. Auto-derived from open valences if omitted. |
 | `t_start` | `outpaint_cfgs` | Fraction of T to start denoising from (e.g. `0.9` → 90% of steps). |
 | `seed_dist` | `outpaint_cfgs` | Distance (Å) from connector to place initial seed atoms. Default: `2.0`. |
 | `min_dist` | `outpaint_cfgs` | Minimum distance (Å) new atoms must be from all non-connector scaffold atoms at initialisation. Default: `1.0`. |
 | `spread` | `outpaint_cfgs` | Angular dispersion for `skeleton_type: random_walk` (`0` = straight, `1` = standard walk); for legacy `init_method: seed`, Gaussian position std dev (Å). Default: `1.0`. |
 | `n_bq_atom` | `outpaint_cfgs` | Number of atoms at the end of the scaffold used only for seeding positions, not included in conditioning. Default: `0`. |
-| `init_method` | `outpaint_cfgs` | How seed atoms are initialised: `skeleton` (procedural), `seed` (raw blob), or `fragment` (bundled substituent). Default: `skeleton`. |
-| `skeleton_type` | `outpaint_cfgs` | Skeleton family used when `init_method` is `skeleton`/`fragment` (e.g. `random_walk`). Default: `random_walk`. |
+| `init_method` | `outpaint_cfgs` | How seed atoms are initialised: `skeleton` (procedural), `data` (per-size medoid template, PyG only), `seed` (raw blob), or `fragment` (bundled substituent). Code default: `skeleton`; **the shipped `gen_outpaint` template sets `seed`**, so override explicitly to use `skeleton`. |
+| `skeleton_type` | `outpaint_cfgs` | Skeleton family for `init_method: skeleton`/`fragment`: `random_walk` *(default)*, `globular`, `aliphatic_chain`, `aliphatic_branched`, `aliphatic_ring`, `cage`, `aromatic_ring`, `aromatic_fused`, `ring_tail`, `mixed`, or `auto`. |
 | `bond_len` | `outpaint_cfgs` | Target bond length (Å) used when placing skeleton atoms. Default: `1.5`. |
-| `forward_noise` | `outpaint_cfgs` | Strategy for noising the clean seed template up to `t_start`. Default: `jitter`. |
+| `forward_noise` | `outpaint_cfgs` | Strategy for noising the clean seed template up to `t_start`: `jitter`, `off`, or `schedule`. Code default: `jitter`; **the shipped `gen_outpaint` template sets `off`**, so override to `jitter` when tuning `jitter_scale`. |
 | `jitter_scale` | `outpaint_cfgs` | Positional noise magnitude for `forward_noise: jitter`. Must be set explicitly; it never inherits `spread`. |
-| `constraint_strength` | `outpaint_cfgs` | Fraction of denoising during which constraints are active. Code default `0.8`; the shipped `gen_outpaint` template sets `0.7`, so that's what you get if you inherit it. |
+| `constraint_strength` | `outpaint_cfgs` | Fraction of denoising during which constraints are active. Code default `0.8`; the shipped `gen_outpaint` template sets `0.7`. |
 | `scale_factor` | `outpaint_cfgs` | Multiplier on covalent radii for bond-distance tolerance. Default: `1.1`. |
+
+:::{note}
+**`connectors` key name:** `connectors` is the unified key across all outpaint modes (`outpaint`, `outpaintft`, `outpaint_cfg`, `outpaint_gg`, `outpaint_cfggg`); `connector_dicts` and `connector_indices` are deprecated aliases. `n_bonds` is enforced by plain `outpaint` only; the other modes use the connector atom indices without bonding constraints.
+:::
 
 ### Configuration
 
@@ -170,24 +171,28 @@ defaults:
   - interference: gen_outpaint # Base template bundled with package
   - _self_
 
-name: "akatsuki"
+name: "my_outpaint_run"
 chkpt_directory: "models/edm_pretrained/"
 atom_vocab: [H,B,C,N,O,F,Al,Si,P,S,Cl,As,Se,Br,I,Hg,Bi]
-diffusion_steps: 600
 seed: 9
 
 interference:
   num_generate: 50
+  batch_size: 8
   mol_size: [30, 40]
   output_path: "results/my_outpainting_run"
   condition_configs:
     reference_structure_path: "path/to/your_fragment.xyz"   # your own XYZ file
     condition_component: xh
+    n_retrys: 0                                             # override gen_outpaint default (3) for batching
     outpaint_cfgs:
       connectors:
         1: [3]
         2: [3]
         3: [3]
+      init_method: skeleton                                 # override gen_outpaint default (seed)
+      skeleton_type: random_walk
+      forward_noise: jitter                                 # override gen_outpaint default (off) so jitter_scale applies
       t_start: 0.8
       constraint_strength: 0.7
       scale_factor: 1.1
@@ -243,7 +248,7 @@ The `condition_configs` section for SILVR uses a sub-dictionary called `silvr_cf
 | Parameter | Location | Description |
 | :--- | :--- | :--- |
 | `mol_size` | `interference` (top-level) | Size of the generated molecule = reference atoms + however many extra atoms SILVR may invent. **Must be ≥ the reference**; below it is clamped up with a warning. **Must be explicit if the checkpoint ships no node-size distribution** — `[0,0]` has nothing to draw from and will fail. |
-| `sampling_mode` | `interference` (top-level) | **Must be `ddpm`.** SILVR modifies the DDPM reverse loop only; `ddim` raises rather than silently ignoring the guidance. |
+| `sampling_mode` | `interference` (top-level) | `ddpm` for diffusion checkpoints, or `euler` / `heun` for Flow Matching (`diffusion_fm_*`) checkpoints. `ddim` is not supported and raises an error. |
 | `reference_structure_path` | `condition_configs` | **CRITICAL:** Path to your XYZ file. May contain several disconnected fragments. All elements must appear in `atom_vocab`. |
 | `condition_component` | `condition_configs` | `xh` (default) steers coordinates *and* atom types; `x` steers coordinates only, leaving element identity free. |
 | `n_retrys` | `condition_configs` | Keep at `0`; retries are disabled for structure-guided generation. |
@@ -346,7 +351,7 @@ Tolerance on bond distances. The overlap threshold for each atom pair is `(cov_r
 
 #### `connectors` — where and how to grow
 
-This is the only required parameter. Each entry `{atom_index: [n_bonds]}` says: *"from this scaffold atom, grow exactly n new bonds."*
+Each entry `{atom_index: [n_bonds]}` says: *"from this scaffold atom, grow exactly n new bonds."* If omitted, `GenerativeFactory` attempts to auto-derive open-valence connectors from the scaffold geometry.
 
 **Choosing the connector atom:** Pick the atom at the growth point — usually an atom that is under-valenced in the scaffold (e.g., a carbon with a free valence after cleaving a bond).
 
@@ -492,6 +497,15 @@ atoms. Below the reference count it is clamped up with a warning.
 
 ---
 
+## 6. Hybrid Modes, `outpaintft`, and Specialised Structure-Aware Generators
+
+- **Outpainting with a fine-tuned scaffold checkpoint (`gen_outpaintft`):** Use `interference: gen_outpaintft` together with checkpoints fine-tuned with `tasks.reference_indices` ([Tutorial 4](04_finetuning.md)), and set `tasks.reference_freeze_mode` (`all` or `features_only`) if needed.
+- **Extended inpainting:** When `mol_size > reference`, `inpaint_cfgs` accepts the same `init_method`, `skeleton_type`, and `forward_noise` keys as outpainting to grow additional atoms while regenerating masked indices.
+- **Combined structural + property guidance:** Set `interference.task_type` to `inpaint_cfg`, `inpaint_gg`, `inpaint_cfggg`, `outpaint_cfg`, `outpaint_gg`, or `outpaint_cfggg` to combine scaffold constraints with CFG/GG property steering ([Tutorial 7](07_property_directed.md)).
+- **Dedicated structure-conditioned model families:** For protein pockets, fragment linking, pharmacophores, or metal complexes, MolCraftDiffusion also ships specialised generators — `gen_diffsbdd_inpaint` (DiffSBDD RePaint scaffold hopping), `gen_pmdm_pocket` (`lead_opt` / `linker`), `gen_diffdec_scaffold`, `diffusion_difflinker`, `diffusion_ligandiff` / `diffusion_ligandiff_multi`, and ShEPhERD / ShEPhERD 2 (`pharmacophore_inpaint`, `shepherd2_*`). See [Model Architectures](../architectures.md) and [Tutorial 11](11_zoo_and_multi_arch.md).
+
+---
+
 ## Verify the Result
 
 Inspect both structural validity and reference agreement. Inpainting and outpainting should preserve the fixed scaffold atom-for-atom; SILVR should produce a new molecule that follows the reference without copying it. Always inspect several samples rather than relying on a single structure.
@@ -531,6 +545,6 @@ Inspect both structural validity and reference agreement. Inpainting and outpain
 | Fragments stay separate, no single molecule | `mol_size` too small — no dummy atoms to bridge with | Increase `mol_size` well above the reference atom count |
 | Samples come out at the origin, not in the binding site | `shift_centre: false` | Set `shift_centre: true` |
 | Every sample has an identical centroid | `mol_size` == reference count, so there is no dummy region | Expected, not a bug — increase `mol_size` if you want positional variation |
-| Run aborts: "silvr supports sampling_mode 'ddpm' only" | `sampling_mode: ddim` | Set `sampling_mode: ddpm` |
+| Run aborts: `"silvr is not implemented for sampling_mode 'ddim'"` | `sampling_mode: ddim` | Set `sampling_mode: ddpm` (or `euler` / `heun` for Flow Matching) |
 | Run fails drawing a size / `node_dist_model` unset | `mol_size: [0,0]` on a checkpoint with no node-size distribution | Set an explicit `mol_size` |
 | Warning: sizes "snapped up to the scaffold size" | `mol_size` below the reference atom count | Expected clamp; raise `mol_size` to silence it |

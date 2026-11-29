@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Tutorial 7: Property-Directed Generation" href="07_property_directed.html"><link rel="prev" title="Tutorial 5: Molecule Generation Overview" href="05_generation_overview.html">
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Tutorial 7: Property-Directed Generation" href="07_property_directed.html"><link rel="prev" title="Tutorial 5: Generation Overview" href="05_generation_overview.html">
         <link rel="canonical" href="https://preghosh.github.io/MolCraftDiffusion/tutorials/06_structure_guided.html">
         <link rel="prefetch" href="../_static/logo.png" as="image">
 
@@ -15,7 +15,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=e7d56144" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=e473de32" />
     
     
 
@@ -24,26 +24,38 @@
   body {
     --color-code-background: #f2f2f2;
   --color-code-foreground: #1e1e1e;
-  --color-brand-primary: #4A90D9;
-  --color-brand-content: #4A90D9;
-  --font-stack: Inter, sans-serif;
-  --font-stack--monospace: JetBrains Mono, monospace;
+  --color-brand-primary: #3A94D8;
+  --color-brand-content: #2E7DB8;
+  --color-admonition-title--note: #3A94D8;
+  --color-admonition-title-background--note: rgba(58, 148, 216, 0.12);
+  --color-admonition-title--tip: #1F9D7A;
+  --color-admonition-title-background--tip: rgba(31, 157, 122, 0.12);
+  --font-stack: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-stack--monospace: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
   
   }
   @media not print {
     body[data-theme="dark"] {
       --color-code-background: #202020;
   --color-code-foreground: #d0d0d0;
-  --color-brand-primary: #6BAAD9;
-  --color-brand-content: #6BAAD9;
+  --color-brand-primary: #6BB6EB;
+  --color-brand-content: #7CC0EE;
+  --color-admonition-title--note: #6BB6EB;
+  --color-admonition-title-background--note: rgba(107, 182, 235, 0.14);
+  --color-admonition-title--tip: #4AC4A0;
+  --color-admonition-title-background--tip: rgba(74, 196, 160, 0.14);
   
     }
     @media (prefers-color-scheme: dark) {
       body:not([data-theme="light"]) {
         --color-code-background: #202020;
   --color-code-foreground: #d0d0d0;
-  --color-brand-primary: #6BAAD9;
-  --color-brand-content: #6BAAD9;
+  --color-brand-primary: #6BB6EB;
+  --color-brand-content: #7CC0EE;
+  --color-admonition-title--note: #6BB6EB;
+  --color-admonition-title-background--note: rgba(107, 182, 235, 0.14);
+  --color-admonition-title--tip: #4AC4A0;
+  --color-admonition-title-background--tip: rgba(74, 196, 160, 0.14);
   
       }
     }
@@ -210,6 +222,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../architectures.html">Model Architectures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_templates.html">Configuration Templates</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Model Zoo</span></p>
 <ul>
@@ -223,35 +236,24 @@
 <li class="toctree-l1"><a class="reference internal" href="../model_zoo/data.html">Using Zoo Datasets</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../model_zoo/registering.html">Registering Your Own Model</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<p class="caption" role="heading"><span class="caption-text">Tutorials &amp; Guides</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">Tutorials</a><input aria-label="Toggle navigation of Tutorials" checked="" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="00_data_preparation.html">Tutorial 0: Data Preparation &amp; Management</a></li>
-<li class="toctree-l2"><a class="reference internal" href="01_training_diffusion.html">Tutorial 1: Training a Diffusion Model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="02_training_regressor.html">Tutorial 2: Training a Regressor Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="01_training_diffusion.html">Tutorial 1: Training a Diffusion &amp; Generative Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="02_training_regressor.html">Tutorial 2: Training a Property Predictor (Regressor / Classifier)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="03_training_guidance.html">Tutorial 3: Training a Time-Aware Guidance Model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="04_finetuning.html">Tutorial 4: Fine-Tuning a Diffusion Model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="05_generation_overview.html">Tutorial 5: Molecule Generation Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="04_finetuning.html">Tutorial 4: Fine-Tuning &amp; Adaptation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="05_generation_overview.html">Tutorial 5: Generation Overview</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Tutorial 6: Structure-Guided Generation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="07_property_directed.html">Tutorial 7: Property-Directed Generation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="08_eval_predict.html">Tutorial 8: Prediction and Evaluation Modes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="08_eval_predict.html">Tutorial 8: Prediction &amp; Evaluation Modes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="09_analyze.html">Tutorial 9: Analyse Module - 3D Molecular Structure Analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="10_generation_sweeps.html">Tutorial 10: Generation Parameter Sweeps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="11_zoo_and_multi_arch.html">Tutorial 11: Model Zoo &amp; Multi-Architecture Workflows</a></li>
 </ul>
 </li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Applications</span></p>
-<ul>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../applications/index.html">Applications</a><input aria-label="Toggle navigation of Applications" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="../applications/local_chemical_space.html">Application: Local Chemical Space Exploration</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../applications/library_design.html">Application: Library Design with Structure-Directed Generation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../applications/inverse_design.html">Application: Inverse Design</a></li>
-</ul>
-</li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
-<ul>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../workflows/index.html">Workflows</a><input aria-label="Toggle navigation of Workflows" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../workflows/index.html">Workflows</a><input aria-label="Toggle navigation of Workflows" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/generate_and_filter.html">Workflow Example: Generate and Filter</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/transfer_learning.html">Workflow Example: Transfer Learning and Generate</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/conditioned_generation.html">Workflow Example: Conditioned Generation</a></li>
@@ -259,12 +261,14 @@
 <li class="toctree-l2"><a class="reference internal" href="../workflows/visualization.html">Workflow: Visualise the Generated Chemical Space</a></li>
 </ul>
 </li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../applications/index.html">Applications</a><input aria-label="Toggle navigation of Applications" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../applications/local_chemical_space.html">Application: Local Chemical Space Exploration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../applications/library_design.html">Application: Library Design with Structure-Directed Generation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../applications/inverse_design.html">Application: Inverse Design</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Configuration Templates</span></p>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../config_templates.html">Configuration Templates</a></li>
+</li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api.html">API Reference</a><input aria-label="Toggle navigation of API Reference" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../autoapi/MolecularDiffusion/index.html">MolecularDiffusion</a><input aria-label="Toggle navigation of MolecularDiffusion" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -340,6 +344,7 @@
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/diffpharma_data/index.html">MolecularDiffusion.data.integrations.diffpharma_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/diffpharma_prep/index.html">MolecularDiffusion.data.integrations.diffpharma_prep</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/diffsbdd_data/index.html">MolecularDiffusion.data.integrations.diffsbdd_data</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/enscond_data/index.html">MolecularDiffusion.data.integrations.enscond_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/goflow_data/index.html">MolecularDiffusion.data.integrations.goflow_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/kgdiff_data/index.html">MolecularDiffusion.data.integrations.kgdiff_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../autoapi/MolecularDiffusion/data/integrations/oareactdiff_data/index.html">MolecularDiffusion.data.integrations.oareactdiff_data</a></li>
@@ -530,7 +535,7 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section id="tutorial-6-structure-guided-generation">
+          <section class="tex2jax_ignore mathjax_ignore" id="tutorial-6-structure-guided-generation">
 <h1>Tutorial 6: Structure-Guided Generation<a class="headerlink" href="#tutorial-6-structure-guided-generation" title="Link to this heading">¶</a></h1>
 <blockquote>
 <div><p><strong>Prerequisites:</strong> <a class="reference internal" href="05_generation_overview.html"><span class="std std-doc">Tutorial 5 — Generation Overview</span></a> · <strong>You’ll learn:</strong> inpainting, outpainting and SILVR with 3D geometric constraints, and how to tune every parameter · <strong>Next:</strong> <a class="reference internal" href="07_property_directed.html"><span class="std std-doc">Tutorial 7 — Property-Directed Generation</span></a></p>
@@ -577,20 +582,23 @@
 </ol>
 </section>
 <section id="introduction">
-<h2>1. Introduction<a class="headerlink" href="#introduction" title="Link to this heading">¶</a></h2>
+<span id="1-introduction"></span><h2>1. Introduction<a class="headerlink" href="#introduction" title="Link to this heading">¶</a></h2>
 <p>Structure-guided generation allows you to influence the output of the diffusion model by providing a starting molecular structure. This is useful for tasks like:</p>
 <ul class="simple">
 <li><p><strong>Inpainting</strong>: Varying initial structures (either the whole molecule or replacing a specific part of it).</p></li>
 <li><p><strong>Outpainting</strong>: Extending a molecule from a given fragment.</p></li>
 <li><p><strong>SILVR</strong>: Producing a new molecule that <em>resembles</em> a reference — typically a set of crystallographic fragments in a binding site — without copying any of it.</p></li>
 </ul>
-<p><img alt="Workflow overview" src="../_images/ip_op.png" /></p>
+<figure class="align-default" id="id6">
+<img alt="Inpainting, outpainting, and SILVR structure-guided generation overview" class="mc-figure" src="../_images/structure_guided_scheme.png" />
+<figcaption>
+<p><span class="caption-text">Structure-guided generation modes: <strong>Inpainting</strong> freezes unmasked atoms and re-diffuses masked regions (coral), <strong>Outpainting</strong> grows substituents from fixed cores, and <strong>SILVR</strong> softly pulls all atoms toward reference fragments with no frozen constraints.</span><a class="headerlink" href="#id6" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
 <p>The process involves providing a reference structure in an XYZ file and specifying which parts of the structure to modify or keep fixed. <strong>Note that all atom indices are 0-indexed.</strong> You can create your experiment configuration files in any directory, as the base templates are bundled with the package.</p>
 <section id="which-mode-do-i-want">
-<h3>1.1 Which mode do I want?<a class="headerlink" href="#which-mode-do-i-want" title="Link to this heading">¶</a></h3>
-<p>All three take a <code class="docutils literal notranslate"><span class="pre">reference_structure_path</span></code> and all three run on the same
-unconditionally-trained EDM checkpoint — no retraining, no extra model. The
-difference is <strong>what happens to the reference atoms during denoising</strong>:</p>
+<span id="11-which-mode-do-i-want"></span><h3>1.1 Which mode do I want?<a class="headerlink" href="#which-mode-do-i-want" title="Link to this heading">¶</a></h3>
+<p>All three take a <code class="docutils literal notranslate"><span class="pre">reference_structure_path</span></code> (or inline <code class="docutils literal notranslate"><span class="pre">reference_atoms</span></code> / checkpoint-embedded <code class="docutils literal notranslate"><span class="pre">reference_scaffold</span></code>) and run on an unconditionally trained EDM or Flow-Matching checkpoint — no retraining, no extra model. The difference is <strong>what happens to the reference atoms during denoising</strong>:</p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -611,9 +619,9 @@ difference is <strong>what happens to the reference atoms during denoising</stro
 <td class="text-left"><p>hard: scaffold is pinned, growth is seeded and constrained</p></td>
 <td class="text-left"><p>soft: each step nudges the latent towards a re-noised reference</p></td>
 </tr>
-<tr class="row-even"><td class="text-left"><p><strong>You must specify</strong></p></td>
+<tr class="row-even"><td class="text-left"><p><strong>You specify</strong></p></td>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">mask_node_index</span></code> — which atoms to regenerate</p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">connectors</span></code> — where to grow and how many bonds</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">connectors</span></code> — growth points &amp; bond counts (auto-derived if omitted)</p></td>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">silvr_rate</span></code> — how hard to pull (that’s it)</p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><strong>Output contains the reference</strong></p></td>
@@ -650,7 +658,7 @@ difference is <strong>what happens to the reference atoms during denoising</stro
 </section>
 <hr class="docutils" />
 <section id="inpainting">
-<h2>2. Inpainting<a class="headerlink" href="#inpainting" title="Link to this heading">¶</a></h2>
+<span id="2-inpainting"></span><h2>2. Inpainting<a class="headerlink" href="#inpainting" title="Link to this heading">¶</a></h2>
 <p>Inpainting allows you to vary initial structures. You provide a template molecule and specify which atoms to “mask”. The diffusion model will then generate new structures for the masked atoms and connect them to the rest of the molecule, allowing you to vary specific parts or the entire structure.</p>
 <section id="key-inpainting-parameters">
 <h3>Key Inpainting Parameters<a class="headerlink" href="#key-inpainting-parameters" title="Link to this heading">¶</a></h3>
@@ -686,19 +694,19 @@ difference is <strong>what happens to the reference atoms during denoising</stro
 </tr>
 <tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">n_retrys</span></code></p></td>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">condition_configs</span></code></p></td>
-<td class="text-left"><p>Keep at <code class="docutils literal notranslate"><span class="pre">0</span></code>; retries are currently disabled for structure-guided generation.</p></td>
+<td class="text-left"><p>Set to <code class="docutils literal notranslate"><span class="pre">0</span></code>; retries are currently inactive in <code class="docutils literal notranslate"><span class="pre">GenerativeFactory</span></code> and non-zero values force <code class="docutils literal notranslate"><span class="pre">batch_size</span> <span class="pre">=</span> <span class="pre">1</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">t_retry</span></code></p></td>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">condition_configs</span></code></p></td>
-<td class="text-left"><p>Timestep (0–T) to restart from on retry (inactive while <code class="docutils literal notranslate"><span class="pre">n_retrys=0</span></code>).</p></td>
+<td class="text-left"><p>Timestep (0–T) to restart from on retry (inactive while <code class="docutils literal notranslate"><span class="pre">n_retrys:</span> <span class="pre">0</span></code>).</p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">n_frames</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">condition_configs</span></code></p></td>
-<td class="text-left"><p>Number of trajectory frames to save for visualisation (0 = disabled).</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">interference</span></code> <em>(top-level)</em></p></td>
+<td class="text-left"><p>Number of trajectory frames to save for visualisation (<code class="docutils literal notranslate"><span class="pre">0</span></code> = disabled). <strong>Must be set at <code class="docutils literal notranslate"><span class="pre">interference.n_frames</span></code></strong> — setting it inside <code class="docutils literal notranslate"><span class="pre">condition_configs</span></code> has no effect.</p></td>
 </tr>
 <tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">mask_node_index</span></code></p></td>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">inpaint_cfgs</span></code></p></td>
-<td class="text-left"><p><strong>CRITICAL:</strong> 0-indexed list of atom indices to remove and regenerate.</p></td>
+<td class="text-left"><p><strong>CRITICAL:</strong> 0-indexed list of atom indices to remove and regenerate (note: the bundled <code class="docutils literal notranslate"><span class="pre">gen_inpaint</span></code> template includes placeholder indices — always override this list for your molecule).</p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">denoising_strength</span></code></p></td>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">inpaint_cfgs</span></code></p></td>
@@ -758,7 +766,7 @@ difference is <strong>what happens to the reference atoms during denoising</stro
 </section>
 <hr class="docutils" />
 <section id="outpainting">
-<h2>3. Outpainting<a class="headerlink" href="#outpainting" title="Link to this heading">¶</a></h2>
+<span id="3-outpainting"></span><h2>3. Outpainting<a class="headerlink" href="#outpainting" title="Link to this heading">¶</a></h2>
 <p>Outpainting is the process of growing a molecule from a given fragment. You provide a starting fragment, and the model will add new atoms to it.</p>
 <section id="key-outpainting-parameters">
 <h3>Key Outpainting Parameters<a class="headerlink" href="#key-outpainting-parameters" title="Link to this heading">¶</a></h3>
@@ -794,62 +802,102 @@ difference is <strong>what happens to the reference atoms during denoising</stro
 </tr>
 <tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">n_retrys</span></code></p></td>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">condition_configs</span></code></p></td>
-<td class="text-left"><p>Keep at <code class="docutils literal notranslate"><span class="pre">0</span></code>; retries are currently disabled for structure-guided generation.</p></td>
+<td class="text-left"><p>Set explicitly to <code class="docutils literal notranslate"><span class="pre">0</span></code>. <strong>Important:</strong> the bundled <code class="docutils literal notranslate"><span class="pre">gen_outpaint</span></code> template ships <code class="docutils literal notranslate"><span class="pre">n_retrys:</span> <span class="pre">3</span></code>, which forces <code class="docutils literal notranslate"><span class="pre">batch_size</span> <span class="pre">=</span> <span class="pre">1</span></code> without enabling retries — overriding <code class="docutils literal notranslate"><span class="pre">n_retrys:</span> <span class="pre">0</span></code> restores full batch throughput.</p></td>
 </tr>
 <tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">t_retry</span></code></p></td>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">condition_configs</span></code></p></td>
-<td class="text-left"><p>Timestep (0–T) to restart from on retry (inactive while <code class="docutils literal notranslate"><span class="pre">n_retrys=0</span></code>).</p></td>
+<td class="text-left"><p>Timestep (0–T) to restart from on retry (inactive while <code class="docutils literal notranslate"><span class="pre">n_retrys:</span> <span class="pre">0</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">connectors</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">outpaint_cfgs</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">{atom_index:</span> <span class="pre">[n_bonds]}</span></code> — which scaffold atoms to grow from and how many bonds each should form. Auto-derived from open valences if omitted.</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">t_start</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">outpaint_cfgs</span></code></p></td>
+<td class="text-left"><p>Fraction of T to start denoising from (e.g. <code class="docutils literal notranslate"><span class="pre">0.9</span></code> → 90% of steps).</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">seed_dist</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">outpaint_cfgs</span></code></p></td>
+<td class="text-left"><p>Distance (Å) from connector to place initial seed atoms. Default: <code class="docutils literal notranslate"><span class="pre">2.0</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">min_dist</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">outpaint_cfgs</span></code></p></td>
+<td class="text-left"><p>Minimum distance (Å) new atoms must be from all non-connector scaffold atoms at initialisation. Default: <code class="docutils literal notranslate"><span class="pre">1.0</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">spread</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">outpaint_cfgs</span></code></p></td>
+<td class="text-left"><p>Angular dispersion for <code class="docutils literal notranslate"><span class="pre">skeleton_type:</span> <span class="pre">random_walk</span></code> (<code class="docutils literal notranslate"><span class="pre">0</span></code> = straight, <code class="docutils literal notranslate"><span class="pre">1</span></code> = standard walk); for legacy <code class="docutils literal notranslate"><span class="pre">init_method:</span> <span class="pre">seed</span></code>, Gaussian position std dev (Å). Default: <code class="docutils literal notranslate"><span class="pre">1.0</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">n_bq_atom</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">outpaint_cfgs</span></code></p></td>
+<td class="text-left"><p>Number of atoms at the end of the scaffold used only for seeding positions, not included in conditioning. Default: <code class="docutils literal notranslate"><span class="pre">0</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">init_method</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">outpaint_cfgs</span></code></p></td>
+<td class="text-left"><p>How seed atoms are initialised: <code class="docutils literal notranslate"><span class="pre">skeleton</span></code> (procedural), <code class="docutils literal notranslate"><span class="pre">data</span></code> (per-size medoid template, PyG only), <code class="docutils literal notranslate"><span class="pre">seed</span></code> (raw blob), or <code class="docutils literal notranslate"><span class="pre">fragment</span></code> (bundled substituent). Code default: <code class="docutils literal notranslate"><span class="pre">skeleton</span></code>; <strong>the shipped <code class="docutils literal notranslate"><span class="pre">gen_outpaint</span></code> template sets <code class="docutils literal notranslate"><span class="pre">seed</span></code></strong>, so override explicitly to use <code class="docutils literal notranslate"><span class="pre">skeleton</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">skeleton_type</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">outpaint_cfgs</span></code></p></td>
+<td class="text-left"><p>Skeleton family for <code class="docutils literal notranslate"><span class="pre">init_method:</span> <span class="pre">skeleton</span></code>/<code class="docutils literal notranslate"><span class="pre">fragment</span></code>: <code class="docutils literal notranslate"><span class="pre">random_walk</span></code> <em>(default)</em>, <code class="docutils literal notranslate"><span class="pre">globular</span></code>, <code class="docutils literal notranslate"><span class="pre">aliphatic_chain</span></code>, <code class="docutils literal notranslate"><span class="pre">aliphatic_branched</span></code>, <code class="docutils literal notranslate"><span class="pre">aliphatic_ring</span></code>, <code class="docutils literal notranslate"><span class="pre">cage</span></code>, <code class="docutils literal notranslate"><span class="pre">aromatic_ring</span></code>, <code class="docutils literal notranslate"><span class="pre">aromatic_fused</span></code>, <code class="docutils literal notranslate"><span class="pre">ring_tail</span></code>, <code class="docutils literal notranslate"><span class="pre">mixed</span></code>, or <code class="docutils literal notranslate"><span class="pre">auto</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">bond_len</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">outpaint_cfgs</span></code></p></td>
+<td class="text-left"><p>Target bond length (Å) used when placing skeleton atoms. Default: <code class="docutils literal notranslate"><span class="pre">1.5</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">forward_noise</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">outpaint_cfgs</span></code></p></td>
+<td class="text-left"><p>Strategy for noising the clean seed template up to <code class="docutils literal notranslate"><span class="pre">t_start</span></code>: <code class="docutils literal notranslate"><span class="pre">jitter</span></code>, <code class="docutils literal notranslate"><span class="pre">off</span></code>, or <code class="docutils literal notranslate"><span class="pre">schedule</span></code>. Code default: <code class="docutils literal notranslate"><span class="pre">jitter</span></code>; <strong>the shipped <code class="docutils literal notranslate"><span class="pre">gen_outpaint</span></code> template sets <code class="docutils literal notranslate"><span class="pre">off</span></code></strong>, so override to <code class="docutils literal notranslate"><span class="pre">jitter</span></code> when tuning <code class="docutils literal notranslate"><span class="pre">jitter_scale</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">jitter_scale</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">outpaint_cfgs</span></code></p></td>
+<td class="text-left"><p>Positional noise magnitude for <code class="docutils literal notranslate"><span class="pre">forward_noise:</span> <span class="pre">jitter</span></code>. Must be set explicitly; it never inherits <code class="docutils literal notranslate"><span class="pre">spread</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">constraint_strength</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">outpaint_cfgs</span></code></p></td>
+<td class="text-left"><p>Fraction of denoising during which constraints are active. Code default <code class="docutils literal notranslate"><span class="pre">0.8</span></code>; the shipped <code class="docutils literal notranslate"><span class="pre">gen_outpaint</span></code> template sets <code class="docutils literal notranslate"><span class="pre">0.7</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">scale_factor</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">outpaint_cfgs</span></code></p></td>
+<td class="text-left"><p>Multiplier on covalent radii for bond-distance tolerance. Default: <code class="docutils literal notranslate"><span class="pre">1.1</span></code>.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<blockquote>
-<div><p><strong>Key name.</strong> <code class="docutils literal notranslate"><span class="pre">connectors</span></code> is the single key for every outpaint mode
-(<code class="docutils literal notranslate"><span class="pre">outpaint</span></code>, <code class="docutils literal notranslate"><span class="pre">outpaintft</span></code>, <code class="docutils literal notranslate"><span class="pre">outpaint_cfg</span></code>, <code class="docutils literal notranslate"><span class="pre">outpaint_gg</span></code>, <code class="docutils literal notranslate"><span class="pre">outpaint_cfggg</span></code>).
-<code class="docutils literal notranslate"><span class="pre">connector_dicts</span></code> and <code class="docutils literal notranslate"><span class="pre">connector_indices</span></code> are deprecated aliases that still
-work and warn. <code class="docutils literal notranslate"><span class="pre">n_bonds</span></code> is honoured by plain <code class="docutils literal notranslate"><span class="pre">outpaint</span></code> only; the other modes
-apply no bonding constraint and use the keys alone.</p>
-</div></blockquote>
-<p>| <code class="docutils literal notranslate"><span class="pre">connectors</span></code> | <code class="docutils literal notranslate"><span class="pre">outpaint_cfgs</span></code> | <strong>CRITICAL:</strong> <code class="docutils literal notranslate"><span class="pre">{atom_index:</span> <span class="pre">[n_bonds]}</span></code> — which scaffold atoms to grow from and how many bonds each should form. |
-| <code class="docutils literal notranslate"><span class="pre">t_start</span></code> | <code class="docutils literal notranslate"><span class="pre">outpaint_cfgs</span></code> | Fraction of T to start denoising from (e.g. <code class="docutils literal notranslate"><span class="pre">0.9</span></code> → 90% of steps). |
-| <code class="docutils literal notranslate"><span class="pre">seed_dist</span></code> | <code class="docutils literal notranslate"><span class="pre">outpaint_cfgs</span></code> | Distance (Å) from connector to place initial seed atoms. Default: <code class="docutils literal notranslate"><span class="pre">2.0</span></code>. |
-| <code class="docutils literal notranslate"><span class="pre">min_dist</span></code> | <code class="docutils literal notranslate"><span class="pre">outpaint_cfgs</span></code> | Minimum distance (Å) new atoms must be from all non-connector scaffold atoms at initialisation. Default: <code class="docutils literal notranslate"><span class="pre">1.0</span></code>. |
-| <code class="docutils literal notranslate"><span class="pre">spread</span></code> | <code class="docutils literal notranslate"><span class="pre">outpaint_cfgs</span></code> | Angular dispersion for <code class="docutils literal notranslate"><span class="pre">skeleton_type:</span> <span class="pre">random_walk</span></code> (<code class="docutils literal notranslate"><span class="pre">0</span></code> = straight, <code class="docutils literal notranslate"><span class="pre">1</span></code> = standard walk); for legacy <code class="docutils literal notranslate"><span class="pre">init_method:</span> <span class="pre">seed</span></code>, Gaussian position std dev (Å). Default: <code class="docutils literal notranslate"><span class="pre">1.0</span></code>. |
-| <code class="docutils literal notranslate"><span class="pre">n_bq_atom</span></code> | <code class="docutils literal notranslate"><span class="pre">outpaint_cfgs</span></code> | Number of atoms at the end of the scaffold used only for seeding positions, not included in conditioning. Default: <code class="docutils literal notranslate"><span class="pre">0</span></code>. |
-| <code class="docutils literal notranslate"><span class="pre">init_method</span></code> | <code class="docutils literal notranslate"><span class="pre">outpaint_cfgs</span></code> | How seed atoms are initialised: <code class="docutils literal notranslate"><span class="pre">skeleton</span></code> (procedural), <code class="docutils literal notranslate"><span class="pre">seed</span></code> (raw blob), or <code class="docutils literal notranslate"><span class="pre">fragment</span></code> (bundled substituent). Default: <code class="docutils literal notranslate"><span class="pre">skeleton</span></code>. |
-| <code class="docutils literal notranslate"><span class="pre">skeleton_type</span></code> | <code class="docutils literal notranslate"><span class="pre">outpaint_cfgs</span></code> | Skeleton family used when <code class="docutils literal notranslate"><span class="pre">init_method</span></code> is <code class="docutils literal notranslate"><span class="pre">skeleton</span></code>/<code class="docutils literal notranslate"><span class="pre">fragment</span></code> (e.g. <code class="docutils literal notranslate"><span class="pre">random_walk</span></code>). Default: <code class="docutils literal notranslate"><span class="pre">random_walk</span></code>. |
-| <code class="docutils literal notranslate"><span class="pre">bond_len</span></code> | <code class="docutils literal notranslate"><span class="pre">outpaint_cfgs</span></code> | Target bond length (Å) used when placing skeleton atoms. Default: <code class="docutils literal notranslate"><span class="pre">1.5</span></code>. |
-| <code class="docutils literal notranslate"><span class="pre">forward_noise</span></code> | <code class="docutils literal notranslate"><span class="pre">outpaint_cfgs</span></code> | Strategy for noising the clean seed template up to <code class="docutils literal notranslate"><span class="pre">t_start</span></code>. Default: <code class="docutils literal notranslate"><span class="pre">jitter</span></code>. |
-| <code class="docutils literal notranslate"><span class="pre">jitter_scale</span></code> | <code class="docutils literal notranslate"><span class="pre">outpaint_cfgs</span></code> | Positional noise magnitude for <code class="docutils literal notranslate"><span class="pre">forward_noise:</span> <span class="pre">jitter</span></code>. Must be set explicitly; it never inherits <code class="docutils literal notranslate"><span class="pre">spread</span></code>. |
-| <code class="docutils literal notranslate"><span class="pre">constraint_strength</span></code> | <code class="docutils literal notranslate"><span class="pre">outpaint_cfgs</span></code> | Fraction of denoising during which constraints are active. Code default <code class="docutils literal notranslate"><span class="pre">0.8</span></code>; the shipped <code class="docutils literal notranslate"><span class="pre">gen_outpaint</span></code> template sets <code class="docutils literal notranslate"><span class="pre">0.7</span></code>, so that’s what you get if you inherit it. |
-| <code class="docutils literal notranslate"><span class="pre">scale_factor</span></code> | <code class="docutils literal notranslate"><span class="pre">outpaint_cfgs</span></code> | Multiplier on covalent radii for bond-distance tolerance. Default: <code class="docutils literal notranslate"><span class="pre">1.1</span></code>. |</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">connectors</span></code> key name:</strong> <code class="docutils literal notranslate"><span class="pre">connectors</span></code> is the unified key across all outpaint modes (<code class="docutils literal notranslate"><span class="pre">outpaint</span></code>, <code class="docutils literal notranslate"><span class="pre">outpaintft</span></code>, <code class="docutils literal notranslate"><span class="pre">outpaint_cfg</span></code>, <code class="docutils literal notranslate"><span class="pre">outpaint_gg</span></code>, <code class="docutils literal notranslate"><span class="pre">outpaint_cfggg</span></code>); <code class="docutils literal notranslate"><span class="pre">connector_dicts</span></code> and <code class="docutils literal notranslate"><span class="pre">connector_indices</span></code> are deprecated aliases. <code class="docutils literal notranslate"><span class="pre">n_bonds</span></code> is enforced by plain <code class="docutils literal notranslate"><span class="pre">outpaint</span></code> only; the other modes use the connector atom indices without bonding constraints.</p>
+</div>
 </section>
 <section id="id1">
-<h3>Configuration<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h3>
+<span id="configuration-1"></span><h3>Configuration<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h3>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># my_outpaint.yaml</span>
 <span class="nt">defaults</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">tasks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">diffusion</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">interference</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gen_outpaint</span><span class="w"> </span><span class="c1"># Base template bundled with package</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">_self_</span>
 
-<span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"akatsuki"</span>
+<span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"my_outpaint_run"</span>
 <span class="nt">chkpt_directory</span><span class="p">:</span><span class="w"> </span><span class="s">"models/edm_pretrained/"</span>
 <span class="nt">atom_vocab</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">H</span><span class="p p-Indicator">,</span><span class="nv">B</span><span class="p p-Indicator">,</span><span class="nv">C</span><span class="p p-Indicator">,</span><span class="nv">N</span><span class="p p-Indicator">,</span><span class="nv">O</span><span class="p p-Indicator">,</span><span class="nv">F</span><span class="p p-Indicator">,</span><span class="nv">Al</span><span class="p p-Indicator">,</span><span class="nv">Si</span><span class="p p-Indicator">,</span><span class="nv">P</span><span class="p p-Indicator">,</span><span class="nv">S</span><span class="p p-Indicator">,</span><span class="nv">Cl</span><span class="p p-Indicator">,</span><span class="nv">As</span><span class="p p-Indicator">,</span><span class="nv">Se</span><span class="p p-Indicator">,</span><span class="nv">Br</span><span class="p p-Indicator">,</span><span class="nv">I</span><span class="p p-Indicator">,</span><span class="nv">Hg</span><span class="p p-Indicator">,</span><span class="nv">Bi</span><span class="p p-Indicator">]</span>
-<span class="nt">diffusion_steps</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">600</span>
 <span class="nt">seed</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">9</span>
 
 <span class="nt">interference</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">num_generate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">50</span>
+<span class="w">  </span><span class="nt">batch_size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8</span>
 <span class="w">  </span><span class="nt">mol_size</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">30</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">40</span><span class="p p-Indicator">]</span>
 <span class="w">  </span><span class="nt">output_path</span><span class="p">:</span><span class="w"> </span><span class="s">"results/my_outpainting_run"</span>
 <span class="w">  </span><span class="nt">condition_configs</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">reference_structure_path</span><span class="p">:</span><span class="w"> </span><span class="s">"path/to/your_fragment.xyz"</span><span class="w">   </span><span class="c1"># your own XYZ file</span>
 <span class="w">    </span><span class="nt">condition_component</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">xh</span>
+<span class="w">    </span><span class="nt">n_retrys</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span><span class="w">                                             </span><span class="c1"># override gen_outpaint default (3) for batching</span>
 <span class="w">    </span><span class="nt">outpaint_cfgs</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">connectors</span><span class="p">:</span>
 <span class="w">        </span><span class="nt">1</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">3</span><span class="p p-Indicator">]</span>
 <span class="w">        </span><span class="nt">2</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">3</span><span class="p p-Indicator">]</span>
 <span class="w">        </span><span class="nt">3</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">3</span><span class="p p-Indicator">]</span>
+<span class="w">      </span><span class="nt">init_method</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">skeleton</span><span class="w">                                 </span><span class="c1"># override gen_outpaint default (seed)</span>
+<span class="w">      </span><span class="nt">skeleton_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">random_walk</span>
+<span class="w">      </span><span class="nt">forward_noise</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">jitter</span><span class="w">                                 </span><span class="c1"># override gen_outpaint default (off) so jitter_scale applies</span>
 <span class="w">      </span><span class="nt">t_start</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.8</span>
 <span class="w">      </span><span class="nt">constraint_strength</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.7</span>
 <span class="w">      </span><span class="nt">scale_factor</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.1</span>
@@ -869,7 +917,7 @@ apply no bonding constraint and use the keys alone.</p>
 </section>
 <hr class="docutils" />
 <section id="silvr">
-<h2>4. SILVR<a class="headerlink" href="#silvr" title="Link to this heading">¶</a></h2>
+<span id="4-silvr"></span><h2>4. SILVR<a class="headerlink" href="#silvr" title="Link to this heading">¶</a></h2>
 <p>SILVR (<strong>S</strong>elective <strong>I</strong>terative <strong>L</strong>atent <strong>V</strong>ariable <strong>R</strong>efinement) takes a
 different approach from the two modes above: <strong>nothing is frozen</strong>. Every atom
 stays mobile for the whole trajectory, and at each reverse step the latent is
@@ -911,7 +959,7 @@ Generation.</em> J. Chem. Inf. Model. <strong>2023</strong>, 63 (19), 5996–600
 </tr>
 <tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">sampling_mode</span></code></p></td>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">interference</span></code> (top-level)</p></td>
-<td class="text-left"><p><strong>Must be <code class="docutils literal notranslate"><span class="pre">ddpm</span></code>.</strong> SILVR modifies the DDPM reverse loop only; <code class="docutils literal notranslate"><span class="pre">ddim</span></code> raises rather than silently ignoring the guidance.</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">ddpm</span></code> for diffusion checkpoints, or <code class="docutils literal notranslate"><span class="pre">euler</span></code> / <code class="docutils literal notranslate"><span class="pre">heun</span></code> for Flow Matching (<code class="docutils literal notranslate"><span class="pre">diffusion_fm_*</span></code>) checkpoints. <code class="docutils literal notranslate"><span class="pre">ddim</span></code> is not supported and raises an error.</p></td>
 </tr>
 <tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">reference_structure_path</span></code></p></td>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">condition_configs</span></code></p></td>
@@ -942,7 +990,7 @@ Generation.</em> J. Chem. Inf. Model. <strong>2023</strong>, 63 (19), 5996–600
 </div>
 </section>
 <section id="id2">
-<h3>Configuration<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h3>
+<span id="configuration-2"></span><h3>Configuration<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h3>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># my_silvr.yaml</span>
 <span class="nt">defaults</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">tasks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">diffusion</span>
@@ -987,11 +1035,11 @@ supported and is the right way to generate many samples — but multiple
 </section>
 <hr class="docutils" />
 <section id="tuning-parameters">
-<h2>5. Tuning Parameters<a class="headerlink" href="#tuning-parameters" title="Link to this heading">¶</a></h2>
+<span id="5-tuning-parameters"></span><h2>5. Tuning Parameters<a class="headerlink" href="#tuning-parameters" title="Link to this heading">¶</a></h2>
 <p>This section explains the intuition behind every tunable parameter so you can diagnose and fix generation problems without trial-and-error guessing.</p>
 <hr class="docutils" />
 <section id="inpainting-parameters">
-<h3>5.1 Inpainting Parameters<a class="headerlink" href="#inpainting-parameters" title="Link to this heading">¶</a></h3>
+<span id="51-inpainting-parameters"></span><h3>5.1 Inpainting Parameters<a class="headerlink" href="#inpainting-parameters" title="Link to this heading">¶</a></h3>
 <section id="denoising-strength-how-much-to-vary-the-masked-region">
 <h4><code class="docutils literal notranslate"><span class="pre">denoising_strength</span></code> — how much to vary the masked region<a class="headerlink" href="#denoising-strength-how-much-to-vary-the-masked-region" title="Link to this heading">¶</a></h4>
 <p>This is the most important parameter for inpainting. It controls how far the masked atoms are scrambled before the model regenerates them. Think of it as a “creativity dial”:</p>
@@ -1025,10 +1073,10 @@ denoising_strength = 1.0   →  full noise, model generates freely with no memor
 </section>
 <hr class="docutils" />
 <section id="outpainting-parameters">
-<h3>5.2 Outpainting Parameters<a class="headerlink" href="#outpainting-parameters" title="Link to this heading">¶</a></h3>
+<span id="52-outpainting-parameters"></span><h3>5.2 Outpainting Parameters<a class="headerlink" href="#outpainting-parameters" title="Link to this heading">¶</a></h3>
 <section id="connectors-where-and-how-to-grow">
 <h4><code class="docutils literal notranslate"><span class="pre">connectors</span></code> — where and how to grow<a class="headerlink" href="#connectors-where-and-how-to-grow" title="Link to this heading">¶</a></h4>
-<p>This is the only required parameter. Each entry <code class="docutils literal notranslate"><span class="pre">{atom_index:</span> <span class="pre">[n_bonds]}</span></code> says: <em>“from this scaffold atom, grow exactly n new bonds.”</em></p>
+<p>Each entry <code class="docutils literal notranslate"><span class="pre">{atom_index:</span> <span class="pre">[n_bonds]}</span></code> says: <em>“from this scaffold atom, grow exactly n new bonds.”</em> If omitted, <code class="docutils literal notranslate"><span class="pre">GenerativeFactory</span></code> attempts to auto-derive open-valence connectors from the scaffold geometry.</p>
 <p><strong>Choosing the connector atom:</strong> Pick the atom at the growth point — usually an atom that is under-valenced in the scaffold (e.g., a carbon with a free valence after cleaving a bond).</p>
 <p><strong>Choosing <code class="docutils literal notranslate"><span class="pre">n_bonds</span></code>:</strong> Set this to the number of new bonds you want the connector atom to form with the generated fragment. For a single chain, use <code class="docutils literal notranslate"><span class="pre">[1]</span></code>. For a branching point, use <code class="docutils literal notranslate"><span class="pre">[2]</span></code> or <code class="docutils literal notranslate"><span class="pre">[3]</span></code>. The model is guided to place at least this many generated atoms within bonding distance of the connector.</p>
 </section>
@@ -1146,7 +1194,7 @@ s = 0.0  ──── generation ends (clean structure)
 </section>
 <hr class="docutils" />
 <section id="silvr-parameters">
-<h3>5.3 SILVR Parameters<a class="headerlink" href="#silvr-parameters" title="Link to this heading">¶</a></h3>
+<span id="53-silvr-parameters"></span><h3>5.3 SILVR Parameters<a class="headerlink" href="#silvr-parameters" title="Link to this heading">¶</a></h3>
 <p>SILVR has essentially <strong>one</strong> dial, which is the point of the method.</p>
 <section id="silvr-rate-how-hard-to-pull-towards-the-reference">
 <h4><code class="docutils literal notranslate"><span class="pre">silvr_rate</span></code> — how hard to pull towards the reference<a class="headerlink" href="#silvr-rate-how-hard-to-pull-towards-the-reference" title="Link to this heading">¶</a></h4>
@@ -1205,6 +1253,16 @@ reference count is valid and turns SILVR into pure refinement of the reference
 atoms. Below the reference count it is clamped up with a warning.</p>
 </section>
 </section>
+</section>
+<hr class="docutils" />
+<section id="hybrid-modes-outpaintft-and-specialised-structure-aware-generators">
+<span id="6-hybrid-modes-outpaintft-and-specialised-structure-aware-generators"></span><h2>6. Hybrid Modes, <code class="docutils literal notranslate"><span class="pre">outpaintft</span></code>, and Specialised Structure-Aware Generators<a class="headerlink" href="#hybrid-modes-outpaintft-and-specialised-structure-aware-generators" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Outpainting with a fine-tuned scaffold checkpoint (<code class="docutils literal notranslate"><span class="pre">gen_outpaintft</span></code>):</strong> Use <code class="docutils literal notranslate"><span class="pre">interference:</span> <span class="pre">gen_outpaintft</span></code> together with checkpoints fine-tuned with <code class="docutils literal notranslate"><span class="pre">tasks.reference_indices</span></code> (<a class="reference internal" href="04_finetuning.html"><span class="std std-doc">Tutorial 4</span></a>), and set <code class="docutils literal notranslate"><span class="pre">tasks.reference_freeze_mode</span></code> (<code class="docutils literal notranslate"><span class="pre">all</span></code> or <code class="docutils literal notranslate"><span class="pre">features_only</span></code>) if needed.</p></li>
+<li><p><strong>Extended inpainting:</strong> When <code class="docutils literal notranslate"><span class="pre">mol_size</span> <span class="pre">&gt;</span> <span class="pre">reference</span></code>, <code class="docutils literal notranslate"><span class="pre">inpaint_cfgs</span></code> accepts the same <code class="docutils literal notranslate"><span class="pre">init_method</span></code>, <code class="docutils literal notranslate"><span class="pre">skeleton_type</span></code>, and <code class="docutils literal notranslate"><span class="pre">forward_noise</span></code> keys as outpainting to grow additional atoms while regenerating masked indices.</p></li>
+<li><p><strong>Combined structural + property guidance:</strong> Set <code class="docutils literal notranslate"><span class="pre">interference.task_type</span></code> to <code class="docutils literal notranslate"><span class="pre">inpaint_cfg</span></code>, <code class="docutils literal notranslate"><span class="pre">inpaint_gg</span></code>, <code class="docutils literal notranslate"><span class="pre">inpaint_cfggg</span></code>, <code class="docutils literal notranslate"><span class="pre">outpaint_cfg</span></code>, <code class="docutils literal notranslate"><span class="pre">outpaint_gg</span></code>, or <code class="docutils literal notranslate"><span class="pre">outpaint_cfggg</span></code> to combine scaffold constraints with CFG/GG property steering (<a class="reference internal" href="07_property_directed.html"><span class="std std-doc">Tutorial 7</span></a>).</p></li>
+<li><p><strong>Dedicated structure-conditioned model families:</strong> For protein pockets, fragment linking, pharmacophores, or metal complexes, MolCraftDiffusion also ships specialised generators — <code class="docutils literal notranslate"><span class="pre">gen_diffsbdd_inpaint</span></code> (DiffSBDD RePaint scaffold hopping), <code class="docutils literal notranslate"><span class="pre">gen_pmdm_pocket</span></code> (<code class="docutils literal notranslate"><span class="pre">lead_opt</span></code> / <code class="docutils literal notranslate"><span class="pre">linker</span></code>), <code class="docutils literal notranslate"><span class="pre">gen_diffdec_scaffold</span></code>, <code class="docutils literal notranslate"><span class="pre">diffusion_difflinker</span></code>, <code class="docutils literal notranslate"><span class="pre">diffusion_ligandiff</span></code> / <code class="docutils literal notranslate"><span class="pre">diffusion_ligandiff_multi</span></code>, and ShEPhERD / ShEPhERD 2 (<code class="docutils literal notranslate"><span class="pre">pharmacophore_inpaint</span></code>, <code class="docutils literal notranslate"><span class="pre">shepherd2_*</span></code>). See <a class="reference internal" href="../architectures.html"><span class="std std-doc">Model Architectures</span></a> and <a class="reference internal" href="11_zoo_and_multi_arch.html"><span class="std std-doc">Tutorial 11</span></a>.</p></li>
+</ul>
 </section>
 <hr class="docutils" />
 <section id="verify-the-result">
@@ -1330,9 +1388,9 @@ atoms. Below the reference count it is clamped up with a warning.</p>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">mol_size</span></code> == reference count, so there is no dummy region</p></td>
 <td class="text-left"><p>Expected, not a bug — increase <code class="docutils literal notranslate"><span class="pre">mol_size</span></code> if you want positional variation</p></td>
 </tr>
-<tr class="row-even"><td class="text-left"><p>Run aborts: “silvr supports sampling_mode ‘ddpm’ only”</p></td>
+<tr class="row-even"><td class="text-left"><p>Run aborts: <code class="docutils literal notranslate"><span class="pre">&quot;silvr</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">implemented</span> <span class="pre">for</span> <span class="pre">sampling_mode</span> <span class="pre">'ddim'&quot;</span></code></p></td>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">sampling_mode:</span> <span class="pre">ddim</span></code></p></td>
-<td class="text-left"><p>Set <code class="docutils literal notranslate"><span class="pre">sampling_mode:</span> <span class="pre">ddpm</span></code></p></td>
+<td class="text-left"><p>Set <code class="docutils literal notranslate"><span class="pre">sampling_mode:</span> <span class="pre">ddpm</span></code> (or <code class="docutils literal notranslate"><span class="pre">euler</span></code> / <code class="docutils literal notranslate"><span class="pre">heun</span></code> for Flow Matching)</p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p>Run fails drawing a size / <code class="docutils literal notranslate"><span class="pre">node_dist_model</span></code> unset</p></td>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">mol_size:</span> <span class="pre">[0,0]</span></code> on a checkpoint with no node-size distribution</p></td>
@@ -1370,7 +1428,7 @@ atoms. Below the reference count it is clamped up with a warning.</p>
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Tutorial 5: Molecule Generation Overview</div>
+                <div class="title">Tutorial 5: Generation Overview</div>
                 
               </div>
             </a>
@@ -1378,7 +1436,7 @@ atoms. Below the reference count it is clamped up with a warning.</p>
         <div class="bottom-of-page">
           <div class="left-details">
             <div class="copyright">
-                Copyright &#169; 2025, pregHosh
+                Copyright &#169; 2025-2026, pregHosh
             </div>
             Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
             
@@ -1473,6 +1531,7 @@ atoms. Below the reference count it is clamped up with a warning.</p>
 </li>
 </ul>
 </li>
+<li><a class="reference internal" href="#hybrid-modes-outpaintft-and-specialised-structure-aware-generators">6. Hybrid Modes, <code class="docutils literal notranslate"><span class="pre">outpaintft</span></code>, and Specialised Structure-Aware Generators</a></li>
 <li><a class="reference internal" href="#verify-the-result">Verify the Result</a></li>
 <li><a class="reference internal" href="#troubleshooting">Troubleshooting</a><ul>
 <li><a class="reference internal" href="#id3">Inpainting</a></li>

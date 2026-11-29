@@ -1,0 +1,523 @@
+MolecularDiffusion.modules.models.morph.conditional
+===================================================
+
+.. py:module:: MolecularDiffusion.modules.models.morph.conditional
+
+.. autoapi-nested-parse::
+
+   Conditional DiT backbones, context encoders, and weight loader.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.morph.conditional.CondPorts
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.morph.conditional.AtomCountDiTBackboneWithHeads
+   MolecularDiffusion.modules.models.morph.conditional.ConditionalDiTBackbone
+   MolecularDiffusion.modules.models.morph.conditional.ConditionalDiTBackboneWithHeads
+   MolecularDiffusion.modules.models.morph.conditional.ConditioningDiTBackboneWithHeads
+   MolecularDiffusion.modules.models.morph.conditional.FourierAtomCountDiTBackboneWithHeads
+   MolecularDiffusion.modules.models.morph.conditional.GatedCrossAttention
+   MolecularDiffusion.modules.models.morph.conditional.KeepEdgeCond
+   MolecularDiffusion.modules.models.morph.conditional.KeepNodeCond
+   MolecularDiffusion.modules.models.morph.conditional.LightweightContextEncoder
+   MolecularDiffusion.modules.models.morph.conditional.LogPDiTBackboneWithHeads
+   MolecularDiffusion.modules.models.morph.conditional.PocketConditionalDiTBackboneWithHeads
+   MolecularDiffusion.modules.models.morph.conditional.PocketContextEncoder
+   MolecularDiffusion.modules.models.morph.conditional.ScaffoldConditionalDiTBackboneWithHeads
+   MolecularDiffusion.modules.models.morph.conditional.ScaffoldPocketConditionalDiTBackboneWithHeads
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.morph.conditional.atom_count_delta
+   MolecularDiffusion.modules.models.morph.conditional.build_morph_backbone_with_heads
+   MolecularDiffusion.modules.models.morph.conditional.load_pretrained_into_morph_model
+
+
+Module Contents
+---------------
+
+.. py:class:: AtomCountDiTBackboneWithHeads(*args: Any, delta_scale: float = 64.0, delta_hidden_dim: int = 128, **kwargs: Any)
+
+   Bases: :py:obj:`MolecularDiffusion.modules.models.morph.dit.MorphDiTBackboneWithHeads`
+
+
+   Scalar MLP atom-count delta conditioning on plain DiTBackbone.
+
+   Initialize scalar atom-count delta encoder.
+
+
+   .. py:method:: embed_inputs(mols_t: MolecularDiffusion.modules.models.morph.vocab.ChemBatch, t: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]
+
+      Add delta embedding to intrinsic time/node-count conditioning.
+
+
+
+   .. py:method:: freeze_pretrained() -> int
+
+      Keep ``delta_embedding`` and LoRA trainable.
+
+
+
+   .. py:attribute:: delta_embedding
+
+
+   .. py:attribute:: delta_scale
+
+
+.. py:class:: ConditionalDiTBackbone(d_input: int, d_cond: int, ctx_dim: int | None = None, d_model: int = 512, out_node_nf: int = 256, out_edge_nf: int | None = None, num_layers: int = 8, nhead: int = 16, mlp_ratio: float = 4.0, in_edge_nf: int = 128, rbf_embedding_args: collections.abc.Mapping[str, Any] | None = None, pair_bias_hidden_dim: int = 32, pair_bias_all_layers: bool | None = None, pair_bias_mode: str | None = None, ffn_hidden_dim: int | None = None, ffn_multiple_of: int = 64, qk_norm: bool = True, edge_pair_dim: int | None = None, coordinate_output_init_std: float = 0.0, center_coordinate_output: bool = True, num_atom_types: int | None = 10, use_cross_attn: bool = False, use_node_cond: bool = False, use_edge_cond: bool = False, cross_attn_mlp_ratio: float | None = None, lora: collections.abc.Mapping[str, Any] | None = None, use_graph_cond: bool = False, cross_attn_position: str = 'residual')
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   DiT backbone composing ``self.dit`` with four zero-gated cond ports.
+
+   Initialize conditional DiT trunk and requested gated ports.
+
+
+   .. py:method:: forward(a_embed: torch.Tensor, x: torch.Tensor, cond: torch.Tensor, edge_index: tuple[torch.Tensor, torch.Tensor], e_embed: torch.Tensor, batch: torch.Tensor, max_seqlen: int, cond_tokens: torch.Tensor | None = None, cond_token_mask: torch.Tensor | None = None, cond_token_attn_bias: torch.Tensor | None = None, node_cond: torch.Tensor | None = None, edge_cond: torch.Tensor | None = None, atom_types: torch.Tensor | None = None, node_counts: torch.Tensor | None = None, graph_cond: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]
+
+      Run conditional DiT trunk with zero-gated external conditioning.
+
+
+
+   .. py:method:: set_lora_trainable(trainable: bool = True) -> int
+
+      Forward LoRA trainability toggle to ``self.dit``.
+
+
+
+   .. py:attribute:: cross_attn_position
+      :value: 'residual'
+
+
+
+   .. py:attribute:: ctx_dim
+      :value: None
+
+
+
+   .. py:attribute:: d_model
+      :value: 512
+
+
+
+   .. py:attribute:: dit
+
+
+   .. py:attribute:: edge_cond_gate
+      :type:  torch.nn.Parameter | None
+
+
+   .. py:attribute:: graph_gate
+      :type:  torch.nn.Parameter | None
+
+
+   .. py:attribute:: in_edge_nf
+      :value: 128
+
+
+
+   .. py:attribute:: nhead
+      :value: 16
+
+
+
+   .. py:attribute:: node_gate
+      :type:  torch.nn.Parameter | None
+
+
+   .. py:attribute:: num_layers
+      :value: 8
+
+
+
+   .. py:property:: pos_out
+      :type: torch.nn.Module
+
+
+      Expose underlying DiT coordinate readout.
+
+
+   .. py:attribute:: use_cross_attn
+      :value: False
+
+
+
+   .. py:attribute:: use_edge_cond
+      :value: False
+
+
+
+   .. py:attribute:: use_graph_cond
+      :value: False
+
+
+
+   .. py:attribute:: use_node_cond
+      :value: False
+
+
+
+.. py:class:: ConditionalDiTBackboneWithHeads(atom_type_embedding_args: collections.abc.Mapping[str, Any] | MolecularDiffusion.modules.models.morph.layers.Embedding, edge_type_embedding_args: collections.abc.Mapping[str, Any] | MolecularDiffusion.modules.models.morph.layers.Embedding, time_embedding_args: collections.abc.Mapping[str, Any] | MolecularDiffusion.modules.models.morph.layers.TimeEmbedding, node_count_embedding_args: collections.abc.Mapping[str, Any] | MolecularDiffusion.modules.models.morph.layers.ExtrapolatableCountEmbedding, backbone_model_args: collections.abc.Mapping[str, Any] | torch.nn.Module, heads_args: collections.abc.Mapping[str, Any] | MolecularDiffusion.modules.models.morph.heads.MultiHeadModule, insertion_head_args: collections.abc.Mapping[str, Any] | torch.nn.Module, ins_edge_head_args: collections.abc.Mapping[str, Any] | MolecularDiffusion.modules.models.morph.heads.InsertionEdgeHead, incident_bond_embedding: bool = False)
+
+   Bases: :py:obj:`MolecularDiffusion.modules.models.morph.dit.MorphDiTBackboneWithHeads`
+
+
+   ``MorphDiTBackboneWithHeads`` forwarding optional conditioning ports.
+
+   Initialize Morph DiT backbone and multi-task readout heads.
+
+
+   .. py:method:: forward(mols_t: MolecularDiffusion.modules.models.morph.vocab.ChemBatch, t: torch.Tensor, cond_tokens: torch.Tensor | None = None, cond_token_mask: torch.Tensor | None = None, cond_token_attn_bias: torch.Tensor | None = None, node_cond: torch.Tensor | None = None, edge_cond: torch.Tensor | None = None, max_seqlen: int | None = None, graph_cond: torch.Tensor | None = None) -> dict[str, Any]
+
+      Predict clean states and edits using optional conditions.
+
+
+
+   .. py:method:: freeze_pretrained() -> int
+
+      Freeze pretrained clean-lane modules while keeping adapters/LoRA.
+
+
+
+.. py:class:: ConditioningDiTBackboneWithHeads(atom_type_embedding_args: collections.abc.Mapping[str, Any] | MolecularDiffusion.modules.models.morph.layers.Embedding, edge_type_embedding_args: collections.abc.Mapping[str, Any] | MolecularDiffusion.modules.models.morph.layers.Embedding, time_embedding_args: collections.abc.Mapping[str, Any] | MolecularDiffusion.modules.models.morph.layers.TimeEmbedding, node_count_embedding_args: collections.abc.Mapping[str, Any] | MolecularDiffusion.modules.models.morph.layers.ExtrapolatableCountEmbedding, backbone_model_args: collections.abc.Mapping[str, Any] | torch.nn.Module, heads_args: collections.abc.Mapping[str, Any] | MolecularDiffusion.modules.models.morph.heads.MultiHeadModule, insertion_head_args: collections.abc.Mapping[str, Any] | torch.nn.Module, ins_edge_head_args: collections.abc.Mapping[str, Any] | MolecularDiffusion.modules.models.morph.heads.InsertionEdgeHead, incident_bond_embedding: bool = False)
+
+   Bases: :py:obj:`ConditionalDiTBackboneWithHeads`
+
+
+   Template-method base populating conditioning ports before forward.
+
+   Initialize Morph DiT backbone and multi-task readout heads.
+
+
+   .. py:method:: forward(mols_t: MolecularDiffusion.modules.models.morph.vocab.ChemBatch, t: torch.Tensor, cond_tokens: torch.Tensor | None = None, cond_token_mask: torch.Tensor | None = None, cond_token_attn_bias: torch.Tensor | None = None, node_cond: torch.Tensor | None = None, edge_cond: torch.Tensor | None = None, max_seqlen: int | None = None, force_uncond: bool = False, graph_cond: torch.Tensor | None = None) -> dict[str, Any]
+
+      Encode task context and run the conditional DiT with heads.
+
+
+
+.. py:class:: FourierAtomCountDiTBackboneWithHeads(*args: Any, delta_scale: float = 128.0, delta_hidden_dim: int = 256, delta_min_period: float = 512.0, delta_max_period: float = 4096.0, **kwargs: Any)
+
+   Bases: :py:obj:`ConditionalDiTBackboneWithHeads`
+
+
+   Fourier signed atom-count delta conditioning through ``graph_cond``.
+
+   Initialize Fourier count-delta encoder and graph gate.
+
+
+   .. py:method:: forward(mols_t: MolecularDiffusion.modules.models.morph.vocab.ChemBatch, t: torch.Tensor, max_seqlen: int | None = None) -> dict[str, Any]
+
+      Recompute signed count delta and supply ``graph_cond``.
+
+
+
+   .. py:method:: freeze_pretrained() -> int
+
+      Keep Fourier count projection and graph gate trainable.
+
+
+
+   .. py:attribute:: delta_embedding
+
+
+.. py:class:: GatedCrossAttention(hidden_dim: int, ctx_dim: int, num_heads: int, mlp_ratio: float = 4.0)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Flamingo-style tanh-gated cross-attention and SwiGLU FFN block.
+
+   Initialize query/KV projections, SwiGLU FFN, and zero-init gates.
+
+
+   .. py:method:: forward(x: torch.Tensor, ctx: torch.Tensor, ctx_mask: torch.Tensor | None, attn_bias: torch.Tensor | None, query_mask: torch.Tensor | None) -> torch.Tensor
+
+      Attend atom queries ``x`` to context tokens ``ctx``.
+
+
+
+   .. py:attribute:: attn_gate
+
+
+   .. py:attribute:: ffn
+
+
+   .. py:attribute:: ffn_gate
+
+
+   .. py:attribute:: head_dim
+
+
+   .. py:attribute:: kv_proj
+
+
+   .. py:attribute:: norm_ffn
+
+
+   .. py:attribute:: norm_kv
+
+
+   .. py:attribute:: norm_q
+
+
+   .. py:attribute:: num_heads
+
+
+   .. py:attribute:: out_proj
+
+
+   .. py:attribute:: q_proj
+
+
+   .. py:attribute:: scale
+
+
+.. py:class:: KeepEdgeCond(in_edge_nf: int)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Per-edge scaffold membership encoder producing ``edge_cond``.
+
+   Initialize 3-class scaffold-edge embedding.
+
+
+   .. py:method:: forward(mols_t: MolecularDiffusion.modules.models.morph.vocab.ChemBatch) -> torch.Tensor | None
+
+      Embed retained-atom edge classes; return None without keep_mask.
+
+
+
+   .. py:attribute:: embed
+
+
+.. py:class:: KeepNodeCond(d_model: int)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Per-node scaffold membership encoder producing ``node_cond``.
+
+   Initialize binary scaffold-node embedding.
+
+
+   .. py:method:: forward(mols_t: MolecularDiffusion.modules.models.morph.vocab.ChemBatch) -> torch.Tensor | None
+
+      Embed kept atoms while leaving editable atoms unconditioned.
+
+
+
+   .. py:attribute:: embed
+
+
+.. py:class:: LightweightContextEncoder(num_atom_types: int, num_charges: int, atom_embed_dim: int = 64, charge_embed_dim: int = 16, pos_embed_dim: int = 32, ctx_dim: int = 128, extra_feat_dim: int = 0, num_attn_layers: int = 0, nhead: int = 8, mlp_ratio: float = 4.0, dropout: float = 0.0, use_pair_bias: bool = False, num_edge_types: int | None = None, edge_embed_dim: int = 32, num_rbf: int = 32, rbf_dmax: float = 5.0, pair_bias_hidden_dim: int = 32)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Per-atom (type/charge/position) context featurizer + self-attention.
+
+   Initialize context atom/charge/position embeddings and self-attn.
+
+
+   .. py:method:: apply_self_attn(cond_tokens: torch.Tensor, cond_token_mask: torch.Tensor) -> torch.Tensor
+
+      Mix tokens within each graph and zero padded positions.
+
+
+
+   .. py:method:: base_feats(a: torch.Tensor, c: torch.Tensor, x: torch.Tensor) -> torch.Tensor
+
+      Return concatenated ``[atom | charge | position]`` embeddings.
+
+
+
+   .. py:method:: encode(mol: MolecularDiffusion.modules.models.morph.vocab.ChemBatch, extra_feat: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor]
+
+      Encode ``mol`` into ``(cond_tokens, cond_token_mask)``.
+
+
+
+   .. py:method:: forward(mol: MolecularDiffusion.modules.models.morph.vocab.ChemBatch) -> tuple[torch.Tensor, torch.Tensor]
+
+      Encode every atom of ``mol`` into dense context tokens.
+
+
+
+   .. py:method:: freeze_pretrained_body() -> int
+      :staticmethod:
+
+
+      Return 0 because context encoder carries no pretrained body.
+
+
+
+   .. py:attribute:: atom_embed
+
+
+   .. py:attribute:: attn
+      :type:  torch.nn.TransformerEncoder | None
+      :value: None
+
+
+
+   .. py:attribute:: biased_blocks
+      :type:  torch.nn.ModuleList | None
+      :value: None
+
+
+
+   .. py:attribute:: charge_embed
+
+
+   .. py:attribute:: ctx_dim
+      :value: 128
+
+
+
+   .. py:attribute:: edge_embed
+      :type:  torch.nn.Embedding | None
+      :value: None
+
+
+
+   .. py:attribute:: pair_bias
+      :type:  MolecularDiffusion.modules.models.morph.layers.PairBias | None
+      :value: None
+
+
+
+   .. py:attribute:: pos_proj
+
+
+   .. py:attribute:: token_proj
+
+
+.. py:class:: LogPDiTBackboneWithHeads(*args: Any, logp_hidden_dim: int = 256, **kwargs: Any)
+
+   Bases: :py:obj:`ConditionalDiTBackboneWithHeads`
+
+
+   Absolute Crippen logP conditioning through zero-gated ``graph_cond``.
+
+   Initialize scalar logP MLP encoder and graph gate.
+
+
+   .. py:method:: forward(mols_t: MolecularDiffusion.modules.models.morph.vocab.ChemBatch, t: torch.Tensor, max_seqlen: int | None = None) -> dict[str, Any]
+
+      Embed ``mols_t.target_logp`` into ``graph_cond``.
+
+
+
+   .. py:method:: freeze_pretrained() -> int
+
+      Keep ``logp_embedding`` and graph gate trainable.
+
+
+
+   .. py:attribute:: logp_embedding
+
+
+.. py:class:: PocketConditionalDiTBackboneWithHeads(*args: Any, encoder_args: collections.abc.Mapping[str, Any], use_distance_bias: bool = True, dist_bias_init_gamma: float = 1.0, **kwargs: Any)
+
+   Bases: :py:obj:`ConditioningDiTBackboneWithHeads`
+
+
+   Pocket-conditioned DiT attending to ``mols_t.contexts['pocket']``.
+
+   Initialize ``PocketContextEncoder`` and 3D distance bias.
+
+
+   .. py:attribute:: dist_bias
+
+
+   .. py:attribute:: encoder
+
+
+.. py:class:: PocketContextEncoder(num_atom_types: int, num_charges: int, atom_embed_dim: int = 64, charge_embed_dim: int = 16, pos_embed_dim: int = 32, ctx_dim: int = 128, extra_feat_dim: int = 0, num_attn_layers: int = 0, nhead: int = 8, mlp_ratio: float = 4.0, dropout: float = 0.0, use_pair_bias: bool = False, num_edge_types: int | None = None, edge_embed_dim: int = 32, num_rbf: int = 32, rbf_dmax: float = 5.0, pair_bias_hidden_dim: int = 32)
+
+   Bases: :py:obj:`LightweightContextEncoder`
+
+
+   Protein atom encoder supporting empty context rows without NaNs.
+
+   Initialize context atom/charge/position embeddings and self-attn.
+
+
+   .. py:method:: forward(pocket: MolecularDiffusion.modules.models.morph.vocab.ChemBatch) -> tuple[torch.Tensor, torch.Tensor]
+
+      Encode fixed protein heavy atoms into dense tokens and mask.
+
+
+
+.. py:class:: ScaffoldConditionalDiTBackboneWithHeads(*args: Any, xattn_encoder_args: collections.abc.Mapping[str, Any] | None = None, use_distance_bias: bool = True, dist_bias_init_gamma: float = 1.0, **kwargs: Any)
+
+   Bases: :py:obj:`ConditioningDiTBackboneWithHeads`
+
+
+   Scaffold-conditioned DiT with node/edge keep streams + cross-attn.
+
+   Initialize scaffold node/edge encoders and optional xattn.
+
+
+   .. py:method:: freeze_pretrained() -> int
+
+      Freeze clean lane while leaving scaffold encoders trainable.
+
+
+
+   .. py:attribute:: edge_cond_encoder
+
+
+   .. py:attribute:: node_cond_encoder
+
+
+.. py:class:: ScaffoldPocketConditionalDiTBackboneWithHeads(*args: Any, **kwargs: Any)
+
+   Bases: :py:obj:`PocketConditionalDiTBackboneWithHeads`
+
+
+   Joint scaffold + pocket conditional DiT (DiffDec mode).
+
+   Initialize pocket cross-attn plus scaffold keep encoders.
+
+
+   .. py:attribute:: edge_cond_encoder
+
+
+   .. py:attribute:: node_cond_encoder
+
+
+.. py:function:: atom_count_delta(mols: MolecularDiffusion.modules.models.morph.vocab.ChemBatch) -> torch.Tensor
+
+   Return ``target_n_atoms - current_n_atoms`` per graph.
+
+
+.. py:function:: build_morph_backbone_with_heads(*, conditioning_mode: str, n_atom_types: int, n_edge_types: int, n_charge_types: int, d_model: int = 512, out_node_nf: int = 256, out_edge_nf: int = 256, num_layers: int = 8, nhead: int = 16, mlp_ratio: float = 4.0, edge_pair_dim: int = 256, pair_bias_hidden_dim: int = 32, qk_norm: bool = True, atom_embed_dim: int = 64, atom_out_dim: int = 128, edge_embed_dim: int = 64, edge_out_dim: int = 128, time_embed_dim: int = 128, count_embed_dim: int = 64, count_out_dim: int = 128, count_min_period: float = 128.0, count_max_period: float = 1024.0, count_max_count: float = 96.0, num_rbf: int = 128, rbf_dmax: float = 3.5, rbf_out_dim: int = 64, head_adapter_dim: int = 256, head_independent_adapters: bool = True, head_output_init_std: float = 0.001, incident_bond_embedding: bool = False, lora_enabled: bool = False, lora_rank: int = 8, lora_alpha: float = 8.0, lora_dropout: float = 0.0, lora_freeze_base: bool = True, ctx_dim: int = 128, cross_attn_mlp_ratio: float | None = None, use_cross_attn: bool = True, use_distance_bias: bool = True, dist_bias_init_gamma: float = 1.0, pocket_num_atom_types: int = 4, pocket_num_charges: int = 1, pocket_attn_layers: int = 2, scaffold_attn_layers: int = 4) -> MolecularDiffusion.modules.models.morph.dit.MorphDiTBackboneWithHeads
+
+   Build unconditional or conditional Morph DiT model from flat kwargs.
+
+
+.. py:function:: load_pretrained_into_morph_model(model: torch.nn.Module, ckpt_path: str | pathlib.Path, *, prefer_ema: bool = True, strict: bool = False) -> tuple[list[str], list[str]]
+
+   Load a raw Morph or MolCraft checkpoint into ``model``.
+
+
+.. py:data:: CondPorts
+

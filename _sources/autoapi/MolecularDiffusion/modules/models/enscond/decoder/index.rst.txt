@@ -1,0 +1,583 @@
+MolecularDiffusion.modules.models.enscond.decoder
+=================================================
+
+.. py:module:: MolecularDiffusion.modules.models.enscond.decoder
+
+.. autoapi-nested-parse::
+
+   Decoder (`HybridGenerator`) and attention/AdaLN building blocks for EnsCond.
+
+   Ported from upstream ``enscondflow/models/util.py`` and
+   ``enscondflow/models/decoder.py`` (MIT, commit
+   ``5d557afd61875182d30e4cdfb121951ad7c0fd1c``). All submodule attribute names
+   match ``enscond.ckpt`` (`generator.*`, 382 tensors) 1:1.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.enscond.decoder.AdaLN
+   MolecularDiffusion.modules.models.enscond.decoder.AdaParams
+   MolecularDiffusion.modules.models.enscond.decoder.AtomPrediction
+   MolecularDiffusion.modules.models.enscond.decoder.BiasedAttention
+   MolecularDiffusion.modules.models.enscond.decoder.BondPrediction
+   MolecularDiffusion.modules.models.enscond.decoder.CondAttention
+   MolecularDiffusion.modules.models.enscond.decoder.CondEmbedding
+   MolecularDiffusion.modules.models.enscond.decoder.EdgeEmbedding
+   MolecularDiffusion.modules.models.enscond.decoder.FeatureMix
+   MolecularDiffusion.modules.models.enscond.decoder.GraphAttention
+   MolecularDiffusion.modules.models.enscond.decoder.GraphLayer
+   MolecularDiffusion.modules.models.enscond.decoder.HybridBlock
+   MolecularDiffusion.modules.models.enscond.decoder.HybridGenerator
+   MolecularDiffusion.modules.models.enscond.decoder.NodeEmbedding
+   MolecularDiffusion.modules.models.enscond.decoder.NormParams
+   MolecularDiffusion.modules.models.enscond.decoder.SelfAttention
+   MolecularDiffusion.modules.models.enscond.decoder.TransformerLayer
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.enscond.decoder.adj_from_bonds
+   MolecularDiffusion.modules.models.enscond.decoder.compute_rrwps
+   MolecularDiffusion.modules.models.enscond.decoder.create_attention_mask
+
+
+Module Contents
+---------------
+
+.. py:class:: AdaLN(d_model: int)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Affine-free LayerNorm modulated by ``gamma`` and ``beta``.
+
+
+   .. py:method:: forward(nodes: torch.Tensor, gamma: torch.Tensor, beta: torch.Tensor) -> torch.Tensor
+
+      Apply ``norm(nodes) * gamma + beta`` across node or edge tensors.
+
+
+
+   .. py:attribute:: norm
+
+
+.. py:class:: AdaParams(alpha: torch.Tensor, beta: torch.Tensor, gamma: torch.Tensor)
+
+   Adaptive LayerNorm modulation triple ``(alpha, beta, gamma)``.
+
+
+   .. py:attribute:: alpha
+
+
+   .. py:attribute:: beta
+
+
+   .. py:attribute:: gamma
+
+
+.. py:class:: AtomPrediction(d_model: int, n_atom_types: int)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Per-slot 38-class atom-token head (`models/util.py:233`).
+
+
+   .. py:method:: forward(nodes: torch.Tensor) -> torch.Tensor
+
+      Predict unnormalized atom logits ``[B, N, n_atom_types]``.
+
+
+
+   .. py:attribute:: atom_proj
+
+
+.. py:class:: BiasedAttention(d_qk: int, d_v: int, n_heads: int, mult_bias: bool = False)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Multi-head SDPA with optional pairwise additive bias (`util.py:399`).
+
+
+   .. py:method:: forward(query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, attn_bias: torch.Tensor | None = None, attn_mask: torch.Tensor | None = None) -> torch.Tensor
+
+      Compute multi-head dot-product attention ``[B, N_q, d_v]``.
+
+
+
+   .. py:attribute:: d_qk
+
+
+   .. py:attribute:: d_v
+
+
+   .. py:attribute:: mult_bias
+      :value: False
+
+
+
+   .. py:attribute:: n_heads
+
+
+.. py:class:: BondPrediction(d_model: int, d_edge: int, n_bond_types: int)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Symmetric pairwise 10-class bond head (`models/util.py:248`).
+
+
+   .. py:method:: forward(nodes: torch.Tensor, edges: torch.Tensor) -> torch.Tensor
+
+      Predict symmetric bond logits ``[B, N, N, n_bond_types]``.
+
+
+
+   .. py:attribute:: d_edge
+
+
+   .. py:attribute:: node_proj
+
+
+   .. py:attribute:: out_proj
+
+
+   .. py:attribute:: pairwise_proj
+
+
+.. py:class:: CondAttention(d_model: int, n_heads: int)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Joint self + conditioning cross-attention (`models/util.py:510`).
+
+
+   .. py:method:: forward(nodes: torch.Tensor, conds: torch.Tensor | None = None, bias: torch.Tensor | None = None, attn_mask: torch.Tensor | None = None) -> torch.Tensor
+
+      Attend ``nodes [B, N, d]`` over ``[nodes || conds]``.
+
+
+
+   .. py:attribute:: attn
+
+
+   .. py:attribute:: d_model
+
+
+   .. py:attribute:: kv_cond_proj
+
+
+   .. py:attribute:: kv_node_proj
+
+
+   .. py:attribute:: out_proj
+
+
+   .. py:attribute:: q_node_proj
+
+
+.. py:class:: CondEmbedding(d_model: int, d_latent: int | None = None, n_freqs: int = 128, max_period: int = 10000)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Sinusoidal time + AdaLN latent embedder (`models/util.py:159`).
+
+
+   .. py:method:: forward(times: torch.Tensor, latents: torch.Tensor | None = None) -> torch.Tensor
+
+      Embed ``times [B, 1]`` and ``latents [B, d_latent]``.
+
+
+
+   .. py:method:: time_emb(times: torch.Tensor) -> torch.Tensor
+
+      Sinusoidal embedding `[sin, cos]` of width `n_freqs`.
+
+
+
+   .. py:attribute:: d_latent
+      :value: None
+
+
+
+   .. py:attribute:: emb
+
+
+   .. py:attribute:: max_period
+      :value: 10000
+
+
+
+   .. py:attribute:: n_freqs
+      :value: 128
+
+
+
+   .. py:attribute:: time_proj
+
+
+.. py:class:: EdgeEmbedding(d_model: int, d_out: int, n_bond_types: int, d_emb: int = 64, n_rrwps: int | None = None)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Outer-product node + discrete bond embedding (`models/util.py:123`).
+
+
+   .. py:method:: forward(nodes: torch.Tensor, bonds: torch.Tensor) -> torch.Tensor
+
+      Embed ``nodes [B,N,d_model]`` + ``bonds [B,N,N]`` -> edges.
+
+
+
+   .. py:attribute:: bond_emb
+
+
+   .. py:attribute:: d_emb
+      :value: 64
+
+
+
+   .. py:attribute:: edge_proj
+
+
+   .. py:attribute:: n_rrwps
+      :value: None
+
+
+
+   .. py:attribute:: node_proj
+
+
+.. py:class:: FeatureMix(d_model: int, d_out: int | None = None, ff_factor: int = 4, dropout: float = 0.1)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Two-layer SiLU feedforward MLP (`models/util.py:555`).
+
+
+   .. py:method:: forward(nodes: torch.Tensor) -> torch.Tensor
+
+      Apply feedforward MLP.
+
+
+
+   .. py:attribute:: mlp
+
+
+.. py:class:: GraphAttention(d_model: int, d_edge: int, n_heads: int)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   SemlaFlow-style pairwise node-edge attention (`decoder.py:23`).
+
+
+   .. py:method:: forward(nodes: torch.Tensor, edges: torch.Tensor, attn_mask: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]
+
+      Update ``nodes [B, N, d_model]`` and ``edges [B, N, N, d_edge]``.
+
+
+
+   .. py:attribute:: d_edge
+
+
+   .. py:attribute:: d_model
+
+
+   .. py:attribute:: message_proj
+
+
+   .. py:attribute:: n_heads
+
+
+   .. py:attribute:: node_proj
+
+
+   .. py:attribute:: out_proj
+
+
+.. py:class:: GraphLayer(d_model: int, d_edge: int, n_heads: int, ada_cond: bool = True, ff_factor: int = 4, dropout: float = 0.1)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Joint node+edge geometric graph transformer layer (`decoder.py:116`).
+
+
+   .. py:method:: forward(nodes: torch.Tensor, edges: torch.Tensor, ada_cond: torch.Tensor | None, attn_mask: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]
+
+      Run one node+edge update layer.
+
+
+
+   .. py:attribute:: attention
+
+
+   .. py:attribute:: edge_ada
+
+
+   .. py:attribute:: edge_attn_norm
+
+
+   .. py:attribute:: edge_ff
+
+
+   .. py:attribute:: edge_ff_norm
+
+
+   .. py:attribute:: node_ada
+
+
+   .. py:attribute:: node_attn_norm
+
+
+   .. py:attribute:: node_ff
+
+
+   .. py:attribute:: node_ff_norm
+
+
+.. py:class:: HybridBlock(d_model: int, d_edge: int, n_heads: int, n_layers: int, ada_cond: bool = False, ff_factor: int = 4, dropout: float = 0.1)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   3 ``TransformerLayer`` + 1 ``GraphLayer`` block (`decoder.py:175`).
+
+
+   .. py:method:: forward(nodes: torch.Tensor, edges: torch.Tensor, ada_cond: torch.Tensor | None, attn_cond: torch.Tensor | None, attn_mask: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]
+
+      Run one hybrid block over ``nodes`` and ``edges``.
+
+
+
+   .. py:attribute:: bias_proj
+
+
+   .. py:attribute:: graph_layer
+
+
+   .. py:attribute:: layers
+
+
+   .. py:attribute:: n_heads
+
+
+.. py:class:: HybridGenerator(d_model: int, n_heads: int, d_edge: int, n_layers: int, n_blocks: int, n_atom_types: int, n_bond_types: int, ff_factor: int = 4, dropout: float = 0.1, d_emb: int = 64)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Joint continuous/discrete flow-matching decoder (`decoder.py:242`).
+
+
+   .. py:method:: forward(coords: torch.Tensor, atoms: torch.Tensor, bonds: torch.Tensor, ada_latents: torch.Tensor, times: torch.Tensor, mask: torch.Tensor | None = None, conds: torch.Tensor | None = None, cond_mask: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]
+
+      Predict endpoint ``(coords, atom_logits, bond_logits)``.
+
+
+
+   .. py:attribute:: atom_pred
+
+
+   .. py:attribute:: attn_cond_mlp
+
+
+   .. py:attribute:: blocks
+
+
+   .. py:attribute:: bond_pred
+
+
+   .. py:attribute:: cond_emb
+
+
+   .. py:attribute:: coord_pred
+
+
+   .. py:attribute:: d_edge
+
+
+   .. py:attribute:: d_model
+
+
+   .. py:attribute:: edge_emb
+
+
+   .. py:property:: hparams
+      :type: dict[str, Any]
+
+
+      Upstream hyperparameter dict.
+
+
+   .. py:attribute:: n_heads
+
+
+   .. py:attribute:: node_emb
+
+
+.. py:class:: NodeEmbedding(d_model: int, n_atom_types: int, emb_pos: bool = False)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Joint coordinate + discrete atom-token embedding (`util.py:88`).
+
+
+   .. py:method:: forward(coords: torch.Tensor, atoms: torch.Tensor) -> torch.Tensor
+
+      Embed ``coords [B,N,3]`` and ``atoms [B,N]`` into node tokens.
+
+
+
+   .. py:attribute:: atom_emb
+
+
+   .. py:attribute:: coord_emb
+
+
+   .. py:attribute:: d_model
+
+
+   .. py:attribute:: emb_pos
+      :value: False
+
+
+
+   .. py:attribute:: node_proj
+
+
+.. py:class:: NormParams(d_model: int, n_blocks: int = 2, cond: bool = False, two_layer: bool = False, d_cond: int | None = None)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Zero-initialized AdaLN parameter generator (`models/util.py:292`).
+
+
+   .. py:method:: forward(cond: torch.Tensor | None = None) -> list[AdaParams]
+
+      Compute one ``AdaParams`` set per sub-block.
+
+
+
+   .. py:method:: init_params_() -> None
+
+      Zero-initialize ``out_scale_proj`` so residuals start at 0.
+
+
+
+   .. py:attribute:: cond
+      :value: False
+
+
+
+   .. py:attribute:: d_model
+
+
+   .. py:attribute:: n_blocks
+      :value: 2
+
+
+
+   .. py:attribute:: two_layer
+      :value: False
+
+
+
+.. py:class:: SelfAttention(d_model: int, n_heads: int, attn_gate: bool = False)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Multi-head node self-attention (`models/util.py:477`).
+
+
+   .. py:method:: forward(nodes: torch.Tensor, bias: torch.Tensor | None = None, attn_mask: torch.Tensor | None = None) -> torch.Tensor
+
+      Apply self-attention to ``nodes [B, N, d_model]``.
+
+
+
+   .. py:attribute:: attention
+
+
+   .. py:attribute:: attn_gate
+      :value: False
+
+
+
+   .. py:attribute:: d_model
+
+
+   .. py:attribute:: node_proj
+
+
+   .. py:attribute:: out_proj
+
+
+.. py:class:: TransformerLayer(d_model: int, n_heads: int, ada_cond: bool = False, ff_factor: int = 4, dropout: float = 0.1)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Node + conditioning AdaLN transformer layer (`models/decoder.py:70`).
+
+
+   .. py:method:: forward(nodes: torch.Tensor, ada_cond: torch.Tensor | None = None, attn_cond: torch.Tensor | None = None, bias: torch.Tensor | None = None, attn_mask: torch.Tensor | None = None) -> torch.Tensor
+
+      Run one node+conditioning transformer layer.
+
+
+
+   .. py:attribute:: ada_cond
+      :value: False
+
+
+
+   .. py:attribute:: ada_params
+
+
+   .. py:attribute:: attn
+
+
+   .. py:attribute:: attn_norm
+
+
+   .. py:attribute:: cond_norm
+
+
+   .. py:attribute:: ff
+
+
+   .. py:attribute:: ff_norm
+
+
+.. py:function:: adj_from_bonds(bonds: torch.Tensor) -> torch.Tensor
+
+   Compute binary adjacency ``(bonds != 0).long()``.
+
+
+.. py:function:: compute_rrwps(adj_matrix: torch.Tensor, iters: int) -> torch.Tensor
+
+   Compute Relative Random Walk Probabilities ``[B, N, N, iters]``.
+
+
+.. py:function:: create_attention_mask(node_mask: torch.Tensor) -> torch.Tensor
+
+   Build ``[B, N, N]`` additive attention mask (`0.0` / ``-inf``).
+
+

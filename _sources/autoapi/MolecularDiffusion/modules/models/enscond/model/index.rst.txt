@@ -1,0 +1,187 @@
+MolecularDiffusion.modules.models.enscond.model
+===============================================
+
+.. py:module:: MolecularDiffusion.modules.models.enscond.model
+
+.. autoapi-nested-parse::
+
+   Core `EnsCondModel` module (`generator` + `encoder` + `integrator`).
+
+   Ported from upstream ``enscondflow/models/fm.py`` (MIT, commit
+   ``5d557afd61875182d30e4cdfb121951ad7c0fd1c``), stripped of Lightning and
+   ``torchmetrics`` wrappers so ``state_dict`` contains strictly ``generator.*``
+   (382 tensors) and ``encoder.*`` (242 tensors) matching ``enscond.ckpt`` 1:1.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.enscond.model.EnsCondModel
+
+
+Module Contents
+---------------
+
+.. py:class:: EnsCondModel(generator: MolecularDiffusion.modules.models.enscond.decoder.HybridGenerator, encoder: MolecularDiffusion.modules.models.enscond.encoder.FeatureEncoder, integrator: MolecularDiffusion.modules.models.enscond.integrator.Integrator, type_loss_weight: float = 0.3, bond_loss_weight: float = 5.0, cfg_freq: float = 0.9)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Encoder-decoder flow-matching model (`enscondflow/models/fm.py`).
+
+
+   .. py:method:: compute_loss(data: dict[str, torch.Tensor], predicted: dict[str, torch.Tensor], t: torch.Tensor) -> dict[str, torch.Tensor]
+
+      Time-weighted endpoint loss (`models/fm.py:551-602`).
+
+
+
+   .. py:method:: create_latents(features: dict[str, Any], pocket: dict[str, Any] | None = None, profile_cond: str = 'profile', drop_props: bool = False, training: bool = False) -> tuple[torch.Tensor | None, torch.Tensor | None, torch.Tensor]
+
+      Build cross-attention tokens + AdaLN latents (`fm.py:241-300`).
+
+
+
+   .. py:method:: encode_pocket(pocket: dict[str, Any], training: bool = False) -> torch.Tensor
+
+      Encode 6A heavy-atom protein pocket (`models/fm.py:227-240`).
+
+
+
+   .. py:method:: encode_profiles(features: dict[str, Any], mask_pharmas: bool = False, mask_shapes: bool = False, training: bool = False) -> tuple[torch.Tensor, torch.Tensor]
+
+      Encode ``features['profile']`` (`models/fm.py:157-210`).
+
+
+
+   .. py:method:: encode_properties(features: dict[str, Any], training: bool = False) -> torch.Tensor
+
+      Encode standardized ensemble properties (`models/fm.py:211-226`).
+
+
+
+   .. py:method:: forward(batch: dict[str, torch.Tensor], ada_latents: torch.Tensor, times: torch.Tensor, cond_latents: torch.Tensor | None = None, cond_mask: torch.Tensor | None = None, training: bool = False) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]
+
+      Run ``HybridGenerator`` forward (`models/fm.py:120-156`).
+
+
+
+   .. py:method:: generate(prior: dict[str, torch.Tensor], cond_tokens: torch.Tensor | None, cond_mask: torch.Tensor | None, ada_latents: torch.Tensor | None, n_steps: int, step_strategy: str = 'decay', cfg_gamma: float = 0.0, snapshot_every: int | None = None) -> dict[str, torch.Tensor] | tuple[dict[str, torch.Tensor], list[Any]]
+
+      Integrate flow from ``t=0`` prior to ``t=1`` (`fm.py:626`).
+
+
+
+   .. py:method:: generate_mols(generated: dict[str, torch.Tensor], sanitise: bool = True) -> list[Any]
+      :staticmethod:
+
+
+      Decode ``generated`` tensors into RDKit mols via ``MolBuilder``.
+
+
+
+   .. py:method:: generate_multi_cond(prior: dict[str, torch.Tensor], enc_cond_a: torch.Tensor | None, cond_a_mask: torch.Tensor | None, enc_cond_b: torch.Tensor | None, cond_b_mask: torch.Tensor | None, ada_latents: torch.Tensor, n_steps: int, step_strategy: str = 'decay', negate_b: bool = False, cfg_gamma: float = 1.0) -> dict[str, torch.Tensor]
+
+      Two-condition pos_pos (`0.5, 0.5`) or pos_neg (`1.5, -0.5`).
+
+
+
+   .. py:method:: generate_multi_latent(prior: dict[str, torch.Tensor], enc_on: torch.Tensor | None, mask_on: torch.Tensor | None, enc_offs: list[torch.Tensor | None], mask_offs: list[torch.Tensor | None], ada_latents: torch.Tensor, n_steps: int, step_strategy: str = 'decay', neg_weight: float = 0.5, reduce: str = 'mean', cfg_gamma: float = 1.0) -> dict[str, torch.Tensor]
+
+      Contrastive sampling from pre-encoded positive/negative latents.
+
+
+
+   .. py:method:: generate_multi_pocket(prior: dict[str, torch.Tensor], on_pocket: dict[str, Any], off_pockets: list[dict[str, Any]], ada_latents: torch.Tensor, n_steps: int, step_strategy: str = 'decay', neg_weight: float = 0.5, reduce: str = 'mean', cfg_gamma: float = 1.0) -> dict[str, torch.Tensor]
+
+      On-target pocket vs off-target pockets contrastive sampling.
+
+
+
+   .. py:method:: generate_multi_pos_neg(prior: dict[str, torch.Tensor], pos_latents: list[torch.Tensor | None], pos_masks: list[torch.Tensor | None], neg_latents: list[torch.Tensor | None], neg_masks: list[torch.Tensor | None], ada_latents: torch.Tensor, n_steps: int, step_strategy: str = 'decay', neg_weight: float = 0.5, reduce: str = 'mean', cfg_gamma: float = 1.0, pos_weights: list[float] | None = None) -> dict[str, torch.Tensor]
+
+      General K-positive + M-negative compositional sampler.
+
+
+
+   .. py:method:: init_params_() -> None
+
+      Xavier-uniform Linear weights + zero-init AdaLN output scales.
+
+
+
+   .. py:method:: null_ada_latents(batch_size: int, device: torch.device) -> torch.Tensor
+
+      Return ``[B, d_model]`` learned ``null_props`` (`fm.py:315`).
+
+
+
+   .. py:attribute:: bond_loss_weight
+
+
+   .. py:property:: cat_noise_level
+      :type: float
+
+
+      Seam S8 alias for ``self.integrator.cat_noise_level``.
+
+
+   .. py:property:: cat_strategy
+      :type: str
+
+
+      Seam S8 alias for ``self.integrator.cat_strategy``.
+
+
+   .. py:attribute:: cfg_freq
+
+
+   .. py:property:: coord_noise_std
+      :type: float
+
+
+      Seam S8 alias for ``self.integrator.coord_noise_std``.
+
+
+   .. py:attribute:: encoder
+
+
+   .. py:property:: fm_num_timesteps
+      :type: int
+
+
+      Seam S20 alias exposing ``self.integrator.steps``.
+
+
+   .. py:attribute:: generator
+
+
+   .. py:attribute:: integrator
+
+
+   .. py:attribute:: n_atom_names
+
+
+   .. py:attribute:: n_bond_types
+
+
+   .. py:property:: runtime_device
+      :type: torch.device
+
+
+      Return device of model parameters.
+
+
+   .. py:property:: step_size
+      :type: str
+
+
+      Seam S8 alias for ``self.integrator.step_size``.
+
+
+   .. py:attribute:: type_loss_weight
+
+
