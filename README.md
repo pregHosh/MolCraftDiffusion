@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./images/logo.png" alt="MolCraftDiffusion" width="460"/>
+  <img src="https://raw.githubusercontent.com/pregHosh/MolCraftDiffusion/main/images/logo.png" alt="MolCraftDiffusion" width="460"/>
 </p>
 
 <h3 align="center">Modular Platform for 3D Molecular Generation, Property Prediction &amp; Evaluation</h3>
@@ -39,7 +39,7 @@ Instead of maintaining a separate repository, data loader, and evaluation script
 - **Need agentic inverse design?** MolCraftDiffusion also powers **[Solitarius](https://chemrxiv.org/doi/full/10.26434/chemrxiv.15005834/v2)**.
 
 <p align="center">
-  <img src="./images/overview.png" alt="MolCraftDiffusion end-to-end platform architecture" width="960"/>
+  <img src="https://raw.githubusercontent.com/pregHosh/MolCraftDiffusion/main/images/overview.png" alt="MolCraftDiffusion end-to-end platform architecture" width="960"/>
 </p>
 
 ---
@@ -87,7 +87,7 @@ MolCraftDiff analyze metrics generated_molecules/
 ## Supported Domains & Architectures
 
 <p align="center">
-  <img src="./docs/asset/figures/platform_domains_banner.png" alt="Real 3D molecular structures across MolCraftDiffusion domains" width="960"/>
+  <img src="https://raw.githubusercontent.com/pregHosh/MolCraftDiffusion/main/docs/asset/figures/platform_domains_banner.png" alt="Real 3D molecular structures across MolCraftDiffusion domains" width="960"/>
 </p>
 
 | Domain | Highlighted Open-License Architectures (MIT / Apache-2.0 / CC-BY-4.0) | Conditioning / Output |
@@ -107,7 +107,7 @@ See the complete **[Architecture Catalogue](https://preghosh.github.io/MolCraftD
 ## Modular Platform Stack
 
 <p align="center">
-  <img src="./docs/asset/figures/modular_stack.png" alt="MolCraftDiffusion modular platform stack" width="960"/>
+  <img src="https://raw.githubusercontent.com/pregHosh/MolCraftDiffusion/main/docs/asset/figures/modular_stack.png" alt="MolCraftDiffusion modular platform stack" width="960"/>
 </p>
 
 Three native data representations (`data.data_type`) cover all molecular tasks without dropping chemical information:
@@ -154,7 +154,7 @@ pip install molcraftdiffusion[cpu] \
     --find-links https://data.pyg.org/whl/torch-2.6.0+cpu.html
 ```
 
-**Docker / Apptainer (HPC-friendly, includes `xtb` + `openbabel`):** see [`docker/Dockerfile`](docker/Dockerfile) and the [Container Setup Guide](https://preghosh.github.io/MolCraftDiffusion/installation.html#docker-apptainer-hpc).
+**Docker / Apptainer (HPC-friendly, includes `xtb` + `openbabel`):** see [`docker/Dockerfile`](https://github.com/pregHosh/MolCraftDiffusion/blob/main/docker/Dockerfile) and the [Container Setup Guide](https://preghosh.github.io/MolCraftDiffusion/installation.html#docker-apptainer-hpc).
 
 **macOS (Apple Silicon, MPS GPU):** from a clone, run `pip install -e '.[mac]' && pip install ./mac_shims`.
 
@@ -189,7 +189,7 @@ Visit the **[Online Documentation](https://preghosh.github.io/MolCraftDiffusion/
   - `05–07`: Generation Overview · Structure-Guided (Inpaint / Outpaint / SILVR) · Property-Directed (CFG / GG / Bandpass)
   - `08–11`: Property Prediction (`predict`/`eval-predict`) · Analysis & Evaluation (`optimize`/`metrics`/`dock`/`xtb-electronic`) · Generation Sweeps · Model Zoo & Multi-Architecture Workflows
 - **Workflows & Applications:** [Workflows](https://preghosh.github.io/MolCraftDiffusion/workflows/index.html) · [Applications](https://preghosh.github.io/MolCraftDiffusion/applications/index.html)
-- **Add Your Paper's Model:** Because models plug in via Hydra `_target_` configs without touching the core engine, contributing a new 3D architecture is a single self-contained PR. See **[CONTRIBUTING.md](CONTRIBUTING.md)**.
+- **Add Your Paper's Model:** Because models plug in via Hydra `_target_` configs without touching the core engine, contributing a new 3D architecture is a single self-contained PR. See **[CONTRIBUTING.md](https://github.com/pregHosh/MolCraftDiffusion/blob/main/CONTRIBUTING.md)**.
 
 ---
 
