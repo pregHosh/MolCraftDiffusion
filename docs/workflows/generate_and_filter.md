@@ -12,18 +12,12 @@ Use this workflow when:
 
 ## Conceptual Flow
 
-```text
-[Pre-trained diffusion model]
-            |
-            v
-   [Generate molecules]
-            |
-            v
-   [Analyse and filter]
-            |
-            v
-      [Candidate set]
-```
+:::{figure} ../asset/figures/wf_generate_and_filter.png
+:alt: Generate and filter baseline workflow
+:class: mc-figure
+
+Fastest baseline workflow: fetch a pretrained checkpoint, generate a broad 3D pool, filter with `analyze metrics`, and inspect the resulting candidate set.
+:::
 
 ## What This Gives You
 

@@ -1,134 +1,77 @@
 # Tutorials
 
-A hands-on walkthrough of MolCraftDiffusion, ordered as a learning path: **prepare data → train → generate → evaluate**. Each tutorial is self-contained, but they build on one another, so first-time users should follow them in order.
+Step-by-step walkthroughs covering every stage of MolCraftDiffusion — from preparing 3D datasets and training models to controlled generation, automated evaluation, and multi-architecture Model Zoo workflows.
 
-:::{tip}
-New here? Start with [Installation](../installation.md), then work through **Data Preparation → Training a Diffusion Model → Generation Overview**. The rest are optional deep-dives you can reach for when you need them.
-:::
+## Choose Your Starting Track
 
-## Start Here
-
-::::{grid} 1 1 1 1
+::::{grid} 1 3 3 3
 :gutter: 3
 
-:::{grid-item-card} Quickstart · Generate Your First Molecules
-:link: ../model_zoo/models
+:::{grid-item-card} Fastest Start: Model Zoo
+:link: 11_zoo_and_multi_arch
 :link-type: doc
+:class-card: mc-domain-card
 
-No data, no training. Fetch a pretrained model from the zoo and generate 3D
-molecules in three commands — then come back and train your own.
+Generate 3D molecules, pocket ligands, conformers, or transition states immediately with pretrained weights — zero training required.
++++
+{bdg-primary}`Tutorial 11`
 :::
 
-::::
-
-## 1 · Prepare
-
-::::{grid} 1 2 2 2
-:gutter: 3
-
-:::{grid-item-card} 0 · Data Preparation
+:::{grid-item-card} Core Training → Eval Path
 :link: 00_data_preparation
 :link-type: doc
+:class-card: mc-domain-card
 
-Compile raw `.xyz` files into ASE databases, featurise, augment, and wire them into the `DataModule`.
+Prepare an ASE `.db` (`pointcloud`, `pyg`, or `graph3d`), train a 3D model, sample molecules, and evaluate them.
++++
+{bdg-info}`00` → {bdg-info}`01` → {bdg-info}`05` → {bdg-info}`09`
 :::
 
-::::
-
-## 2 · Train
-
-::::{grid} 1 2 2 3
-:gutter: 3
-
-:::{grid-item-card} 1 · Diffusion Model
-:link: 01_training_diffusion
-:link-type: doc
-
-Train a 3D molecular diffusion model from scratch with the override-only config workflow.
-:::
-
-:::{grid-item-card} 2 · Regressor
-:link: 02_training_regressor
-:link-type: doc
-
-Train a property predictor — a standalone model and the basis for gradient guidance.
-:::
-
-:::{grid-item-card} 3 · Guidance Model
-:link: 03_training_guidance
-:link-type: doc
-
-Train a time-aware regressor on noisy data to steer generation towards target properties.
-:::
-
-:::{grid-item-card} 4 · Fine-Tuning
-:link: 04_finetuning
-:link-type: doc
-
-Adapt a pretrained model to a new chemical space, add conditions, or specialise for outpainting.
-:::
-
-::::
-
-## 3 · Generate
-
-::::{grid} 1 2 2 3
-:gutter: 3
-
-:::{grid-item-card} 5 · Generation Overview
-:link: 05_generation_overview
-:link-type: doc
-
-Unconditional sampling and the three generation modes at a glance.
-:::
-
-:::{grid-item-card} 6 · Structure-Guided
+:::{grid-item-card} Controlled Molecular Design
 :link: 06_structure_guided
 :link-type: doc
+:class-card: mc-domain-card
 
-Inpainting, outpainting and SILVR with 3D geometric constraints, plus a full parameter-tuning guide.
+Steer generation toward target scaffolds (Inpaint / Outpaint / SILVR), target properties (CFG / GG / Bandpass), and parameter sweeps.
++++
+{bdg-success}`06` · {bdg-success}`07` · {bdg-success}`10`
 :::
-
-:::{grid-item-card} 7 · Property-Directed
-:link: 07_property_directed
-:link-type: doc
-
-Steer generation with Classifier-Free Guidance, Gradient Guidance, or a hybrid of both.
-:::
-
 ::::
 
-## 4 · Evaluate & Scale
+---
 
-::::{grid} 1 2 2 3
-:gutter: 3
+## Complete Learning Path (00 → 11)
 
-:::{grid-item-card} 8 · Predict & Evaluate
-:link: 08_eval_predict
-:link-type: doc
+### Data, Training & Adaptation
 
-Predict properties for new molecules and benchmark a model against a labelled set.
-:::
+| # | Tutorial | What you will learn |
+| :---: | :--- | :--- |
+| **00** | [Data Preparation & Management](00_data_preparation.md) | Compile `.xyz`/`.npy` into ASE `.db`, import `graph3d` explicit-bond datasets, augment, and wire `pointcloud`/`pyg`/`graph3d` DataModules. |
+| **01** | [Training a Diffusion & Generative Model](01_training_diffusion.md) | Override-only Hydra workflow, `engine: lightning` vs `engine: original`, EMA, and swapping among 35+ architectures. |
+| **02** | [Training a Property Predictor](02_training_regressor.md) | Train scalar/multi-task 3D regressors (`regression`, `regression_esen`, `regression_equiformer`, `regression_mol3d`) and self-supervised `ssl3d_*` encoders. |
+| **03** | [Training a Guidance Model](03_training_guidance.md) | Train time-aware property predictors (`guidance`, `guidance_esen`) on noisy geometries for Gradient Guidance. |
+| **04** | [Fine-Tuning & Adaptation](04_finetuning.md) | Warm-start with `trainer.load_weights_from`, add conditioning, enable LoRA adapters, and fine-tune for scaffold outpainting. |
 
-:::{grid-item-card} 9 · Analyse
-:link: 09_analyze
-:link-type: doc
+### Generation & Steering
 
-Post-generation analysis: xTB optimisation, validity metrics, RMSD, electronic properties, featurisation.
-:::
+| # | Tutorial | What you will learn |
+| :---: | :--- | :--- |
+| **05** | [Generation Overview](05_generation_overview.md) | Unconditional sampling, DDPM/DDIM/Euler/Heun solvers, `.xyz`/`.sdf`/`.pdb` outputs, and the map of all `interference:` presets. |
+| **06** | [Structure-Guided Generation](06_structure_guided.md) | Scaffold inpainting, fragment outpainting (`gen_outpaint` / `gen_outpaintft`), and SILVR soft reference steering. |
+| **07** | [Property-Directed Generation](07_property_directed.md) | Classifier-Free Guidance (CFG), Gradient Guidance (GG), hybrid CFG+GG, and Bandpass CFG. |
 
-:::{grid-item-card} 10 · Generation Sweeps
-:link: 10_generation_sweeps
-:link-type: doc
+### Evaluation, Sweeps & Multi-Architecture Workflows
 
-Grid and Bayesian sweeps over controlled-generation parameters with automatic metric collection.
-:::
-
-::::
+| # | Tutorial | What you will learn |
+| :---: | :--- | :--- |
+| **08** | [Prediction & Evaluation Modes](08_eval_predict.md) | Batch property inference (`predict`) and ground-truth benchmarking (`eval-predict`) with parity plots. |
+| **09** | [Analysis & Evaluation Suite](09_analyze.md) | `optimize` (xTB), `metrics` (validity / PoseBusters / conformer / SBDD), `dock` (Vina), `bias`, `xyz2mol`, `xtb-electronic`, and `featurize`. |
+| **10** | [Generation Parameter Sweeps](10_generation_sweeps.md) | Automated grid and Bayesian sweeps over guidance weights and sampling settings with resumable metric collection. |
+| **11** | [Model Zoo & Multi-Architecture Workflows](11_zoo_and_multi_arch.md) | Run pretrained `graph3d`, SBDD, ShEPhERD 2, conformer, transition-state, spectra, and synthesizable generators in one CLI. |
 
 ```{toctree}
-:hidden:
 :maxdepth: 1
+:hidden:
 
 00_data_preparation
 01_training_diffusion
@@ -141,4 +84,5 @@ Grid and Bayesian sweeps over controlled-generation parameters with automatic me
 08_eval_predict
 09_analyze
 10_generation_sweeps
+11_zoo_and_multi_arch
 ```

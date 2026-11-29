@@ -1,15 +1,19 @@
 # Configuration file for the Sphinx documentation builder.
 import os
 import sys
+from importlib import metadata as _metadata
 
 # Make the package importable for autoapi
 sys.path.insert(0, os.path.abspath("../src"))
 
 # -- Project information -------------------------------------------------------
 project = "MolCraftDiffusion"
-copyright = "2025, pregHosh"
+copyright = "2025-2026, pregHosh"
 author = "pregHosh"
-release = "1.7.0"
+try:
+    release = _metadata.version("molcraftdiffusion")
+except _metadata.PackageNotFoundError:
+    release = "1.7.0"
 
 # -- General configuration -----------------------------------------------------
 user_docs_only = os.environ.get("MOLCRAFT_DOCS_USER_ONLY") == "1"
@@ -32,8 +36,10 @@ if not user_docs_only:
 myst_enable_extensions = [
     "colon_fence",
     "deflist",
+    "dollarmath",
     "tasklist",
 ]
+myst_heading_anchors = 3
 
 # autoapi: point at the src layout
 autoapi_dirs = ["../src/MolecularDiffusion"]
@@ -58,13 +64,16 @@ source_suffix = {
 }
 
 templates_path = ["_templates"]
-exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
+exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "drug_design/**"]
 if user_docs_only:
     exclude_patterns.extend(
         [
             "api.md",
             "autoapi/**",
             "adding_new_models.md",
+            "eval_protocols.md",
+            "platform_index.md",
+            "agentic_systems_spec/**",
             "model_integrations/**",
             # Same class of file as model_integrations above: per-model working
             # ledgers, not user docs. They are in no toctree, so without this
@@ -93,8 +102,8 @@ html_css_files = ["custom.css"]
 html_extra_path = ["google093a72c24f91da74.html"]
 
 html_meta = {
-    "description": "MolCraftDiffusion is a unified platform for diverse 3D molecular generation workflows in computational chemistry.",
-    "keywords": "MolCraftDiffusion, 3D molecular generation, molecular generation, molecular design, diffusion models, flow matching, computational chemistry, generative AI chemistry, drug design, drug discovery, cheminformatics",
+    "description": "MolCraftDiffusion is a modular platform for 3D molecular generation, property prediction, and evaluation across 35+ architectures.",
+    "keywords": "MolCraftDiffusion, 3D molecular generation, molecular design, diffusion models, flow matching, structure-based drug design, transition states, conformer generation, computational chemistry, cheminformatics",
 }
 
 # Link checking is part of documentation CI. Avoid anchor checks because many
@@ -130,14 +139,22 @@ html_theme_options = {
     "source_branch": "main",
     "source_directory": "docs/",
     "light_css_variables": {
-        "color-brand-primary": "#4A90D9",
-        "color-brand-content": "#4A90D9",
-        "font-stack": "Inter, sans-serif",
-        "font-stack--monospace": "JetBrains Mono, monospace",
+        "color-brand-primary": "#3A94D8",
+        "color-brand-content": "#2E7DB8",
+        "color-admonition-title--note": "#3A94D8",
+        "color-admonition-title-background--note": "rgba(58, 148, 216, 0.12)",
+        "color-admonition-title--tip": "#1F9D7A",
+        "color-admonition-title-background--tip": "rgba(31, 157, 122, 0.12)",
+        "font-stack": "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+        "font-stack--monospace": "'JetBrains Mono', 'Fira Code', ui-monospace, monospace",
     },
     "dark_css_variables": {
-        "color-brand-primary": "#6BAAD9",
-        "color-brand-content": "#6BAAD9",
+        "color-brand-primary": "#6BB6EB",
+        "color-brand-content": "#7CC0EE",
+        "color-admonition-title--note": "#6BB6EB",
+        "color-admonition-title-background--note": "rgba(107, 182, 235, 0.14)",
+        "color-admonition-title--tip": "#4AC4A0",
+        "color-admonition-title-background--tip": "rgba(74, 196, 160, 0.14)",
     },
     "footer_icons": [
         {

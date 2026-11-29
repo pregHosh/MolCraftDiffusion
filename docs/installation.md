@@ -197,7 +197,7 @@ to point to the repo root when running from a different working directory.
 MolCraftDiff --help
 ```
 
-You should see a list of all available commands: `train`, `generate`, `generate-sweep`, `predict`, `eval-predict`, `analyze`, `data`.
+You should see a list of all available commands: `train`, `generate`, `generate-sweep`, `predict`, `eval-predict`, `analyze`, `data`, `zoo`.
 
 ## Pre-trained models
 

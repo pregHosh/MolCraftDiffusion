@@ -20,20 +20,12 @@ In the MolCraftDiffusion paper, this idea is used to explore variants around a r
 
 ## Conceptual Workflow
 
-```text
-[Reference XYZ structure]
-          |
-          v
-[Select atoms to regenerate]
-          |
-          v
-  [Inpainting: fix scaffold,
-   redraw selected region]
-          |
-          v
-[Compare variants: diversity,
- validity, downstream properties]
-```
+:::{figure} ../asset/figures/wf_local_chemical_space.png
+:alt: Local chemical space exploration workflow via 3D inpainting
+:class: mc-figure
+
+Local exploration with inpainting: fix a validated 3D scaffold (blue), mask the target substituent indices (`mask_node_index`), redraw variants in 3D (coral), and compare diversity, validity, and properties.
+:::
 
 The key idea is not to search all of chemical space. Instead, you **stay near a known structure** and deliberately vary only the region that matters for your design question.
 

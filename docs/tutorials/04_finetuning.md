@@ -1,49 +1,52 @@
-# Tutorial 4: Fine-Tuning a Diffusion Model
+# Tutorial 4: Fine-Tuning & Adaptation
 
-> **Prerequisites:** [Tutorial 1 — Training a Diffusion Model](01_training_diffusion.md) · **You'll learn:** adapting a pretrained model to new data, adding conditions, or specialising for outpainting · **Next:** [Tutorial 5 — Generation Overview](05_generation_overview.md)
+> **Prerequisites:** [Tutorial 1 — Training a Diffusion Model](01_training_diffusion.md) · **You'll learn:** loading pretrained weights safely (`trainer.load_weights_from`), adding conditions with adapters/FiLM, parameter-efficient LoRA fine-tuning, and specialising for outpainting · **Next:** [Tutorial 5 — Generation Overview](05_generation_overview.md)
 
 ## At a Glance
 
 | | |
 | :--- | :--- |
-| **Objective** | Adapt a compatible pretrained checkpoint to new data or conditioning. |
-| **You need** | A base checkpoint, its original architecture settings, and a target dataset. |
+| **Objective** | Adapt a pretrained checkpoint to a new chemical domain, new property conditions, or a fixed scaffold. |
+| **You need** | A base checkpoint (`.ckpt` or `.pkl`), its matching architecture settings, and a target dataset. |
 | **Main command** | `MolCraftDiff train finetune_add_condition.yaml` |
-| **Success looks like** | The checkpoint loads without architecture mismatches and a new versioned run is created. |
+| **Success looks like** | Pretrained weights load cleanly (only newly added condition/adapter layers initialise fresh) and validation loss improves. |
 
-Fine-tuning adapts a pre-trained model to a specific chemical space or teaches it new capabilities, like conditional generation.
-
-**This tutorial assumes you are familiar with the override-only configuration workflow from [Tutorial 1](01_training_diffusion.md).**
-
-:::{warning}
-**Architecture must match exactly.** The model architecture in your config (`hidden_size`, `num_layers`, attention heads, etc.) must be identical to the checkpoint you are loading. A mismatch causes a hard failure at checkpoint load time — not during training. Always start from the `diffusion_pretrained` task template when fine-tuning one of the provided pretrained models, and do not change model-size parameters between runs.
-:::
-
-## Core Fine-Tuning Principles
-
-1.  **Matching Architecture is Critical**: Your config file's model architecture (`hidden_size`, `num_layers`, etc.) **must exactly match** the pre-trained checkpoint, or loading will fail. Use the `diffusion_pretrained` task template when adapting our provided models.
-2.  **Use a Low Learning Rate**: The model is already trained; you only need small adjustments. Start with a learning rate around `1e-5` to `2e-5`.
-3.  **Unique Dataset Names**: Always use a unique `data.dataset_name` so you don't corrupt the cached `.pt` files from your broader pre-training runs.
-
-Fine-tuning is activated by a single parameter: `tasks.chkpt_path`. 
-
-Below are three common scenarios.
+Fine-tuning adapts a pretrained model to a new chemical space, teaches an unconditional model to respond to property conditions, or specialises it for scaffold outpainting — using a fraction of the compute required to train from scratch.
 
 ---
 
-### Scenario 1: Continue Training on a New Dataset
+## How Checkpoints Are Loaded (Important!)
 
-**Goal:** To adapt a general, pre-trained model to a new, more specific dataset.
+Use the right config key for your intent:
 
-**Configuration:** This is the simplest case. You load the pre-trained model and point the trainer to your new data.
+| Config key | Checkpoint formats | Behaviour | When to use |
+| :--- | :--- | :--- | :--- |
+| **`trainer.load_weights_from`** *(recommended)* | Lightning `.ckpt` **and** legacy `.pkl` | Loads model weights only (fresh optimizer/scheduler/epoch counter), automatically expands input layers when adding new conditions (`adjust_state_dict`), and preserves your new dataset's `node_dist_model` / `prop_dist_model` / `reference_freeze_mode`. | **All fine-tuning** (new dataset, adding conditions, outpainting, LoRA). |
+| **`trainer.resume_from_checkpoint`** | Lightning `.ckpt` or legacy `.pkl` | Restores weights, optimizer state, LR scheduler, and epoch/step counter verbatim. | Resuming an interrupted training run on the **same** task and dataset. |
+| `tasks.chkpt_path` *(legacy)* | Legacy `Engine` `.pkl` **only** | Raises a `KeyError` on Lightning `.ckpt` files. Prefer `trainer.load_weights_from`. | Legacy original-engine configs only. |
 
-**Example `finetune_new_data.yaml`:**
+:::{warning}
+**Backbone architecture must match.** Core backbone dimensions (`hidden_size`, `num_layers`, `attention`, `data.atom_vocab`, `data.node_feature_choice`) must match the pretrained checkpoint you load. Use `tasks: diffusion` (with the matching `hidden_size` / `num_layers`) rather than the older `diffusion_pretrained` template when using newer adapter, FiLM, or LoRA keys.
+:::
+
+**Three rules of thumb:**
+1. **Use a low learning rate** — start around `1e-5` to `2e-5` for full fine-tuning (or higher `trainer.lora_lr` / `tasks.adapter_lr` when training only new layers).
+2. **Use a unique `data.dataset_name`** so you never reuse or overwrite a pretraining `.pt` cache.
+3. **Validate frequently** — fine-tuning can overfit quickly on small datasets.
+
+---
+
+## Scenario 1: Domain Adaptation on a New Dataset
+
+Adapt a general pretrained model to a narrower chemical space:
 
 ```yaml
+# finetune_new_data.yaml
 defaults:
-  - data: my_new_dataset # Use your new dataset configuration
-  - tasks: diffusion_pretrained
-  - logger: wandb
+  - data: mol_dataset
+  - tasks: diffusion
+  - engine: lightning
+  - logger: default
   - trainer: default
   - _self_
 
@@ -52,48 +55,46 @@ seed: 42
 
 trainer:
   output_path: "training_outputs/finetuned_new_data"
-  num_epochs: 50 # Fine-tuning often requires fewer epochs
-  lr: 1e-5       # Use a very small learning rate
+  load_weights_from: "path/to/pretrained_model.ckpt"   # works for .ckpt and .pkl
+  num_epochs: 50
+  lr: 1e-5
+
+data:
+  ase_db_path: "data/my_domain.db"
+  dataset_name: "my_domain_ft"
+  atom_vocab: [H, C, N, O, F]
+  batch_size: 64
 
 tasks:
-  # CRITICAL: Path to the pre-trained model to start from
-  chkpt_path: "path/to/downloaded_model.ckpt"
+  # Must match the pretrained checkpoint's backbone
+  hidden_size: 256
+  num_layers: 9
 ```
 
 ---
 
-### Scenario 2: Fine-Tune to Add a Condition
+## Scenario 2: Fine-Tune to Add Property Conditions (CFG-Ready)
 
-**Goal:** To teach a pre-trained unconditional model to generate molecules based on specific properties (e.g., for conditional generation or CFG).
-
-**Configuration:** You load the unconditional model but provide it with conditional data and settings during fine-tuning.
-
-**Key Parameters for Adding a Condition:**
+Teach an unconditional model to generate molecules conditioned on properties. `trainer.load_weights_from` automatically expands the input projection when `condition_names` grows, leaving pretrained backbone weights intact.
 
 | Parameter | Example | Description |
 | :--- | :--- | :--- |
-| `tasks.condition_names`| `["S1_exc", "T1_exc"]` | A list of property names from your dataset that the model should learn to associate with the molecules. |
-| `tasks.context_mask_rate`| `0.1` | The probability of hiding the condition during training. A value greater than 0 is required to enable Classifier-Free Guidance (CFG) during generation. A common value is 0.1 (10% of the time). |
-| `tasks.mask_value`| `[0, 0]` | The value to use when a condition is masked. This should be a list with the same length as `condition_names`. Typically, this is `0` or the mean value of the property in the dataset. |
-| `tasks.normalize_condition` | `"maxmin"` | The method used to normalise conditional properties. Options are: `"maxmin"` (scales to [-1, 1]), `"mad"` (mean absolute deviation), `"value_N"` (divides by a specific value N, e.g. `value_10`), or `null` for no normalisation. Default: `value_10`. |
-
-**Concatenation vs. Adapter Conditioning:**
-
-By default, the model injects conditional properties by naively **concatenating** them to the input node features. 
-Alternatively, you can use **Adapters** (MLP networks) to project the conditions into the model's hidden dimension before adding them to the node features. This can be more expressive.
-To use an adapter for a specific condition, list its name in `tasks.adapter_conditions`.
-
-| Parameter | Example | Description |
-| :--- | :--- | :--- |
-| `tasks.adapter_conditions`| `["S1_exc"]` | A list of condition names (must be a subset of `condition_names`) that should be routed through Adapter MLPs instead of being concatenated. |
-
-**Example `finetune_add_condition.yaml`:**
+| `tasks.condition_names` | `["S1_exc", "T1_exc"]` | Property columns to condition on. |
+| `tasks.context_mask_rate` | `0.1` | Probability of dropping conditions during training (`> 0` enables CFG at generation time). |
+| `tasks.mask_value` | `[0, 0]` | Masked placeholder value per condition (same length as `condition_names`). |
+| `tasks.normalize_condition` | `"maxmin"` | Scaling: `"maxmin"` (`[-1, 1]`), `"mad"`, `"value_N"` (default `value_10`), or `null`. |
+| `tasks.adapter_conditions` | `["S1_exc"]` | Subset of `condition_names` routed through dedicated MLP adapters instead of raw concatenation. |
+| `tasks.adapter_zero_init` | `true` | Zero-initialises adapter output projections so fine-tuning starts identically to the pretrained model. |
+| `tasks.adapter_lr` | `1e-4` | Separate (higher) learning rate for adapter parameters while the backbone moves slowly. |
+| `tasks.film_conditions` | `["T1_exc"]` | Optional subset of `condition_names` injected via FiLM scale/shift modulation. |
 
 ```yaml
+# finetune_add_condition.yaml
 defaults:
-  - data: my_conditional_dataset # A dataset with property labels
-  - tasks: diffusion_pretrained
-  - logger: wandb
+  - data: mol_dataset
+  - tasks: diffusion
+  - engine: lightning
+  - logger: default
   - trainer: default
   - _self_
 
@@ -102,45 +103,76 @@ seed: 42
 
 trainer:
   output_path: "training_outputs/finetuned_cfg_model"
+  load_weights_from: "path/to/pretrained_unconditional.ckpt"
   num_epochs: 50
   lr: 1e-5
 
-tasks:
-  # CRITICAL: Path to the pre-trained unconditional model
-  chkpt_path: "path/to/downloaded_unconditional_model.ckpt"
+data:
+  ase_db_path: "data/my_conditional.db"
+  dataset_name: "my_conditional_ft"
+  atom_vocab: [H, C, N, O, F]
+  batch_size: 64
 
-  # KEY CHANGE: Add the conditions to learn
+tasks:
+  hidden_size: 256
+  num_layers: 9
   condition_names: ["S1_exc", "T1_exc"]
-  adapter_conditions: ["S1_exc"] # Process S1_exc through an adapter, T1_exc is concatenated
-  context_mask_rate: 0.1 # Make it CFG-ready
-  normalize_condition: value_10
+  adapter_conditions: ["S1_exc"]
+  adapter_zero_init: true
+  adapter_lr: 1e-4
+  context_mask_rate: 0.1
+  mask_value: [0, 0]
+  normalize_condition: "value_10"
 ```
 
 ---
 
-### Scenario 3: Fine-Tune for Outpainting
+## Scenario 3: Parameter-Efficient LoRA Fine-Tuning
 
-**Goal:** To specialise a model to become an expert at "growing" new functional groups from a common scaffold.
+Instead of updating every weight in the backbone, attach low-rank **LoRA** adapters (`modules/layers/lora.py`) to EGCL linear layers — reducing memory and preventing catastrophic forgetting on small datasets:
 
-**Configuration:** You load a pre-trained model and fine-tune it on a dataset of molecules, telling it which atoms belong to the core scaffold.
+```yaml
+trainer:
+  load_weights_from: "path/to/pretrained_model.ckpt"
+  lr: 1e-5
+  lora_lr: 1e-4        # Decoupled learning rate for LoRA parameters
 
-**Key Parameter for Outpainting:**
+tasks:
+  use_lora: true
+  lora_rank: 8
+  lora_alpha: 16.0
+  lora_dropout: 0.05
+```
+
+---
+
+## Scenario 4: Fine-Tune for Scaffold Outpainting
+
+Specialise a model to grow substituents from a shared molecular core by freezing the scaffold atoms during training:
+
+:::{figure} ../asset/geom_target_gen.png
+:alt: Direct outpainting vs fine-tuned adapted outpainting on a 3D molecular core
+:class: mc-figure
+
+Direct outpainting from a general pretrained model compared against scaffold-adapted fine-tuning (`tasks.reference_indices`), specialising substituent growth around a fixed 3D core.
+:::
 
 | Parameter | Example | Description |
 | :--- | :--- | :--- |
-| `tasks.reference_indices` | `[0, 1, 2, 3, 4, 5]` | A list of 0-indexed atom indices that define the common scaffold (the "core") of the molecules in your dataset. These atoms will be treated as the fixed part of the molecule during training. |
+| `tasks.reference_indices` | `[0, 1, 2, 3, 4, 5]` | 0-indexed atom positions defining the common scaffold across every training molecule. |
+| `tasks.reference_freeze_mode` | `"all"` | Freeze both coordinates and atom features (`"all"`) or only atom features (`"features_only"`). |
 
 :::{important}
-**Data preprocessing.** For this fine-tuning scenario to work correctly, you **must** preprocess your dataset to ensure that the core atom indices are consistent across all molecules. For example, if your scaffold is a benzene ring, the atoms of the ring should have the same indices (e.g., 0 through 5) in every molecule's coordinate file in your training set.
+**Align and number the scaffold first.** Every molecule in the training database must place the core scaffold at the exact same atom indices (e.g. `0..5`) and in a consistent 3D frame before training.
 :::
 
-**Example `finetune_outpainting.yaml`:**
-
 ```yaml
+# finetune_outpainting.yaml
 defaults:
-  - data: my_scaffold_dataset # A dataset of molecules with the same core
-  - tasks: diffusion_pretrained
-  - logger: wandb
+  - data: mol_dataset
+  - tasks: diffusion
+  - engine: lightning
+  - logger: default
   - trainer: default
   - _self_
 
@@ -148,33 +180,38 @@ name: "finetune_for_outpainting"
 seed: 42
 
 trainer:
-  output_path: "training_outputs/finetuned_outpainting_model"
-  num_epochs: 25 # This can be a very short fine-tuning task
+  output_path: "training_outputs/finetuned_outpainting"
+  load_weights_from: "path/to/pretrained_model.ckpt"
+  num_epochs: 25
   lr: 2e-5
 
-tasks:
-  # CRITICAL: Path to a pre-trained model
-  chkpt_path: "path/to/downloaded_model.ckpt"
+data:
+  ase_db_path: "data/my_aligned_scaffold.db"
+  dataset_name: "my_scaffold_ft"
+  atom_vocab: [H, C, N, O, F]
+  batch_size: 64
 
-  # KEY CHANGE: Define the scaffold atoms
-  reference_indices: [0, 1, 2, 3, 4, 5] # The indices of the core atoms
+tasks:
+  hidden_size: 256
+  num_layers: 9
+  reference_indices: [0, 1, 2, 3, 4, 5]
+  reference_freeze_mode: "all"
 ```
 
-### Run Your Fine-Tuning Job
+---
 
-For any of these scenarios, you launch the training with the same `MolCraftDiff train` command, pointing to your experiment config file:
+## Run Your Fine-Tuning Job
 
 ```bash
-# Example for Scenario 2
 MolCraftDiff train finetune_add_condition.yaml
 ```
 
 ## Verify the Result
 
-The run should report that pretrained weights were loaded before optimisation begins. Inspect any missing or newly initialised parameter warnings: newly added conditioning channels may be expected, but unrelated missing backbone weights are not.
+Confirm in the startup log that `trainer.load_weights_from` loaded the pretrained backbone before epoch 0 begins. Newly initialised keys are expected only for newly added condition projections, adapters, or LoRA weights — unexpected missing backbone keys indicate a config mismatch.
 
 ## Troubleshooting
 
-- A tensor-size mismatch means the configured architecture differs from the checkpoint architecture.
-- If old data appears after changing datasets, use a unique `data.dataset_name` to avoid reusing the previous processed cache.
-- If fine-tuning quickly destroys sample quality, reduce the learning rate and validate more frequently.
+- **`KeyError: Checkpoint missing both 'ema_model' and 'model'`:** You passed a Lightning `.ckpt` file to legacy `tasks.chkpt_path` — move it to `trainer.load_weights_from`.
+- **Tensor-size mismatch:** Check `tasks.hidden_size`, `tasks.num_layers`, `data.atom_vocab`, and `data.node_feature_choice` against the pretrained checkpoint's saved config.
+- **Sample quality degrades rapidly:** Lower `trainer.lr`, enable `tasks.adapter_zero_init: true` or LoRA (`tasks.use_lora: true`), and validate more frequently.

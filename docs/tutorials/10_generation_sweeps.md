@@ -1,6 +1,6 @@
 # Tutorial 10: Generation Parameter Sweeps
 
-> **Prerequisites:** [Tutorial 6 — Structure-Guided](06_structure_guided.md) / [Tutorial 7 — Property-Directed](07_property_directed.md) · **You'll learn:** automating grid and Bayesian sweeps over controlled-generation parameters with automatic metric collection · **Next:** [Workflows](../workflows/index.md)
+> **Prerequisites:** [Tutorial 6 — Structure-Guided](06_structure_guided.md) / [Tutorial 7 — Property-Directed](07_property_directed.md) · **You'll learn:** automating grid and Bayesian sweeps over controlled-generation parameters with automatic metric collection · **Next:** [Tutorial 11 — Model Zoo & Multi-Architecture Workflows](11_zoo_and_multi_arch.md)
 
 ## At a Glance
 
@@ -97,7 +97,7 @@ name: example_sweep
 
 `base_config` is the normal generation YAML you would pass to `MolCraftDiff generate`.
 
-`eval_script` is a shell workflow that receives the run output directory as its only argument:
+`eval_script` is a shell script path — or a **list of scripts** run sequentially (`sweep_eval_0.log`, `sweep_eval_1.log`, ...) — where each script receives the run output directory as `$1`:
 
 ```bash
 bash scripts/eval_workflow.sh sweep_results/example_sweep/<run_name>
@@ -109,7 +109,10 @@ bash scripts/eval_workflow.sh sweep_results/example_sweep/<run_name>
 sweep_results/example_sweep/
 ├── sweep_config.yaml
 ├── summary.csv
+├── summary.md
 └── example_sweep_<parameter_tag>/
+    ├── sweep_gen.log
+    └── sweep_eval.log
 ```
 
 Each run directory is also passed to generation as:
@@ -179,12 +182,14 @@ Later overrides win if the same Hydra key appears more than once.
 
 ## 5. Controlled Generation Parameters to Sweep
 
+For brevity, the mode snippets below show only `base_config` and `parameters` / `list_parameters` — remember to include `eval_script` and `sweep_dir` in every complete sweep file.
+
 ### Inpainting
 
 For inpainting, sweep the parameters that control how much of the masked region changes and how strongly it is constrained:
 
 ```yaml
-base_config: configs/my_inpaint.yaml
+base_config: my_inpaint.yaml   # your inpainting generation config (Tutorial 6)
 
 parameters:
   interference.condition_configs.inpaint_cfgs.denoising_strength: [0.4, 0.6, 0.8, 1.0]
@@ -200,7 +205,7 @@ Use this when you want to find the best balance between scaffold retention and n
 For outpainting, sweep seed placement and denoising length:
 
 ```yaml
-base_config: configs/my_outpaint.yaml
+base_config: my_outpaint.yaml  # your outpainting generation config (Tutorial 6)
 
 parameters:
   interference.condition_configs.outpaint_cfgs.t_start: [0.55, 0.75, 0.95]
@@ -328,16 +333,27 @@ mean_eff_dihedral:
   round: 3
 ```
 
-:::{important}
-If `collect` is omitted, the sweep uses built-in defaults for:
+You can also use the compact string shorthand `"column_name"` (defaults to `mean`) or `"column_name:agg"`:
 
+```yaml
+collect:
+  - path: custom_metrics.csv
+    metrics:
+      mean_custom_score: "score:mean"
+      n_custom_pass: "passed:sum"
+```
+
+:::{important}
+If `collect` is omitted, the sweep automatically collects metrics from:
+
+- Any `*_summary.json` written by `MolCraftDiff analyze metrics` (`validity`, `validity_geom`, `validity_connected`, `fully_connected`, `atom_stability`, `uniqueness`, `novelty`, `diversity`, `n_failed`)
 - `optimized_xyz/merged_hits.csv`
 - `postbuster_metrics.csv`
 - `xyz_analysis.csv`
 - `scscore_results.csv`
 - `u.csv`
 
-If `collect` is present, it replaces the built-in defaults. Include every metric you want in `summary.csv`.
+If `collect` is present, it replaces the built-in CSV defaults. Include every CSV metric you want in `summary.csv`.
 :::
 
 ---
@@ -350,11 +366,14 @@ Grid search evaluates combinations in deterministic order. Bayesian search choos
 search:
   method: bayesian
   include_base_config: true
+  early_fail_batches: 3       # optional: abort trial after N consecutive failed batches
   objective:
     metric: hit_rate_both
     mode: max
+    failed_value: 0.0         # fallback score for failed trials (0.0 for max, 1e12 for min)
   bayesian:
-    n_initial: 3
+    sampler: gp               # 'gp' (default, needs optuna>=3.6) or 'tpe'
+    n_initial: 5              # default: 5 random initial trials before fitting surrogate
     random_state: 0
 ```
 

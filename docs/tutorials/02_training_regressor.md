@@ -1,85 +1,83 @@
-# Tutorial 2: Training a Regressor Model
+# Tutorial 2: Training a Property Predictor (Regressor / Classifier)
 
-> **Prerequisites:** [Tutorial 1 — Training a Diffusion Model](01_training_diffusion.md) · **You'll learn:** training a property-prediction model (standalone or as a guidance backbone) · **Next:** [Tutorial 3 — Training a Guidance Model](03_training_guidance.md)
+> **Prerequisites:** [Tutorial 1 — Training a Diffusion Model](01_training_diffusion.md) · **You'll learn:** training a scalar or multi-task 3D property predictor (`regression`, `regression_esen`, `regression_equiformer`, `regression_mol3d`) and self-supervised `ssl3d_*` pretraining · **Next:** [Tutorial 3 — Training a Guidance Model](03_training_guidance.md)
 
 ## At a Glance
 
 | | |
 | :--- | :--- |
-| **Objective** | Train a model to predict one or more molecular properties. |
-| **You need** | A labelled ASE database and the property-column names. |
+| **Objective** | Train a 3D graph model to predict one or more scalar molecular properties (regression or classification). |
+| **You need** | A labelled ASE database (or CSV+XYZ dataset) and the target property names. |
 | **Main command** | `MolCraftDiff train my_regressor_run.yaml` |
-| **Success looks like** | Validation metrics and regressor checkpoints appear under `trainer.output_path`. |
+| **Success looks like** | Validation metrics improve and checkpoints appear under `trainer.output_path`. |
 
-This tutorial explains how to train a model to predict specific molecular properties (e.g., energy, solubility). This regressor model can be used as a standalone predictor or, more powerfully, as a guidance model to steer molecule generation towards desired property values (as we will see in Tutorial 07).
+This tutorial shows how to train a standalone 3D property predictor using `tasks: regression` (EGCL backbone), `tasks: regression_esen` (eSEN), `tasks: regression_equiformer` (Equiformer), or `tasks: regression_mol3d` (Mol3D). For clean-structure screening use `MolCraftDiff predict` and `MolCraftDiff eval-predict` ([Tutorial 8](08_eval_predict.md)); for steering a diffusion sampler at noisy timesteps, train a time-aware guidance model instead ([Tutorial 3](03_training_guidance.md)).
+
+:::{tip}
+**Need self-supervised 3D representations?** Pretrain an equivariant encoder with `tasks: ssl3d_egcl`, `ssl3d_egt`, `ssl3d_esen`, or `ssl3d_equiformer`, then fine-tune or extract embeddings with `MolCraftDiff analyze featurize` ([Tutorial 9](09_analyze.md)).
+:::
+
+---
 
 ## Configuration
 
-We use the exact same override-only configuration workflow introduced in **[Tutorial 1: Training a Diffusion Model](01_training_diffusion.md)**, but we load the `regression` templates via the `defaults` list.
+Load `tasks: regression` and `trainer: regression` via Hydra `defaults:`:
 
 ```yaml
-# Inside my_regressor_run.yaml
 defaults:
   - data: mol_dataset
-  - tasks: regression      # Use the regression task configuration
-  - logger: wandb
-  - trainer: regression    # Use the regression-specific trainer settings
+  - tasks: regression      # EGCL backbone (or: tasks: regression_esen)
+  - engine: lightning      # or: engine: original
+  - logger: default        # or: logger: wandb
+  - trainer: regression
   - _self_
 ```
 
-## Key Parameters for Regression
+## Key Parameters
 
-Below are the key parameters and recommended settings to override when training a regression model.
-
-| Parameter | Example Override | Description |
-| :--- | :--- | :--- |
-| `trainer.output_path` | `trainer: {output_path: "results/my_regressor"}` | **CRITICAL:** Where your trained regressor model is saved. |
-| `data.ase_db_path` | `data: {ase_db_path: "data/my_dataset.db"}` | Path to your compiled ASE database containing molecular properties. |
-
-*(Note: Ensure you have prepared your database as described in [Tutorial 0: Data Preparation & Management](00_data_preparation.md).)*
-
-### Data Settings
+### Essential Paths & Data Settings
 
 | Parameter | Example Override | Notes / Recommendations |
 | :--- | :--- | :--- |
-| `data.batch_size` | `data: {batch_size: 128}` | A larger batch size can often be used for this task. |
-| `data.data_type` | `data: {data_type: "pyg"}` | **CRITICAL:** For regression and guidance tasks, the data type must be set to `pyg`. |
+| `trainer.output_path` | `"training_outputs/my_regressor"` | **Required:** Where checkpoints and logs are saved. |
+| `data.ase_db_path` | `"data/my_dataset.db"` | Compiled ASE database containing target properties (see [Tutorial 0](00_data_preparation.md)). |
+| `data.dataset_name` | `"my_regressor_pyg"` | Unique cache identifier so `pyg` caches do not collide with `pointcloud` caches. |
+| `data.data_type` | `"pyg"` | **Required:** `regression` and `regression_esen` operate on PyG spatial graphs (`pyg`). |
+| `data.batch_size` | `128` | Larger batch sizes generally train smoothly for property prediction. |
 
-### Regression Task Hyperparameters
-
-| Parameter | Example Override | Notes / Recommendations |
-| :--- | :--- | :--- |
-| `tasks.task_learn` | `tasks: {task_learn: ["S1_exc"]}` | **CRITICAL:** Tell the model which property from your dataset to predict. |
-| `tasks.hidden_size` | `tasks: {hidden_size: 512}` | Regressors often benefit from being wider than diffusion models. `512` is a good starting point. |
-| `tasks.act_fn` | `tasks: {act_fn: {_target_: torch.nn.ReLU}}` | `ReLU` is a common and effective activation function for regression tasks. |
-| `tasks.num_layers` | `tasks: {num_layers: 1}` | For property prediction, it is preferred to have just one block of EGCL. |
-| `tasks.num_sublayers`| `tasks: {num_sublayers: 4}` | Inside the single EGCL block, use multiple sublayers for a deeper model. |
-
-### Trainer Settings for Regression
+### Task Hyperparameters
 
 | Parameter | Example Override | Notes / Recommendations |
 | :--- | :--- | :--- |
-| `trainer.optimizer_choice`| `trainer: {optimizer_choice: "adam"}` | `adam` is a solid default optimizer for regression. |
-| `trainer.lr` | `trainer: {lr: 0.0005}` | Regression can often be trained with a slightly higher learning rate than diffusion models. |
-| `trainer.scheduler` | `trainer: {scheduler: "reducelronplateau"}` | `reducelronplateau` is highly recommended. It automatically lowers the learning rate when validation loss stops improving. |
-| `trainer.ema_decay` | `trainer: {ema_decay: 0.0}` | **Important:** Exponential Moving Average (EMA) is typically disabled for regressor training by setting the decay to `0.0`. |
+| `tasks.task_learn` | `["S1_exc", "T1_exc"]` | **Required:** Exact column/key names of the target properties in your dataset. |
+| `tasks.criterion` | `"mse"` | Loss function: `"mse"` / `"mae"` for regression, or `"bce"` / `"ce"` for classification. |
+| `tasks.metric` | `["mae", "rmse"]` | Logged metrics — supports `mae`, `rmse`, `r2`, `pearsonr`, `spearmanr` (regression) and `acc`, `mcc`, `auroc`, `auprc` (classification). |
+| `tasks.hidden_size` | `512` | Hidden width of the EGCL backbone (`512` is a strong starting point). |
+| `tasks.num_layers` | `1` | Single EGCL block with multiple sublayers is standard for property prediction. |
+| `tasks.num_sublayers` | `4` | Depth inside the EGCL block. |
+| `tasks.act_fn` | `{_target_: torch.nn.ReLU}` | Activation function. |
 
-### Experiment Logging
+### Trainer Settings (`trainer: regression`)
 
-| Parameter | Example Override | Description |
+| Parameter | Example Override | Notes / Recommendations |
 | :--- | :--- | :--- |
-| `logger.project_wandb` | `logger: {project_wandb: "My_Regressor_Project"}` | (W&B only) The name of the project on your W&B dashboard. |
-| `name` | `name: "s1_t1_regressor"` | The top-level `name` is used as the **run name** for logs. |
+| `trainer.optimizer_choice` | `"adam"` | Solid default for property prediction. |
+| `trainer.lr` | `0.0005` | Regressors typically tolerate a higher learning rate than diffusion models. |
+| `trainer.scheduler` | `"reducelronplateau"` | Automatically decays LR when validation loss plateaus. |
+| `trainer.ema_decay` | `0.0` | EMA is normally disabled for regressors. |
+
+---
 
 ## Putting It All Together
 
-Here is a complete `my_regressor_run.yaml` example:
+Here is a complete, runnable `my_regressor_run.yaml`:
 
 ```yaml
 defaults:
   - data: mol_dataset
   - tasks: regression
-  - logger: wandb
+  - engine: lightning
+  - logger: default
   - trainer: regression
   - _self_
 
@@ -90,11 +88,11 @@ trainer:
   output_path: "training_outputs/my_s1_t1_regressor"
   num_epochs: 100
 
-logger:
-  project_wandb: "My_Regressor_Project"
-
 data:
+  ase_db_path: "data/my_dataset.db"
+  dataset_name: "my_s1_t1_pyg"
   data_type: "pyg"
+  atom_vocab: [H, C, N, O, F]
   batch_size: 128
 
 tasks:
@@ -104,7 +102,7 @@ tasks:
   num_sublayers: 4
 ```
 
-Launch the training as usual:
+Launch training:
 
 ```bash
 MolCraftDiff train my_regressor_run.yaml
@@ -112,44 +110,39 @@ MolCraftDiff train my_regressor_run.yaml
 
 ---
 
-## Alternative Backbones: eSEN and EquiformerV2
+## Alternative Backbone (`regression_esen`) & Self-Supervised Pretraining (`ssl3d`)
 
-The default `tasks: regression` uses an EGCL backbone. Two other backbones are available for regression, swapped in the same `defaults` list:
+To swap the EGCL backbone for the equivariant **eSEN** spherical-channel backbone, change a single line in `defaults:`:
 
 ```yaml
 defaults:
-  - tasks: regression_esen        # eSEN backbone
-  # - tasks: regression_equiformer  # or EquiformerV2 backbone
+  - data: mol_dataset
+  - tasks: regression_esen
+  - engine: lightning
+  - logger: default
+  - trainer: regression
+  - _self_
 ```
 
-Backbone-specific hyperparameters replace the EGCL ones (`hidden_size`, `num_sublayers`, …) shown above:
+Key eSEN-specific `tasks:` overrides replace EGCL's `num_sublayers`: `hidden_size`, `hidden_channels`, `num_layers`, `lmax`, `mmax`, and `sphere_embedding_type`. Target configuration (`task_learn`, `criterion`, `metric`, `mlp_*`, `target_normalization`) behaves identically across both backbones.
 
-| Backbone | Key `tasks:` overrides |
-| :--- | :--- |
-| `regression_esen` | `hidden_size`, `hidden_channels`, `num_layers`, `lmax`, `mmax`, `sphere_embedding_type` |
-| `regression_equiformer` | `sphere_channels`, `input_sphere_channels` (must match `sphere_channels`), `num_layers`, `lmax_list`, `mmax_list` |
+*(Note: EquiformerV2 is integrated for 3D generation and self-supervised pretraining — `diffusion_pyg_equiformer`, `diffusion_fm_equiformer`, `diffusion_tabasco_equiformer`, `vae_equiformer`, and `ssl3d_equiformer` — rather than `regression`.)*
 
-`task_learn`, `criterion`, `metric`, `mlp_*`, and `target_normalization` behave identically across all three backbones.
+**Self-supervised pretraining (`ssl3d_*`):** If you have a large pool of *unlabelled* 3D geometries and a smaller labelled property dataset, you can pretrain an EGCL, EGT, eSEN, or EquiformerV2 encoder with `tasks: ssl3d_egcl` / `ssl3d_egt` / `ssl3d_esen` / `ssl3d_equiformer` (coordinate denoising, masked atom types, pairwise distance, or VAE objectives) before fine-tuning or extracting embeddings via `MolCraftDiff analyze featurize -b ssl3d`.
 
-Start from the complete [`docs/cfg_examples/train_regressor.yaml`](../cfg_examples/train_regressor.yaml) template, then replace its task default with `regression_esen` or `regression_equiformer` and apply the matching overrides above.
-
-*(Note: EquiformerV2 currently only supports `regression` and `ssl3d_equiformer` task types — no diffusion path exists for it yet, unlike eSEN and EGCL.)*
+---
 
 ## Verify the Result
 
-Confirm that the validation metric improves and that the checkpoint metadata records the same `task_learn` fields used by the dataset. Before screening new molecules, evaluate the checkpoint on a held-out labelled split with `eval-predict`.
+Confirm that validation metrics improve over epochs and that the checkpoint stores the expected `task_learn` names. Before screening generated molecules, evaluate the trained checkpoint on a held-out labelled split with `MolCraftDiff eval-predict` ([Tutorial 8](08_eval_predict.md)).
 
 ## Troubleshooting
 
-- If a target is missing, verify that its name matches an ASE row or CSV column exactly.
-- If batching fails, confirm that regression data uses `data_type: pyg`.
-- If predictions have the wrong width, make `tasks.task_learn` match the desired property list in both training and inference configs.
+- **Missing target:** Verify that each entry in `tasks.task_learn` matches an ASE row key or CSV column name exactly.
+- **Batching error:** Ensure `data.data_type: "pyg"` is set and that you are not reusing a cached `pointcloud` `.pt` file under the same `data.dataset_name`.
+- **Wrong output width at inference:** Make `tasks.task_learn` match the trained property list in both training and `predict` configs.
 
-## Next Steps: Property Prediction and Guidance
+## Next Steps
 
-Once your regression model is trained, you can use it in two main ways:
-
-1.  **As a Standalone Predictor**: Use the `predict` module to predict properties for batches of existing 3D molecules.
-2.  **As a Guidance Model**: Use the predictions to steer the creation of new molecules. 
-
-Learn how to use your regressor to guide diffusion generation in **[Tutorial 7: Property-Directed Generation (CFG/GG)](07_property_directed.md)**.
+- **[Tutorial 3: Training a Guidance Model](03_training_guidance.md)** — Train a time-aware version of this model for Gradient Guidance.
+- **[Tutorial 8: Predict & Evaluate](08_eval_predict.md)** — Run standalone inference and benchmark accuracy.

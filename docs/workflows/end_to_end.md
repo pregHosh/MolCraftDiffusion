@@ -4,24 +4,12 @@ This workflow combines generation with downstream analysis and prioritisation. I
 
 ## Conceptual Flow
 
-```text
-[Generate molecules]
-        |
-        v
-[Analyse outputs]
-        |
-        v
-[Filter valid molecules]
-        |
-        v
-[Optimise structures]
-        |
-        v
-[Evaluate with xTB or predictors]
-        |
-        v
-[Rank candidates]
-```
+:::{figure} ../asset/figures/wf_end_to_end.png
+:alt: End-to-end molecular design and prioritisation loop
+:class: mc-figure
+
+End-to-end candidate pipeline: generate a 3D pool, score quality, filter valid structures, relax geometries (GFN2-xTB / MMFF94), evaluate target properties, and rank the final shortlist.
+:::
 
 ## What This Adds Beyond Generation
 

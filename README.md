@@ -1,63 +1,126 @@
 <p align="center">
-  <img src="./images/logo.png" alt="MolCraftDiffusion" width="480"/>
+  <img src="./images/logo.png" alt="MolCraftDiffusion" width="460"/>
+</p>
+
+<h3 align="center">Modular Platform for 3D Molecular Generation, Property Prediction &amp; Evaluation</h3>
+
+<p align="center">
+  <a href="https://pypi.org/project/molcraftdiffusion/"><img src="https://img.shields.io/pypi/v/molcraftdiffusion?color=3A94D8" alt="PyPI"/></a>
+  <a href="https://pubs.acs.org/doi/10.1021/jacs.5c19960"><img src="https://img.shields.io/badge/JACS%202026-10.1021%2Fjacs.5c19960-E5534B" alt="JACS Paper"/></a>
+  <a href="https://doi.org/10.5281/zenodo.19511401"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.19511401.svg" alt="Zenodo DOI"/></a>
+  <a href="https://huggingface.co/pregH/MolecularDiffusion"><img src="https://img.shields.io/badge/Model%20Zoo-HuggingFace-F59E0B" alt="HuggingFace"/></a>
+  <a href="https://preghosh.github.io/MolCraftDiffusion/"><img src="https://img.shields.io/badge/Docs-Online-1F9D7A" alt="Docs"/></a>
+  <a href="https://github.com/lcmd-epfl/AutomaticMolCraft"><img src="https://img.shields.io/badge/Web%20UI-AutomaticMolCraft-7C3AED" alt="Web UI"/></a>
 </p>
 
 <p align="center">
-  <a href="https://pypi.org/project/molcraftdiffusion/"><img src="https://img.shields.io/pypi/v/molcraftdiffusion" alt="PyPI"/></a>
-  <a href="https://pubs.acs.org/doi/10.1021/jacs.5c19960"><img src="https://img.shields.io/badge/DOI-10.1021/jacs.5c19960-red" alt="DOI"/></a>
-  <a href="https://doi.org/10.5281/zenodo.19511401"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.19511401.svg" alt="DOI"/></a>
-  <a href="https://huggingface.co/pregH/MolecularDiffusion"><img src="https://img.shields.io/badge/Weights-HuggingFace-yellow" alt="Weights"/></a>
-  <a href="https://huggingface.co/pregH/MolecularDiffusion"><img src="https://img.shields.io/badge/Dataset-HuggingFace-yellow" alt="Dataset"/></a>
-  <a href="https://preghosh.github.io/MolCraftDiffusion/"><img src="https://img.shields.io/badge/Docs-blue" alt="Docs"/></a>
-  <a href="https://github.com/lcmd-epfl/AutomaticMolCraft"><img src="https://img.shields.io/badge/Web%20UI-AutomaticMolCraft-purple" alt="Web UI"/></a>
+  <a href="#quick-start">Quick Start</a> &nbsp;·&nbsp;
+  <a href="#supported-domains--architectures">Architectures</a> &nbsp;·&nbsp;
+  <a href="#unified-cli">CLI</a> &nbsp;·&nbsp;
+  <a href="#installation">Installation</a> &nbsp;·&nbsp;
+  <a href="https://preghosh.github.io/MolCraftDiffusion/tutorials/index.html">Tutorials</a> &nbsp;·&nbsp;
+  <a href="#citation">Citation</a>
 </p>
 
 ---
 
-Three-dimensional molecular generative models place atoms directly in Cartesian space, enabling geometric and physicochemical conditioning. Yet their implementations and evaluation workflows remain fragmented across incompatible repositories.
+**MolCraftDiffusion** brings **35+ 3D generative and predictive architectures** spanning **8+ computational chemistry domains** behind **one Hydra configuration stack**, **one CLI (`MolCraftDiff`)**, and **one built-in Model Zoo (`MolCraftDiff zoo`)**.
 
-**One platform brings together a broad range of 3D molecular generators for de novo, property-directed, structure-guided, shape-conditioned, pocket-conditioned, fragment-based, and pharmacophore-driven design.**
-
-MolCraftDiffusion unifies data preparation, training and fine-tuning, guided generation, checkpoint handling, and evaluation behind a modular architecture and consistent CLI. This shared workflow makes diverse generators easier to build, compare, and apply across virtual library construction, chemical-space exploration, inverse design, and structure-based discovery. A no-code browser UI, [AutomaticMolCraft](https://github.com/lcmd-epfl/AutomaticMolCraft), is also available for users who prefer not to work from the CLI.
+Instead of maintaining a separate repository, data loader, and evaluation script for every paper, models plug into a shared core engine via Hydra `_target_` composition—so switching from de novo 3D diffusion to explicit-bond flow matching, pocket-conditioned drug design, conformer ensembles, or transition-state generation is a single config change. Prefer a browser to the CLI? Try the companion no-code web UI, **[AutomaticMolCraft](https://github.com/lcmd-epfl/AutomaticMolCraft)**.
 
 <p align="center">
-  <img src="./images/overview.png" alt="workflow" width="700"/>
+  <img src="./images/overview.png" alt="MolCraftDiffusion end-to-end platform architecture" width="960"/>
 </p>
 
-## One Platform, Many 3D Generation Paradigms
+---
 
-- **De novo generation** of complete 3D molecules
-- **Property-directed generation** for inverse molecular design
-- **Structure-guided generation** through inpainting, outpainting, and soft reference steering
-- **Shape-conditioned generation** around desired molecular geometries
-- **Protein-pocket-conditioned generation** for structure-based molecular design
-- **Fragment linking and scaffold elaboration**
-- **Pharmacophore-conditioned generation**
-- **Latent-space diffusion and flow-matching approaches**
+## Quick Start
 
-These capabilities share the same configuration system, CLI, data pipeline, checkpoint handling, and analysis tools, making it possible to apply and compare different generation paradigms without maintaining separate codebases. See the [supported architectures and their application domains](https://preghosh.github.io/MolCraftDiffusion/architectures.html).
+### Option A — Generate immediately with the Model Zoo (no training required)
 
-## Features
+```bash
+MolCraftDiff zoo list                                  # browse pretrained weights & datasets
+MolCraftDiff zoo fetch --model kgdiff                  # SHA-256 verified download to ~/.cache/molcraft/zoo
+MolCraftDiff generate examples/kgdiff_generate.yaml    # runs out of the box from any directory
+```
 
-| | |
+### Option B — Train, steer, and evaluate your own model
+
+```bash
+# 1. Prepare raw XYZ structures into an ASE database
+MolCraftDiff data prepare compile ./raw_xyz/ my_molecules.db
+
+# 2. Train any architecture from bundled Hydra configs
+MolCraftDiff train configs/example_diffusion_config.yaml
+
+# 3. Generate with property guidance (CFG / GG / Bandpass) or 3D structure steering (Inpaint / Outpaint / SILVR)
+MolCraftDiff generate docs/cfg_examples/gen_cfg.yaml interference.num_generate=200
+
+# 4. Run 3D validity, PoseBusters, xTB optimization, or docking evaluation
+MolCraftDiff analyze metrics generated_molecules/
+```
+
+---
+
+## Supported Domains & Architectures
+
+<p align="center">
+  <img src="./docs/asset/figures/platform_domains_banner.png" alt="Real 3D molecular structures across MolCraftDiffusion domains" width="960"/>
+</p>
+
+| Domain | Representative Architectures | Conditioning / Output |
+|---|---|---|
+| **De Novo 3D Diffusion & Flow** | EDM (EGCL / EGT / Equiformer / PaiNN / GFM-Diff), GCDM, TABASCO (+ EGNN / Equiformer / GVP), EquiFM, FlowMol, GeoLDM, ADiT | Unconditional, CFG, GG, Bandpass CFG, Inpaint, Outpaint, SILVR (`.xyz`) |
+| **Explicit-Bond `graph3d` & 1D→3D** | MiDi, FlowMol3, JODO, Morph, NExT-Mol | Joint 3D coords + 5-class bond orders + signed formal charges (`.sdf`) |
+| **Synthesizable 3D Design** | SynCoGen, SynCoGen-Pharm | Building-block / reaction-route assembly with optional pharmacophores |
+| **Structure-Based Drug Design (SBDD)** | DiffSBDD, PMDM, KGDiff, IPDiff, Apo2Mol, DiffDec, DiffInt, DiffPharma, EnsCond | Protein pocket (`.pdb`) → 3D bound ligand + Vina / PoseBusters / bias audits |
+| **Ligand-Based & Metal Complexes** | ShEPhERD, ShEPhERD 2, DiffSMol, DiffLinker, LigandDiff, multi-LigandDiff | 3D shape, ESP, pharmacophores, linkers, transition-metal complexes |
+| **3D Conformers & Transition States** | LoQI, DiTMC, ET-Flow, React-OT, OA-ReactDiff, GoFlow | 2D graph → 3D conformer ensemble; reactant + product → 3D transition state |
+| **Spectra-to-3D Elucidation** | ChefNMR, DiffSpectra | 1D/2D NMR / IR / Raman spectra → 3D molecular structures |
+| **Property Prediction & SSL3D** | EGNN / eSEN / Equiformer / Mol3D Regressors, Time-Aware Guidance, SSL3D (`egcl`/`egt`/`esen`/`equiformer`) | Scalar/multi-task prediction, `eval-predict`, gradient guidance |
+
+See the complete **[Architecture Catalogue](https://preghosh.github.io/MolCraftDiffusion/architectures.html)** and **[Model Zoo](https://preghosh.github.io/MolCraftDiffusion/model_zoo/index.html)** for every task config and checkpoint.
+
+---
+
+## Modular Platform Stack
+
+<p align="center">
+  <img src="./docs/asset/figures/modular_stack.png" alt="MolCraftDiffusion modular platform stack" width="960"/>
+</p>
+
+Three native data representations (`data.data_type`) cover all molecular tasks without dropping chemical information:
+- **`pointcloud`** — padded `(B, N, 3)` Cartesian coordinates + atom features (EDM, TABASCO, GeoLDM, ADiT).
+- **`pyg`** — PyTorch Geometric spatial `radius_graph` / k-NN neighbor graphs (Regressors, Guidance, SSL3D, EquiFM).
+- **`graph3d`** — canonical 5-class explicit bonds (`0=none..4=aromatic`) + raw signed formal charges (MiDi, FlowMol3, JODO, Morph).
+
+---
+
+## Unified CLI
+
+All workflows share a single entry point: `MolCraftDiff <command> ...`
+
+| Command | Description |
 |---|---|
-| **Broad generator coverage** | Multiple 3D generation paradigms and application domains in one platform |
-| **3D-native generation** | Models trained directly in Cartesian space; geometric validity by construction, not augmentation |
-| **Extensible architecture** | Multiple backbone families included; adding a new model is a single sub-package drop-in |
-| **Steerable generation** | Guide outputs towards target properties or structural constraints without retraining |
-| **End-to-end pipeline** | Raw data through training to post-generation analysis, with no glue scripts needed |
-| **Unified CLI** | `train · generate · predict · analyze · data`, all from one `MolCraftDiff` entry point |
-| **Built-in analysis suite** | Geometry optimisation, validity metrics, quantum-chemical descriptors, and featurisation |
+| `MolCraftDiff train` | Train or fine-tune any diffusion, flow-matching, latent, regression, guidance, or SSL3D task (with EMA, LoRA, adapters) |
+| `MolCraftDiff generate` | Sample 3D molecules across all paradigms (unconditional, CFG/GG/Bandpass, inpaint/outpaint/SILVR, SBDD, conformers, TS, spectra) |
+| `MolCraftDiff generate-sweep` | Run, resume, and rank multi-parameter generation + evaluation grids (`--dry-run`, `--retry-failed`, Bayesian search) |
+| `MolCraftDiff predict` | Batch 3D property prediction from `.xyz`, `.sdf`, or ASE `.db` inputs |
+| `MolCraftDiff eval-predict` | Evaluate predicted vs. reference properties (MAE, RMSE, $R^2$, parity plots) |
+| `MolCraftDiff analyze` | Post-generation suite: `optimize`, `metrics`, `dock`, `bias`, `xyz2mol`, `featurize`, `xtb-electronic` |
+| `MolCraftDiff data` | Dataset engineering: `prepare`, `featurize`, `augment`, `ase-ops`, `import-graph3d` |
+| `MolCraftDiff zoo` | Manage pretrained weights, reference datasets, and runnable `examples/*.yaml` configs (`list`, `fetch`, `config`, `status`) |
+
+---
 
 ## Installation
 
 ```bash
-# Create environment
 conda create -n molcraft python=3.11 -y
 conda activate molcraft
 ```
 
-**GPU / CUDA:**
+**GPU / CUDA (recommended):**
 ```bash
 pip install molcraftdiffusion[gpu] \
     --find-links https://data.pyg.org/whl/torch-2.6.0+cu124.html
@@ -70,189 +133,94 @@ pip install molcraftdiffusion[cpu] \
     --find-links https://data.pyg.org/whl/torch-2.6.0+cpu.html
 ```
 
-**macOS (Apple Silicon, MPS GPU):** from a clone, `pip install -e '.[mac]' && pip install ./mac_shims`. See the [macOS section of the installation guide](https://preghosh.github.io/MolCraftDiffusion/installation.html#macos-apple-silicon).
+**macOS (Apple Silicon, MPS GPU):** from a clone, run `pip install -e '.[mac]' && pip install ./mac_shims`.
 
-See the [installation guide](https://preghosh.github.io/MolCraftDiffusion/installation.html) for optional capabilities, platform-specific dependencies, and development setup.
-
-## Usage
-
-Pre-trained diffusion models are available on [Hugging Face](https://huggingface.co/pregH/MolecularDiffusion). Starting from a pretrained checkpoint is recommended for downstream tasks.
-
-### Model zoo
-
-Pretrained weights, datasets and runnable example configs for every integrated
-model are resolved **by name** rather than by path, so an example config runs
-unchanged on any machine:
+<details>
+<summary><b>Optional extras &amp; chemistry binaries (xTB, OpenBabel, SBDD docking, data tools)</b></summary>
 
 ```bash
-MolCraftDiff zoo list                        # what is available
-MolCraftDiff zoo fetch --model kgdiff        # pulls only what that model needs
-MolCraftDiff generate examples/kgdiff_generate.yaml
+# Chemistry binaries (install from conda-forge, never pip)
+conda install -c conda-forge xtb==6.7.1 openbabel -y
+conda install xtb-python -y
+
+# Optional Python extras
+pip install "molcraftdiffusion[analyze]"   # PoseBusters, xyz2mol, SOAP featurization
+pip install "molcraftdiffusion[sbdd]"      # AutoDock Vina, Meeko, Gemmi
+pip install "molcraftdiffusion[data]"      # Dataset preparation & augmentation tools
 ```
 
-Assets are cached under `$MOLCRAFT_ASSETS` (default `~/.cache/molcraft/zoo`)
-and verified by sha256 on every fetch. The zoo repositories are currently
-private — access requires a HuggingFace token with permission. See the
-[quickstart tutorial](https://preghosh.github.io/MolCraftDiffusion/tutorials/quickstart_model_zoo.html)
-for the full command reference.
+See the full **[Installation Guide](https://preghosh.github.io/MolCraftDiffusion/installation.html)** for platform-specific wheels, headless `open3d-cpu`, and development setup.
 
-### CLI
+</details>
 
-Training and inference commands accept a YAML config followed by optional Hydra-style overrides:
+---
 
-```
-MolCraftDiff {train|generate|predict|eval-predict} CONFIG [key=value ...]
-```
+## Documentation & Tutorials
 
-Analysis and data preparation are direct utility command groups, while generation sweeps accept a sweep config and command-line options.
+Visit the **[Online Documentation](https://preghosh.github.io/MolCraftDiffusion/)** for guided walkthroughs:
 
-| Command | Description |
-|---|---|
-| `train` | Train a diffusion, regression, or guidance model |
-| `generate` | Sample molecules from a trained model |
-| `generate-sweep` | Run and resume generation parameter sweeps |
-| `predict` | Run property prediction |
-| `eval-predict` | Evaluate prediction results |
-| `analyze` | Post-process and evaluate generated molecules |
-| `data` | Data preparation and augmentation utilities |
+- **Getting Started:** [Installation](https://preghosh.github.io/MolCraftDiffusion/installation.html) · [Model Zoo](https://preghosh.github.io/MolCraftDiffusion/model_zoo/index.html) · [Architectures](https://preghosh.github.io/MolCraftDiffusion/architectures.html) · [Config Templates](https://preghosh.github.io/MolCraftDiffusion/config_templates.html)
+- **Tutorials (00 → 11):**
+  - `00–04`: Data Preparation (`pointcloud`/`pyg`/`graph3d`) · Training Diffusion & Flow · Regressors & SSL3D · Guidance Models · Fine-Tuning & LoRA
+  - `05–07`: Generation Overview · Structure-Guided (Inpaint / Outpaint / SILVR) · Property-Directed (CFG / GG / Bandpass)
+  - `08–11`: Property Prediction (`predict`/`eval-predict`) · Analysis & Evaluation (`optimize`/`metrics`/`dock`/`xtb-electronic`) · Generation Sweeps · Model Zoo & Multi-Architecture Workflows
+- **Workflows & Applications:** [Workflows](https://preghosh.github.io/MolCraftDiffusion/workflows/index.html) · [Applications](https://preghosh.github.io/MolCraftDiffusion/applications/index.html)
 
-```bash
-MolCraftDiff train configs/example_diffusion_config.yaml
-MolCraftDiff generate configs/generate.yaml interference.num_generate=100
-MolCraftDiff predict configs/predict.yaml
-MolCraftDiff generate-sweep path/to/sweep.yaml --dry-run
-MolCraftDiff data prepare compile -s data_dir/ -d dataset.db
-
-MolCraftDiff --help         # all commands
-MolCraftDiff train --help   # per-command help
-```
-
-### Web interface
-
-Prefer a browser to a CLI? [AutomaticMolCraft](https://github.com/lcmd-epfl/AutomaticMolCraft) is a no-code web UI built on top of MolCraftDiffusion — property-guided generation, structure-guided inpainting/outpainting, training configuration, dataset curation, and linked 2D/3D visualization, all through a local server (`dev.sh`).
-
-### Analysis & Post-processing
-
-```bash
-MolCraftDiff analyze metrics generated_molecules/
-MolCraftDiff analyze --help
-```
-
-The analysis suite covers structural validation, geometry optimisation and comparison, electronic properties, molecular representations, feature extraction, and structure-based drug-design checks: library docking into a fixed pocket (`analyze dock`, `analyze bias`, with MD and MM-GBSA practice in [`docs/drug_design/`](./docs/drug_design)). See the [analysis tutorial](https://preghosh.github.io/MolCraftDiffusion/tutorials/09_analyze.html) for commands and optional dependencies.
-
-## Tutorials and Tests
-
-Twelve step-by-step tutorials ship with the repository in
-[`docs/tutorials/`](./docs/tutorials), covering data preparation, training a
-diffusion model, regressors, guidance models, fine-tuning, generation,
-structure-guided and property-directed sampling, sweeps, evaluation and
-analysis. Each is self-contained, with the commands and the configuration
-inline, and the templates they copy from are in [`configs/`](./configs). They
-are also rendered in the
-[documentation](https://preghosh.github.io/MolCraftDiffusion/tutorials/index.html).
-
-The automated test suite is separate, in [`tests/`](./tests), and is run with
-`just check`.
-
-## Documentation
-
-- [Installation](https://preghosh.github.io/MolCraftDiffusion/installation.html)
-- [Supported architectures and application domains](https://preghosh.github.io/MolCraftDiffusion/architectures.html)
-- [Tutorials](https://preghosh.github.io/MolCraftDiffusion/tutorials/index.html)
-- [Configuration templates](https://preghosh.github.io/MolCraftDiffusion/config_templates.html)
-
-## Data and Trained Models
-
-The datasets, trained checkpoints and configuration files behind each paper are
-archived on Zenodo. Each record is citable by its own DOI and is linked to the
-corresponding publication.
-
-| Archive | Contents | Paper |
-|---|---|---|
-| [10.5281/zenodo.19511401](https://doi.org/10.5281/zenodo.19511401) | `data.zip`, `models.zip`, `cfg_examples.zip` for every experiment in the platform paper | [Modular Framework for 3D Molecular Generation](https://pubs.acs.org/doi/10.1021/jacs.5c19960) |
-| [10.5281/zenodo.20829155](https://doi.org/10.5281/zenodo.20829155) | `data.zip`, `models.zip` for the augmented and annotated training sets and the conditioned diffusion models | [A Diffusion Framework for Geometrically Valid and Practically Viable 3D Molecular Generation](https://chemrxiv.org/doi/full/10.26434/chemrxiv.15005231/v1) |
-
-Model weights and datasets are also mirrored on
-[Hugging Face](https://huggingface.co/pregH/MolecularDiffusion).
-
-## Project Structure
-
-```
-src/MolecularDiffusion/
-├── cli/                         # Shared command-line entry points
-├── configs/
-│   ├── tasks/<generator>.yaml   # Hydra registration for a generator
-│   └── ...                      # Shared data, trainer, engine, and generation configs
-├── core/                        # Architecture-agnostic training engines and callbacks
-├── data/                        # Shared datasets, loaders, and molecular representations
-├── modules/
-│   ├── layers/<family>/         # Optional reusable architectural building blocks
-│   ├── models/<generator>/      # Isolated model implementation
-│   └── tasks/<generator>.py     # Thin adapter to the common task interface
-├── runmodes/                    # Generic training, generation, and analysis workflows
-└── utils/                       # Geometry, diffusion, graph, and I/O utilities
-```
-
-Adding a generator normally requires only its isolated model implementation, a task adapter, and a Hydra task config. The shared CLI, data pipeline, training engines, checkpoint handling, and analysis workflows remain unchanged because they operate through a common task interface.
+---
 
 ## Citation
 
 If you use MolCraftDiffusion in your research, please cite:
 
-### MolCraftDiffusion
+- **Journal of the American Chemical Society (2026)** — [Modular Framework for 3D Molecular Generation in Computational Chemistry Applications](https://pubs.acs.org/doi/10.1021/jacs.5c19960) [![DOI](https://img.shields.io/badge/DOI-10.1021/jacs.5c19960-E5534B)](https://pubs.acs.org/doi/10.1021/jacs.5c19960)
+- **Digital Discovery (2026)** — [A Diffusion Framework for Geometrically Valid and Practically Viable 3D Molecular Generation](https://doi.org/10.1039/d6dd00456c) [![DOI](https://img.shields.io/badge/DOI-10.1039/d6dd00456c-3A94D8)](https://doi.org/10.1039/d6dd00456c)
+- **ChemRxiv (2026)** — [AutomaticMolCraft: A Web Interface for 3D Molecular Generation, Dataset Curation, and Structure–Property Analysis](https://chemrxiv.org/doi/abs/10.26434/chemrxiv.15008080/v1) [![DOI](https://img.shields.io/badge/ChemRxiv-10.26434/chemrxiv.15008080/v1-7C3AED)](https://chemrxiv.org/doi/abs/10.26434/chemrxiv.15008080/v1)
+- **ChemRxiv (2026)** — [Solitarius: An Agentic Architecture for Computer-aided Molecular Inverse Design](https://chemrxiv.org/doi/full/10.26434/chemrxiv.15005834/v2) [![DOI](https://img.shields.io/badge/ChemRxiv-10.26434/chemrxiv.15005834/v2-1F9D7A)](https://chemrxiv.org/doi/full/10.26434/chemrxiv.15005834/v2)
 
-[![DOI](https://img.shields.io/badge/DOI-10.1021/jacs.5c19960-red)](https://pubs.acs.org/doi/10.1021/jacs.5c19960)
-
-[Modular Framework for 3D Molecular Generation in Computational Chemistry Applications](https://pubs.acs.org/doi/10.1021/jacs.5c19960)
+<details>
+<summary><b>BibTeX citations</b></summary>
 
 ```bibtex
 @article{worakul_modular_2026,
 	title = {Modular {Framework} for {3D} {Molecular} {Generation} in {Computational} {Chemistry} {Applications}},
-	copyright = {https://creativecommons.org/licenses/by/4.0/},
-	issn = {0002-7863, 1520-5126},
 	url = {https://pubs.acs.org/doi/10.1021/jacs.5c19960},
 	doi = {10.1021/jacs.5c19960},
-	language = {en},
-	urldate = {2026-06-24},
 	journal = {Journal of the American Chemical Society},
 	author = {Worakul, Thanapat and Azzouzi, Mohammed and Wodrich, Matthew D. and Corminboeuf, Clémence},
 	month = jun,
 	year = {2026},
 	pages = {jacs.5c19960},
 }
-```
 
-### Related Paper
-
-[![DOI](https://img.shields.io/badge/DOI-10.26434/chemrxiv.15005231/v1-red)](https://chemrxiv.org/doi/full/10.26434/chemrxiv.15005231/v1)
-
-[A Diffusion Framework for Geometrically Valid and Practically Viable 3D Molecular Generation](https://chemrxiv.org/doi/full/10.26434/chemrxiv.15005231/v1)
-
-```bibtex
 @article{worakul_diffusion_2026,
-	title = {A {Diffusion} {Framework} for {Geometrically} {Valid} and {Practically} {Viable} {3D} {Molecular} {Generation}},
-	url = {https://chemrxiv.org/doi/full/10.26434/chemrxiv.15005231/v1},
-	doi = {10.26434/chemrxiv.15005231/v1},
-	publisher = {American Chemical Society (ACS)},
+	title = {A diffusion framework for geometrically valid and practically viable 3D molecular generation},
+	url = {https://doi.org/10.1039/d6dd00456c},
+	doi = {10.1039/d6dd00456c},
+	journal = {Digital Discovery},
+	publisher = {Royal Society of Chemistry (RSC)},
 	author = {Worakul, Thanapat and Corminboeuf, Clémence},
-	month = jun,
 	year = {2026},
 }
-```
 
-[![DOI](https://img.shields.io/badge/DOI-10.26434/chemrxiv.15008080/v1-red)](https://chemrxiv.org/doi/abs/10.26434/chemrxiv.15008080/v1)
-
-[AutomaticMolCraft: A Web Interface for 3D Molecular Generation, Dataset Curation, and Structure–Property Analysis](https://chemrxiv.org/doi/abs/10.26434/chemrxiv.15008080/v1)
-
-```bibtex
 @article{worakul_automaticmolcraft_2026,
-	title = {{AutomaticMolCraft}: {A} {Web} {Interface} for {3D} {Molecular} {Generation}, {Dataset} {Curation}, and {Structure}–{Property} {Analysis}},
+	title = {AutomaticMolCraft: A Web Interface for 3D Molecular Generation, Dataset Curation, and Structure--Property Analysis},
 	url = {https://chemrxiv.org/doi/abs/10.26434/chemrxiv.15008080/v1},
 	doi = {10.26434/chemrxiv.15008080/v1},
-	publisher = {American Chemical Society (ACS)},
-	author = {Worakul, Thanapat and Hernandez Cuellar, Osvaldo and Corminboeuf, Clémence},
+	publisher = {ChemRxiv},
+	author = {Worakul, Thanapat and Cuellar, Osvaldo Hernandez and Corminboeuf, Clémence},
 	month = aug,
 	year = {2026},
 }
+
+@article{worakul_solitarius_2026,
+	title = {Solitarius: An Agentic Architecture for Computer-aided Molecular Inverse Design},
+	url = {https://chemrxiv.org/doi/full/10.26434/chemrxiv.15005834/v2},
+	doi = {10.26434/chemrxiv.15005834/v2},
+	publisher = {ChemRxiv},
+	author = {Worakul, Thanapat and Corminboeuf, Clémence},
+	month = jul,
+	year = {2026},
+}
 ```
 
+</details>

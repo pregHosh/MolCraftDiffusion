@@ -32,8 +32,8 @@ The analysis command group includes seven subcommands:
 > **`metrics --metrics sbdd` vs `dock`.** Both use AutoDock Vina. Use
 > `--metrics sbdd` to score **molecules your model generated**: they already
 > sit in the pocket frame, so each is boxed on its own coordinates. Use `dock`
-> for **any other set of molecules** (an SDF, a SMILES library, a published
-> benchmark), which needs one shared pocket box and can report pose RMSD
+> for **any other set of molecules** — an SDF, a SMILES library, a published
+> benchmark — which needs one shared pocket box and can report pose RMSD
 > against a known crystal pose. See [Part 3](#part-3-dock--library-docking-pose-recovery-and-enrichment).
 
 Access the CLI with:
@@ -58,10 +58,12 @@ MolCraftDiff analyze optimize gen_xyz/ --level gfn2 --charge 0
 | Option | Default | Description |
 |--------|---------|-------------|
 | `-o, --output-path` | `input_dir/optimized_xyz` | Output directory |
-| `-l, --level` | `gfn1` | Optimisation level: gfn1, gfn2, gfn-ff, mmff94 |
+| `-l, --level` | `gfn1` | Optimisation level: `gfn1`, `gfn2`, `gfn-ff`, `mmff94` |
 | `-c, --charge` | `0` | Molecular charge |
 | `-t, --timeout` | `240` | Timeout per molecule (seconds) |
 | `-s, --scale-factor` | `1.3` | Covalent radii scale factor |
+| `--csv` | None | Optional CSV file to filter which XYZ files to optimise |
+| `--filter-column` | None | Truthy column name in `--csv` selecting molecules to optimise |
 
 ### Output
 
@@ -79,10 +81,6 @@ Compute structural validation metrics for generated molecules.
 MolCraftDiff analyze metrics gen_xyz/ --metrics all
 ```
 
-The input may be a directory of `.xyz` files **or** an ASE `.db` file. For a
-database, every row is scored and the results carry an `ase_db_row_id` column
-so rows can be joined back to the source database.
-
 ### Metric Types
 
 | Type | Description |
@@ -93,7 +91,8 @@ so rows can be joined back to the source database.
 | `druglike` | QED, SA, LogP, fsp3, MW, HBD, HBA, Lipinski, PAINS, ring statistics (+ optional `--rdkit-rmsd`) |
 | `similarity3d` | Shape / ESP / pharmacophore similarity to `--reference-mol` |
 | `sbdd` | AutoDock Vina binding affinity against a protein pocket (needs `--receptor` and the `[sbdd]` extra) |
-| `all` | All of the above **except `sbdd`**, which needs a receptor and is opt-in |
+| `conformer` | Paired generated-vs-reference metrics: stereo preservation, RMSD/coverage, geometry deviation, strain. **Exclusive** — not part of `all` (see Part 4) |
+| `all` | All of the above **except `sbdd` and `conformer`** (`similarity3d` runs only when `--reference-mol` is given) |
 
 ### What `core` reports
 
@@ -119,10 +118,11 @@ to process). Sweeps pick this file up automatically.
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| `-o, --output` | None | Output CSV file |
+| `-o, --output` | None | Output CSV file (default filenames vary by set, e.g. `postbuster_metrics.csv` for `posebuster`) |
 | `-m, --metrics` | `all` | Metric type to compute |
 | `--recheck-topo` | False | Recheck topology using RDKit |
-| `--mol-converter` | `xyz2mol` | XYZ to mol converter |
+| `--check-neutrality` | False | Require formal charge sum = 0 during validity checks |
+| `--mol-converter` | `xyz2mol` | XYZ to mol converter: `xyz2mol` or `openbabel` |
 | `-s, --split` | `1` | Deterministic splits for mean±std summary logging |
 | `-p, --portion` | `1.0` | Fraction of XYZ files to process |
 | `--filter` / `--filtered-output` | None | Keep only structures whose column is truthy (e.g. `--filter valid_connected`), from any metric set. Writes an XYZ directory, or an ASE `.db` when the input was a database. |
@@ -131,7 +131,7 @@ to process). Sweeps pick this file up automatically.
 | `--ref-ligand` | None | Reference ligand `.sdf`; its own affinity becomes the bar for `high_affinity` |
 | `--dock-mode` | `dock` | `score` (in place) / `min` (+ local optimisation) / `dock` (full redock) |
 | `--rmsd-threshold` | `0.5` | `conformer`: RMSD cutoff (Å) for the coverage metric |
-| `-c, --charge` / `-l, --level` / `--xtb-timeout` | `0` / `gfn2` / `120` | `conformer`: xTB settings for the strain column (ignored when `xtb` is not installed) |
+| `-c, --charge` / `-l, --level` / `--xtb-timeout` | `0` / `gfn2` / `120` | `conformer`: xTB settings (`gfn1`, `gfn2`, `gfn-ff`) for the strain column (ignored when `xtb` is not installed) |
 | `--exhaustiveness` | `8` | Vina search effort for `--dock-mode dock` |
 | `-r, --reference-mol` / `--mol-idx` | None / `0` | Reference `.pkl`/`.sdf` (and index) for `similarity3d`; `--mol-idx -1` picks a random reference per molecule |
 | `--rdkit-rmsd` / `--rmsd-n-conf` | off / `20` | `druglike`: RMSD of the pose against UFF-optimised RDKit conformers (slow) |
@@ -188,7 +188,7 @@ MolCraftDiff analyze metrics gen_xyz/ --metrics sbdd \
 | `vina_min` | After local minimisation in the pocket |
 | `vina_dock` | After a full redock — the number most papers report |
 | `high_affinity` | Fraction of molecules beating `--ref-ligand`'s own affinity |
-| `success_rate` | QED > 0.25 ∧ SA > 0.59 ∧ `vina_dock` < −8.18 |
+| `success_rate` | QED > 0.25 ∧ normalised SA `(10 − SA_score)/9 > 0.59` ∧ Vina affinity < −8.18 (uses `vina_dock`, `vina_min`, or `vina_score` according to `--dock-mode`) |
 
 The search box is centred on each molecule's own bounding box plus a 5 Å
 buffer, matching the reference implementations — generated ligands already sit
@@ -289,16 +289,7 @@ Returns nothing rather than a fabricated 0.5 when either class is empty.
 Scores are negated internally because Vina affinities are lower-is-better.
 
 `log_auc` is computed by `dock_library.log_auc(scores, labels, lam=0.001)`.
-Sort the library by score, let x be the fraction of the library screened and y
-the fraction of actives found, then integrate y against log10(x) from
-`lam` to 1. The log scale weights the first few percent of the list far more
-than the rest. The integral is divided by log10(1/`lam`) and the value for a
-random ranking (0.14462 at `lam` = 0.001) is subtracted, so random scores 0, a
-perfect ranking about 0.855 and the worst possible about -0.145. With fewer
-than 1,000 molecules a warning is logged and `lam` is set to 1/n. **The
-formula is written from memory and is not yet checked against the paper;
-verify it before citing a LogAUC number.** NaN is returned, with a message,
-when there are no actives.
+Sort the library by score, let $x$ be the fraction of the library screened and $y$ the fraction of actives found, then integrate $y$ against $\log_{10}(x)$ from `lam` to 1. The log scale weights the first few percent of the list far more than the rest. The integral is divided by $\log_{10}(1/\text{lam})$ and the value for a random ranking (`0.14462` at `lam = 0.001`) is subtracted, so random scores `0`, a perfect ranking about `0.855`, and the worst possible about `-0.145`. With fewer than 1,000 molecules a warning is logged and `lam` is set to `1/n`. `NaN` is returned, with a message, when there are no actives.
 
 ### Options
 
@@ -306,31 +297,20 @@ when there are no actives.
 |--------|---------|---------|
 | `--receptor` | required | `.pdbqt`, or a `.pdb` that meeko prepares |
 | `--mode` | `dock` | `score` (in place) / `min` (local opt) / `dock` (full search) |
-| `--exhaustiveness` | 8 | Vina search effort |
-| `--n-poses` | 1 | Poses kept per molecule; > 1 forces a full dock |
+| `--exhaustiveness` | `8` | Vina search effort |
+| `--n-poses` | `1` | Poses kept per molecule; `> 1` forces a full dock |
+| `--save-poses` | off | Write docked pose SDF files into `--out-dir` |
 | `--rmsd-ref` | None | Crystal pose SDF for pose recovery |
-| `--seed` | 42 | Vina seed — docking is stochastic; vary it to size the noise |
+| `--seed` | `42` | Vina seed — docking is stochastic; vary it to size the noise |
 | `--default-altloc` | None | Altloc to keep, e.g. `A`, when the PDB has alternates |
 | `--allow-bad-res` | off | Let meeko accept residues that don't match its templates |
-| `--out-dir` | next to receptor | Where the prepared `.pdbqt` is written |
+| `--out-dir` | next to receptor | Where prepared `.pdbqt` and saved poses are written |
 | `--output` / `-o` | `dock_library.csv` | Output CSV; summary JSON lands beside it |
 
 ### Two things that will bite
 
-* **Real PDB files fail receptor prep without `--default-altloc`.** meeko
-  refuses to guess between alternate conformations and errors with the list of
-  offending residues. Pass `--default-altloc A` to take the first everywhere —
-  but check whether any of those residues is near your site before accepting
-  that choice silently.
-* **One molecule per Vina invocation, no batch parallelism.** Measured on 32
-  cores: ~330–840 molecules/hour at `--mode dock` depending on ligand size, and
-  ~4,000/hour at `--mode score`. `score` and `min` evaluate a ligand where it
-  already sits, so they apply only to molecules posed in the pocket frame
-  (generated ones). A library embedded from SMILES sits at the origin, Vina
-  rejects it as outside the grid box, and `dock` is the only mode that works.
-
-A worked example on a real structure, with the numbers it produced, is in
-[docs/drug_design/GETTING_STARTED.md](../drug_design/GETTING_STARTED.md).
+* **Real PDB files fail receptor prep without `--default-altloc`.** meeko refuses to guess between alternate conformations and errors with the list of offending residues. Pass `--default-altloc A` to take the first everywhere — but check whether any of those residues is near your site before accepting that choice silently.
+* **One molecule per Vina invocation, no batch parallelism.** Measured on 32 cores: ~330–840 molecules/hour at `--mode dock` depending on ligand size, and ~4,000/hour at `--mode score`. `score` and `min` evaluate a ligand where it already sits, so they apply only to molecules posed in the pocket frame (generated ones). A library embedded from SMILES sits at the origin, Vina rejects it as outside the grid box, and `dock` is the only mode that works.
 
 ### Bias check with `analyze bias`
 
@@ -368,8 +348,7 @@ What it reports:
 A warning is logged when the top-k mean is more than `--sd-flag` pool standard
 deviations above the pool mean (default 0.5) and the permutation p is below
 0.01, for heavy atoms or logP; when the charged share differs from the pool's
-by more than 20 percentage points; and when |Spearman| of score against a
-property exceeds 0.5. The 0.5 SD cut-off is a conventional "medium effect"
+by more than 20 percentage points; and when `|Spearman|` of score against heavy atoms or logP exceeds `0.5`. The 0.5 SD cut-off is a conventional "medium effect"
 default, not calibrated on this domain. The command is a diagnostic and never
 exits non-zero. A biased library makes the pool itself biased, so the
 comparison is only as good as the pool.
@@ -431,18 +410,15 @@ ordering is not guaranteed to agree and **stereo columns are not emitted**
 
 | Column | Meaning |
 |--------|---------|
-| `rs_ok`, `ez_ok`, `n_stereocentres` | Stereochemistry preserved vs the reference (layout 1 only). All-or-nothing per molecule; the reference's **full enantiomer counts as correct**, matching the convention the conformer literature reports. `None` when the reference has no stereochemistry of that kind — never 0. |
-| `rmsd` | Read from `conformers.csv` (heavy-atom, symmetry-corrected), not recomputed |
+| `rs_ok`, `ez_ok`, `n_stereocentres`, `n_stereobonds` | Stereochemistry preserved vs the reference (layout 1 only). All-or-nothing per molecule; the reference's **full enantiomer counts as correct**, matching the convention the conformer literature reports. `None` when the reference has no stereochemistry of that kind — never 0. |
+| `rmsd` | Heavy-atom symmetry-corrected RMSD: read from `conformers.csv` in layout 1 (SDF pairs), or computed directly between unoptimised and `*_opt.xyz` pairs in layout 2 |
 | `bond_length_mean`, `bond_angle_mean`, `torsion_angle_mean` | Mean paired deviation, weighted across bond/angle/torsion types |
 | `mmff_strain_kcal` | MMFF94 energy drop on relaxation — always available |
-| `xtb_strain_kcal` | Same at the xTB level. Empty with a warning when the `xtb` binary is not on `PATH`; never a fabricated number |
+| `xtb_strain_kcal` | Same at the xTB level (layout 1 only when `xtb` is on `PATH`; `None` in layout 2, where `energy_diff_kcal` reports the paired energy difference) |
 
 ### Output
 
-`conformer_metrics.csv` (one row per conformer) plus a
-`conformer_metrics_summary.json` with `rs_score`, `ez_score`, `n_rs_scored`,
-`n_skipped`, `rmsd_median`, `rmsd_best_per_mol_mean`,
-`coverage_at_threshold`, and the geometry / strain means.
+`conformer_metrics.csv` (one row per conformer) plus a `conformer_metrics_summary.json` with `rs_score`, `ez_score`, `n_rs_scored`, `n_ez_scored`, `n_skipped`, `rmsd_median`, `rmsd_best_per_mol_mean`, `coverage_at_threshold`, and geometry / strain means and medians.
 
 ---
 
@@ -456,51 +432,65 @@ Convert 3D XYZ files to 2D SMILES and extract molecular fingerprints.
 MolCraftDiff analyze xyz2mol gen_xyz/ --bits 2048
 ```
 
+### Options
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `-i, --input-csv` | None | Optional CSV of pre-filtered filenames to convert |
+| `-l, --label` | None | Optional label prefix for output tracking |
+| `-t, --timeout` | `30` | Per-molecule conversion timeout (s) |
+| `-b, --bits` | `2048` | Morgan fingerprint length |
+| `-v, --verbose` | False | Verbose per-file logging |
+
 ### Output Files (in `xyz_dir/2d_reprs/`)
 
 | File | Description |
 |------|-------------|
 | `smiles_processed.csv` | Filename → SMILES mapping |
+| `smiles_cleaned.txt` | Deduplicated valid SMILES list |
 | `fingerprints.npy` | Morgan fingerprints array |
 | `scaffolds.txt` | Murcko scaffolds |
 | `substructures.json` | Substructure counts |
 
 ---
 
-## Part 6: XTB Electronic Properties
+## Part 6: xTB Electronic Properties
 
-Compute quantum-chemical descriptors at GFN-xTB level using morfeus.
+Compute quantum-chemical descriptors at GFN1/GFN2-xTB level via `xtb-python` (`conda install -c conda-forge xtb-python`) or at PTB level via the `xtb` binary. Accepts an XYZ directory or an ASE `.db`.
 
 ### Usage
 
 ```bash
-# Basic energy properties
+# Basic energy properties (HOMO, LUMO, gap)
 MolCraftDiff analyze xtb-electronic gen_xyz/ -p energy
 
-# All properties with JSON output
-MolCraftDiff analyze xtb-electronic gen_xyz/ -p all -f json -o results.json
+# Multiple groups with implicit ALPB solvation and JSON output
+MolCraftDiff analyze xtb-electronic gen_xyz/ -p energy -p dipole --solvent water -f json -o results.json
 
-# ASE database for downstream analysis
+# All properties written to an ASE database (or annotate an input .db in place with --annotate-db)
 MolCraftDiff analyze xtb-electronic gen_xyz/ -p all -f ase -o results.db
 ```
 
-### Property Groups
+### Property Groups (`-p / --properties`)
 
 **Molecular-level:**
+
 | Group | Properties |
 |-------|------------|
-| `energy` | HOMO, LUMO, HOMO-LUMO gap |
+| `energy` | Total energy, HOMO, LUMO, HOMO–LUMO gap |
 | `dipole` | Dipole vector and magnitude |
-| `reactivity` | Ionisation potential, electron affinity |
-| `global` | Electrophilicity, nucleophilicity, fugalities |
-| `solvation` | Solvation energy, H-bond correction (requires `--solvent`) |
+| `reactivity` | Vertical ionisation potential, electron affinity *(GFN1/2 only)* |
+| `global` | Electrophilicity, nucleophilicity, chemical potential/hardness *(GFN1/2 only)* |
 
 **Atomic-level:**
+
 | Group | Properties |
 |-------|------------|
 | `charges` | Mulliken atomic charges |
-| `fukui` | Fukui indices (f⁺, f⁻, radical, dual) |
+| `fukui` | Fukui indices ($f^+$, $f^-$, radical, dual) *(GFN1/2 only)* |
 | `bond_orders` | Wiberg bond orders |
+
+Pass `-p all` to compute every supported group for the chosen method (`ptb` supports `energy`, `dipole`, `charges`, and `bond_orders`). Use `--solvent <name>` (e.g. `water`, `thf`, `chcl3`) to evaluate the requested groups under ALPB implicit solvation — there is no separate `-p solvation` group.
 
 ### Output Formats
 
@@ -508,31 +498,41 @@ MolCraftDiff analyze xtb-electronic gen_xyz/ -p all -f ase -o results.db
 |--------|-------------|
 | `csv` | Molecular-level properties (one row per molecule) |
 | `json` | Full data including atomic-level properties |
-| `ase` | ASE database with properties in atoms.info/arrays |
+| `ase` | ASE database with properties in `atoms.info`/`atoms.arrays` |
 | `all` | Generate all three formats |
 
 ### Options
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| `-m, --method` | `2` | XTB method: 1=GFN1, 2=GFN2, ptb=PTB |
+| `-o, --output` | auto | Output file path or stem |
+| `-m, --method` | `2` | xTB method: `1` (GFN1), `2` (GFN2), or `ptb` (PTB) |
 | `-c, --charge` | `0` | Molecular charge |
 | `--n-unpaired` | `0` | Number of unpaired electrons |
 | `--auto-charge` | False | For PTB neutral singlets with odd electrons, infer ±1 charge from the XYZ |
-| `-s, --solvent` | None | Solvent for the `solvation` group (e.g. `water`, `thf`, `chcl3`) |
-| `-p, --properties` | `energy` | Property groups to compute |
-| `-f, --format` | `csv` | Output format |
-| `--corrected/--no-corrected` | True | Apply empirical IP/EA correction |
+| `-s, --solvent` | None | ALPB implicit solvent applied to the xTB calculation (e.g. `water`, `thf`, `chcl3`) |
+| `-p, --properties` | `energy` | Repeatable property group(s): `energy`, `dipole`, `reactivity`, `global`, `charges`, `fukui`, `bond_orders`, `all` |
+| `-f, --format` | `csv` | Output format: `csv`, `json`, `ase`, `all` |
 | `--annotate-db` | False | For ASE `.db` input, annotate input rows in place with `xtb_*` results |
-| `-j, --n-jobs` | `1` | Parallel jobs |
+| `-j, --n-jobs` | `1` | Parallel workers |
 | `-t, --timeout` | `120` | Timeout per molecule (s) |
+| `-v, --verbose` | False | Verbose logging |
+
+*(Note: `--corrected/--no-corrected` is accepted for backwards CLI compatibility and has no effect.)*
 
 ---
 
 ## Part 7: Featurise — Fixed-Size Molecular Vectors
 
-Convert a directory of XYZ files into a fixed-size feature matrix for downstream
-machine learning (clustering, regression, dimensionality reduction, etc.).
+Convert a directory of structure files (`.xyz`, `.extxyz`, `.sdf`, `.mol`, `.mol2`, `.pdb`, `.cif`, `.traj`) into a fixed-size feature matrix for downstream machine learning (clustering, regression, dimensionality reduction, etc.).
+
+### Common Options
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `-b, --backend` | `soap` | Embedding backend: `soap`, `uma`, or `ssl3d` |
+| `-o, --output` | `<input_dir>/features` | Output stem (writes `.npy`, `.csv`, `_meta.json`) |
+| `-r, --recursive` | False | Recursively scan subdirectories for structure files |
 
 Three backends are available:
 

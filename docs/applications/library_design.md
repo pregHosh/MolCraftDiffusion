@@ -24,23 +24,12 @@ The BINOL-Cp example from the manuscript follows this pattern: a fixed ligand sc
 
 ## Conceptual Workflow
 
-```text
-  [Choose scaffold XYZ file]
-            |
-            v
-[Define connector / growth atoms]
-            |
-            v
- [Outpainting: fix core scaffold,
-  generate decorations]
-            |
-            v
-  [Filter + analyse: steric,
-   physicochemical coverage]
-            |
-            v
-    [Virtual screening library]
-```
+:::{figure} ../asset/figures/wf_library_design.png
+:alt: Virtual library design workflow via scaffold outpainting
+:class: mc-figure
+
+Virtual library design with outpainting: freeze the core scaffold (blue), define connector growth sites, enumerate diverse 3D decorations (coral), and filter/analyse steric and physicochemical coverage.
+:::
 
 The point of this workflow is to balance **control** and **diversity**. You keep the part of the molecule you care about, but allow the model to explore decorations around it.
 
