@@ -86,6 +86,7 @@ suppress_warnings = [
     "myst.xref_missing",
     "autoapi.python_import_resolution",
     "toc.not_readable",
+    "design.card_legacy",
 ]
 
 # Sitemap / SEO
