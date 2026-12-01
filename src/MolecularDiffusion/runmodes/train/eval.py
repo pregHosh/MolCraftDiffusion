@@ -87,7 +87,7 @@ TASK_REGISTRY: dict[str, TaskEvalConfig] = {
     ),
     # --- LDM ------------------------------------------------------------------
     "diffusion_adit": TaskEvalConfig(
-        higher_is_better=False,
+        higher_is_better=True,
         metric_key="valid_posebuster",
         needs_generative=True,
         split_reset_hook=None,

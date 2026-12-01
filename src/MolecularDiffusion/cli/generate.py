@@ -315,6 +315,9 @@ def load_lightning_model(chkpt_path, task_config, atom_vocab=None, total_step=0,
             cleaned_state_dict[key] = value
     
     load_result = task.load_state_dict(cleaned_state_dict, strict=False)
+    from MolecularDiffusion.core.checkpoint import check_incompatible_keys
+
+    check_incompatible_keys(load_result, type(task).__name__, len(cleaned_state_dict))
     missing = list(getattr(load_result, "missing_keys", []) or [])
     unexpected = list(getattr(load_result, "unexpected_keys", []) or [])
     log.info(
@@ -322,15 +325,6 @@ def load_lightning_model(chkpt_path, task_config, atom_vocab=None, total_step=0,
         f"{len(cleaned_state_dict)} keys offered, "
         f"{len(missing)} missing, {len(unexpected)} unexpected"
     )
-    if missing or unexpected:
-        # strict=False means a mismatched architecture loads partially and runs on
-        # partly random weights. The counts are the only signal that happened.
-        log.warning(
-            f"state_dict mismatch: {len(missing)} missing, {len(unexpected)} unexpected. "
-            "A large count means the rebuilt architecture does not match the checkpoint "
-            "and generation will run on partly random weights. "
-            f"First missing: {missing[:5]} | first unexpected: {unexpected[:5]}"
-        )
     _apply_ema_weights(task, checkpoint, use_ema)
     _stamp_condition_names(task, checkpoint)
 
@@ -380,33 +374,60 @@ def _preimport_task_target(task_config) -> None:
             pass
 
 
-_MINIMIZE_METRIC_TOKENS = (
-    "loss",
-    "mae",
-    "mse",
-    "rmse",
-    "nll",
-    "err",
-    "error",
-    "rmsd",
-    "dist",
-    "kl",
-    "perplexity",
-)
-_CKPT_METRIC_RE = re.compile(
-    r"(?:^|[-_/])(?P<name>(?:val|gen|train|test)?[_/-]?"
-    r"(?:loss|mae|mse|rmse|nll|err(?:or)?|rmsd|metric|validity|r2|acc(?:uracy)?|auc|score|f1|val))"
-    r"[_=](?P<value>-?\d+(?:\.\d+)?)"
-)
-
-
 def _metric_is_minimize(metric_name: str) -> bool:
-    low = metric_name.lower()
-    return any(tok in low for tok in _MINIMIZE_METRIC_TOKENS)
+    from MolecularDiffusion.core.checkpoint import metric_is_minimize
+
+    return metric_is_minimize(metric_name)
+
+
+def _infer_higher_is_better_from_run_config(search_dir: str) -> bool | None:
+    """Infer selection direction from a saved Hydra/training config if present."""
+    from MolecularDiffusion.runmodes.train.eval import (
+        _resolve_task_config,
+        resolve_higher_is_better,
+    )
+
+    cur = os.path.abspath(search_dir)
+    for _ in range(3):
+        for rel in (os.path.join(".hydra", "config.yaml"), "config.yaml"):
+            cfg_path = os.path.join(cur, rel)
+            if not os.path.isfile(cfg_path):
+                continue
+            try:
+                cfg = OmegaConf.load(cfg_path)
+            except Exception:
+                continue
+            tasks_cfg = cfg.get("tasks") or {}
+            engine_cfg = cfg.get("engine") or {}
+            task_type = tasks_cfg.get("task_type")
+            override = engine_cfg.get("eval_higher_is_better")
+            if override is not None:
+                return bool(override)
+            if task_type:
+                gen_analysis = cfg.get(
+                    "generative_analysis",
+                    tasks_cfg.get("generative_analysis", False),
+                )
+                try:
+                    task_eval_cfg = _resolve_task_config(str(task_type))
+                except ValueError:
+                    return None
+                return resolve_higher_is_better(
+                    task_eval_cfg,
+                    generative_analysis=bool(gen_analysis),
+                    override=None,
+                )
+        parent = os.path.dirname(cur)
+        if parent == cur:
+            break
+        cur = parent
+    return None
 
 
 def _select_best_checkpoint(chkpt_directory: str) -> tuple[list[str], str | None, str]:
     """Discover checkpoint files (including legacy nested dirs) and pick the best."""
+    from MolecularDiffusion.core.checkpoint import parse_ckpt_metric
+
     if os.path.isfile(chkpt_directory):
         sidecar_dir = os.path.dirname(chkpt_directory) or "."
         return [chkpt_directory], chkpt_directory, sidecar_dir
@@ -426,11 +447,9 @@ def _select_best_checkpoint(chkpt_directory: str) -> tuple[list[str], str | None
         if os.path.basename(ckpt_file) == "last.ckpt":
             continue
         rel = os.path.relpath(ckpt_file, chkpt_directory).replace("\\", "/")
-        matches = list(_CKPT_METRIC_RE.finditer(rel))
-        if matches:
-            m = matches[-1]
-            name = m.group("name")
-            val = float(m.group("value"))
+        parsed = parse_ckpt_metric(rel)
+        if parsed is not None:
+            name, val = parsed
             scored.append((ckpt_file, val, _metric_is_minimize(name)))
 
     if scored:
@@ -448,7 +467,7 @@ def _select_best_checkpoint(chkpt_directory: str) -> tuple[list[str], str | None
 
 
 def _select_best_pkl_checkpoint(chkpt_directory: str) -> str | None:
-    """Pick the best original-engine ``.pkl`` checkpoint (lower ``metric=`` is better)."""
+    """Pick the best original-engine ``.pkl`` checkpoint using run-config direction."""
     if os.path.isfile(chkpt_directory):
         return chkpt_directory if chkpt_directory.endswith(".pkl") else None
     edm_chem = os.path.join(chkpt_directory, "edm_chem.pkl")
@@ -460,6 +479,37 @@ def _select_best_pkl_checkpoint(chkpt_directory: str) -> str | None:
         if "edm_stat.pkl" not in os.path.basename(f)
     )
     if not checkpoint_files:
+        # Original engine writes checkpoints into engine_logs/version_N/.
+        def _ver_num(d: str) -> int:
+            try:
+                return int(os.path.basename(d).split("_")[-1])
+            except ValueError:
+                return -1
+
+        version_dirs = sorted(
+            (
+                d
+                for d in glob.glob(os.path.join(chkpt_directory, "engine_logs", "version_*"))
+                if os.path.isdir(d)
+            ),
+            key=_ver_num,
+        )
+        for vdir in reversed(version_dirs):
+            found = sorted(
+                f
+                for f in glob.glob(os.path.join(vdir, "*.pkl"))
+                if "edm_stat.pkl" not in os.path.basename(f)
+            )
+            if found:
+                checkpoint_files = found
+                break
+    if not checkpoint_files:
+        checkpoint_files = sorted(
+            f
+            for f in glob.glob(os.path.join(chkpt_directory, "**", "*.pkl"), recursive=True)
+            if "edm_stat.pkl" not in os.path.basename(f)
+        )
+    if not checkpoint_files:
         return None
     scored: list[tuple[str, float]] = []
     for ckpt_file in checkpoint_files:
@@ -469,8 +519,15 @@ def _select_best_pkl_checkpoint(chkpt_directory: str) -> str | None:
         if match:
             scored.append((ckpt_file, float(match.group(1))))
     if scored:
+        search_dir = os.path.dirname(scored[0][0]) or chkpt_directory
+        higher_is_better = _infer_higher_is_better_from_run_config(search_dir)
+        if higher_is_better is None:
+            higher_is_better = _infer_higher_is_better_from_run_config(chkpt_directory)
+        if higher_is_better:
+            return max(scored, key=lambda item: item[1])[0]
         return min(scored, key=lambda item: item[1])[0]
-    last_pkl = os.path.join(chkpt_directory, "last.pkl")
+    ckpt_dir = os.path.dirname(checkpoint_files[0]) or chkpt_directory
+    last_pkl = os.path.join(ckpt_dir, "last.pkl")
     return last_pkl if os.path.exists(last_pkl) else checkpoint_files[0]
 
 
@@ -548,8 +605,13 @@ def load_model(chkpt_directory, task_config=None, atom_vocab=None, total_step=0,
         "reference_feature_stats": None,
         "reference_scaffold": None,
     }
-    stat_path = os.path.join(chkpt_directory, "edm_stat.pkl")
-    if os.path.exists(stat_path):
+    stat_candidates = [
+        os.path.join(chkpt_directory, "edm_stat.pkl") if os.path.isdir(chkpt_directory) else "",
+        os.path.join(os.path.dirname(model_path), "edm_stat.pkl"),
+        os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(model_path))), "edm_stat.pkl"),
+    ]
+    stat_path = next((p for p in stat_candidates if p and os.path.exists(p)), "")
+    if stat_path:
         try:
             with open(stat_path, "rb") as file:
                 loaded_stats = pickle.load(file)

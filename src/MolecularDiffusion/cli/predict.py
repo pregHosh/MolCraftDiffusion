@@ -130,7 +130,10 @@ def load_model(chkpt_path, task_config=None, atom_vocab=None):
             else:
                 cleaned_state_dict[k] = v
         
-        task.load_state_dict(cleaned_state_dict, strict=False)
+        load_result = task.load_state_dict(cleaned_state_dict, strict=False)
+        from MolecularDiffusion.core.checkpoint import check_incompatible_keys
+
+        check_incompatible_keys(load_result, type(task).__name__, len(cleaned_state_dict))
         log.info(f"Loaded {len(cleaned_state_dict)} parameters from state_dict")
 
         # Try to recover mean/std if they are in the checkpoint root or state_dict but not as buffers

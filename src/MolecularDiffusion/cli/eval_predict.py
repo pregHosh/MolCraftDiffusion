@@ -36,6 +36,8 @@ def load_checkpoint_weights(task, chkpt_path):
     
     checkpoint = torch.load(chkpt_path, map_location="cpu", weights_only=False)
     
+    from MolecularDiffusion.core.checkpoint import check_incompatible_keys
+
     # Check if it's a Lightning checkpoint
     if "state_dict" in checkpoint:
         log.info("Detected Lightning checkpoint.")
@@ -48,6 +50,7 @@ def load_checkpoint_weights(task, chkpt_path):
                 cleaned_state_dict[k] = v
         
         load_result = task.load_state_dict(cleaned_state_dict, strict=False)
+        check_incompatible_keys(load_result, type(task).__name__, len(cleaned_state_dict))
         log.info(f"Loaded {len(cleaned_state_dict)} parameters from state_dict")
         if load_result.missing_keys:
             log.warning(f"Missing keys: {load_result.missing_keys}")
@@ -71,13 +74,15 @@ def load_checkpoint_weights(task, chkpt_path):
                     task._buffers[key].copy_(val)
                 else:
                     task.register_buffer(key, val)
-    elif "model" in checkpoint:
+    elif "model" in checkpoint or "ema_model" in checkpoint:
         log.info("Detected original Engine checkpoint.")
-        task.load_state_dict(checkpoint["model"], strict=False)
+        weight_sd = checkpoint.get("ema_model") or checkpoint["model"]
+        load_result = task.load_state_dict(weight_sd, strict=False)
+        check_incompatible_keys(load_result, type(task).__name__, len(weight_sd))
         # Recover statistics
         for key in ["mean", "std", "weight"]:
-            if key in checkpoint["model"]:
-                val = checkpoint["model"][key]
+            if key in weight_sd:
+                val = weight_sd[key]
                 if not isinstance(val, torch.Tensor):
                     val = torch.as_tensor(val, dtype=torch.float32)
                 
@@ -87,9 +92,14 @@ def load_checkpoint_weights(task, chkpt_path):
                 else:
                     task.register_buffer(key, val)
     else:
-        # Fallback for unexpected formats
+        # Fallback for raw state_dict formats
+        if not isinstance(checkpoint, dict) or not checkpoint:
+            raise ValueError(
+                f"Checkpoint at '{chkpt_path}' is not a valid state dictionary."
+            )
         log.warning("Unknown checkpoint format. Attempting direct load.")
-        task.load_state_dict(checkpoint, strict=False)
+        load_result = task.load_state_dict(checkpoint, strict=False)
+        check_incompatible_keys(load_result, type(task).__name__, len(checkpoint))
 
     # Ensure task has a device attribute for initial loading, 
     # but don't hardcode it if it's about to be moved by Engine

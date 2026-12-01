@@ -1165,10 +1165,6 @@ class GenerativeFactory:
 
     def hybrid_guidance(self):
 
-        xh_ref = self.preprocess_ref_structure(self.task.device)
-        self._validate_size_config(xh_ref.shape[1])
-        condition_mode = self.task_type.split("_")[0] + "_" + self.condition_configs.get("condition_component",  "xh")
-        
         # Map task_type suffix to guidance_ver if not explicitly set in config
         if self.task_type.endswith("_cfggg"):
             guidance_ver = self.condition_configs.get("guidance_ver", "cfg_gg")
@@ -1176,6 +1172,16 @@ class GenerativeFactory:
             guidance_ver = self.condition_configs.get("guidance_ver", 2)
         else:
             guidance_ver = self.condition_configs.get("guidance_ver", "cfg")
+
+        if guidance_ver in ("cfg", "cfg_gg") and len(self.target_values) == 0:
+            raise ValueError(
+                "Target values must be provided for CFG hybrid guidance "
+                f"(task_type={self.task_type!r})."
+            )
+
+        xh_ref = self.preprocess_ref_structure(self.task.device)
+        self._validate_size_config(xh_ref.shape[1])
+        condition_mode = self.task_type.split("_")[0] + "_" + self.condition_configs.get("condition_component",  "xh")
         
         if guidance_ver in [0, 1, 2, "cfg_gg"]:
 

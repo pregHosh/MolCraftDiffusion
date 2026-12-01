@@ -276,12 +276,21 @@ def test_private_fetch_with_token_attaches_bearer_header(zoo, monkeypatch):
     monkeypatch.setattr(
         urllib.request,
         "install_opener",
-        lambda o: captured.update(headers=o.addheaders),
+        lambda o: captured.update(opener=o),
     )
     # already-correct file -> no download, but auth is still installed first
     _materialize(zoo, "demo/data", "demo.db")
     assets.fetch("demo/data")
-    assert ("Authorization", "Bearer hf_secret") in captured["headers"]
+    opener = captured["opener"]
+
+    hf_req = urllib.request.Request("https://huggingface.co/org/repo/resolve/main/file.ckpt")
+    s3_req = urllib.request.Request("https://cdn-lfs.s3.amazonaws.com/bucket/object")
+    for h in opener.handlers:
+        if hasattr(h, "https_request"):
+            hf_req = h.https_request(hf_req)
+            s3_req = h.https_request(s3_req)
+    assert hf_req.get_header("Authorization") == "Bearer hf_secret"
+    assert s3_req.get_header("Authorization") is None
 
 
 # --- shipped example configs ---------------------------------------------

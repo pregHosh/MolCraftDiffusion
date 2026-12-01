@@ -60,30 +60,122 @@ def validate_task_type(checkpoint, expected_task_type):
         )
 
 
+_ALLOWED_MISSING_KEY_FRAGMENTS = (
+    "lora_",
+    "adapter",
+    "ema_model.",
+    "prior.",
+    "num_batches_tracked",
+)
+_ALLOWED_MISSING_EXACT = {
+    "mean",
+    "std",
+    "weight",
+    "buffer",
+    "task.mean",
+    "task.std",
+    "task.weight",
+    "task.buffer",
+}
+_MINIMIZE_METRIC_TOKENS = (
+    "loss",
+    "mae",
+    "mse",
+    "rmse",
+    "nll",
+    "err",
+    "error",
+    "rmsd",
+    "dist",
+    "kl",
+    "perplexity",
+)
+_EPOCH_METRIC_RE = re.compile(
+    r"epoch=\d+-(?P<name>.+?)=(?P<value>-?\d+(?:\.\d+)?)(?:-v\d+)?\.(?:ckpt|pt|pth)$"
+)
+_CKPT_METRIC_RE = re.compile(
+    r"(?:^|[-_/])(?P<name>(?:val|gen|train|test)?[_/-]?"
+    r"(?:loss|mae|mse|rmse|nll|err(?:or)?|rmsd|metric|validity|r2|acc(?:uracy)?|auc|score|f1|val))"
+    r"[_=](?P<value>-?\d+(?:\.\d+)?)"
+)
+
+
+def is_allowed_missing_key(key: str) -> bool:
+    if key in _ALLOWED_MISSING_EXACT:
+        return True
+    return any(frag in key for frag in _ALLOWED_MISSING_KEY_FRAGMENTS)
+
+
+def check_incompatible_keys(
+    incompatible, model_name: str, state_dict_size: int
+) -> None:
+    if state_dict_size == 0:
+        return
+    missing = [
+        k for k in incompatible.missing_keys if not is_allowed_missing_key(k)
+    ]
+    if missing:
+        sample = ", ".join(missing[:5])
+        raise RuntimeError(
+            f"Checkpoint mismatch when loading into {model_name}: "
+            f"{len(missing)} unexpected missing weight keys (e.g. {sample})."
+        )
+    if incompatible.missing_keys or incompatible.unexpected_keys:
+        log.warning(
+            f"{len(incompatible.missing_keys)} missing and "
+            f"{len(incompatible.unexpected_keys)} unexpected keys when "
+            f"loading state_dict into {model_name}."
+        )
+
+
+def metric_is_minimize(metric_name: str) -> bool:
+    low = metric_name.lower()
+    return any(tok in low for tok in _MINIMIZE_METRIC_TOKENS)
+
+
+def parse_ckpt_metric(rel_path: str) -> tuple[str, float] | None:
+    """Extract ``(metric_name, metric_value)`` from a checkpoint filename/path."""
+    rel = rel_path.replace("\\", "/")
+    basename = os.path.basename(rel)
+    m = _EPOCH_METRIC_RE.search(basename)
+    if m:
+        return m.group("name"), float(m.group("value"))
+    matches = list(_CKPT_METRIC_RE.finditer(rel))
+    if matches:
+        last = matches[-1]
+        return last.group("name"), float(last.group("value"))
+    return None
+
+
 def select_ckpt_file(path):
     """Resolve a checkpoint path that may be a .ckpt file or a directory.
 
-    For a directory, pick the highest-metric checkpoint (by filename), else last.ckpt,
-    else the first .ckpt found — mirroring load_model's selection logic.
+    For a directory, pick the best-metric checkpoint respecting metric direction
+    (lower for loss/error metrics, higher for validity/score metrics), else
+    last.ckpt, else the first .ckpt found.
     """
     if os.path.isfile(path):
         return path
-    ckpt_files = glob.glob(os.path.join(path, '*.ckpt'))
+    ckpt_files = sorted(glob.glob(os.path.join(path, '*.ckpt')))
     if not ckpt_files:
         raise FileNotFoundError(f"No .ckpt file found at {path}")
-    best_metric = -1.0
-    best = None
+    scored = []
     for f in ckpt_files:
-        m = re.search(r"(?:metric|val)[_=](\d+\.?\d*)", os.path.basename(f))
-        if m:
-            v = float(m.group(1))
-            if v > best_metric:
-                best_metric = v
-                best = f
-    if best is None:
-        last = os.path.join(path, 'last.ckpt')
-        best = last if os.path.exists(last) else ckpt_files[0]
-    return best
+        if os.path.basename(f) == "last.ckpt":
+            continue
+        parsed = parse_ckpt_metric(os.path.relpath(f, path))
+        if parsed is not None:
+            name, val = parsed
+            scored.append((f, val, metric_is_minimize(name)))
+    if scored:
+        minimize = scored[0][2]
+        return (
+            min(scored, key=lambda item: item[1])[0]
+            if minimize
+            else max(scored, key=lambda item: item[1])[0]
+        )
+    last = os.path.join(path, 'last.ckpt')
+    return last if os.path.exists(last) else ckpt_files[0]
 
 
 def extract_ema_state_dict(ckpt):

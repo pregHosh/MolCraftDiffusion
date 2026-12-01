@@ -640,10 +640,16 @@ class Engine(core.Configurable):
         engine.model.to(engine.device)
 
         # Load weights
+        from MolecularDiffusion.core.checkpoint import check_incompatible_keys
+
         if "ema_model" in state:
-            engine.model.load_state_dict(state["ema_model"], strict=strict)
+            weight_sd = state["ema_model"]
+            res = engine.model.load_state_dict(weight_sd, strict=strict)
         else:
-            engine.model.load_state_dict(state["model"], strict=strict)
+            weight_sd = state["model"]
+            res = engine.model.load_state_dict(weight_sd, strict=strict)
+        if not strict:
+            check_incompatible_keys(res, type(engine.model).__name__, len(weight_sd))
 
 
         # Load optimizer
@@ -656,7 +662,11 @@ class Engine(core.Configurable):
         if engine.ema_decay > 0:
             engine.ema_model = copy.deepcopy(engine.model)
             if "ema_model" in state:
-                engine.ema_model.load_state_dict(state["ema_model"], strict=strict)
+                ema_res = engine.ema_model.load_state_dict(state["ema_model"], strict=strict)
+                if not strict:
+                    check_incompatible_keys(
+                        ema_res, type(engine.ema_model).__name__, len(state["ema_model"])
+                    )
             engine.ema_model.eval()
             for param in engine.ema_model.parameters():
                 param.requires_grad = False
@@ -676,20 +686,29 @@ class Engine(core.Configurable):
             load_optimizer (bool, optional): load optimizer state or not
             strict (bool, optional): whether to strictly check the checkpoint matches the model parameters
         """
+        from MolecularDiffusion.core.checkpoint import check_incompatible_keys
+
         if comm.get_rank() == 0:
             logger.warning("Load checkpoint from %s" % checkpoint)
         checkpoint = os.path.expanduser(checkpoint)
         state = torch.load(checkpoint, map_location=self.device, weights_only=False)
 
         if "ema_model" in state:
-            self.model.load_state_dict(state["ema_model"], strict=strict)
+            weight_sd = state["ema_model"]
+            res = self.model.load_state_dict(weight_sd, strict=strict)
         else:
-            self.model.load_state_dict(state["model"], strict=strict)
-            
+            weight_sd = state["model"]
+            res = self.model.load_state_dict(weight_sd, strict=strict)
+        if not strict:
+            check_incompatible_keys(res, type(self.model).__name__, len(weight_sd))
 
         if self.ema_decay > 0:
             if "ema_model" in state:
-                self.ema_model.load_state_dict(state["ema_model"], strict=strict)
+                ema_res = self.ema_model.load_state_dict(state["ema_model"], strict=strict)
+                if not strict:
+                    check_incompatible_keys(
+                        ema_res, type(self.ema_model).__name__, len(state["ema_model"])
+                    )
             else:
                 self.ema_model = copy.deepcopy(self.model)
 
@@ -720,6 +739,8 @@ class Engine(core.Configurable):
         Returns:
             int: The epoch to resume from (for adjusting training loop)
         """
+        from MolecularDiffusion.core.checkpoint import check_incompatible_keys
+
         if comm.get_rank() == 0:
             logger.warning("Resuming from checkpoint: %s" % checkpoint)
         checkpoint = os.path.expanduser(checkpoint)
@@ -727,14 +748,22 @@ class Engine(core.Configurable):
 
         # Load model weights (prefer EMA if available)
         if "ema_model" in state:
-            self.model.load_state_dict(state["ema_model"], strict=strict)
+            weight_sd = state["ema_model"]
+            res = self.model.load_state_dict(weight_sd, strict=strict)
         else:
-            self.model.load_state_dict(state["model"], strict=strict)
+            weight_sd = state["model"]
+            res = self.model.load_state_dict(weight_sd, strict=strict)
+        if not strict:
+            check_incompatible_keys(res, type(self.model).__name__, len(weight_sd))
 
         # Load EMA model
         if self.ema_decay > 0:
             if "ema_model" in state:
-                self.ema_model.load_state_dict(state["ema_model"], strict=strict)
+                ema_res = self.ema_model.load_state_dict(state["ema_model"], strict=strict)
+                if not strict:
+                    check_incompatible_keys(
+                        ema_res, type(self.ema_model).__name__, len(state["ema_model"])
+                    )
             else:
                 self.ema_model = copy.deepcopy(self.model)
             self.ema_model.eval()

@@ -278,19 +278,34 @@ def hf_token() -> str | None:
 
 
 def _install_auth_opener() -> bool:
-    """Attach a bearer header to urllib's global opener, if we have a token.
-
-    ``utils/file.py::download`` calls ``urlretrieve``, which goes through the
-    global opener -- so installing one here adds auth without duplicating the
-    download logic.
-    """
+    """Attach a host-scoped bearer header opener, stripping Authorization on cross-host redirects."""
     token = hf_token()
     if not token:
         return False
+    import urllib.parse  # noqa: PLC0415
     import urllib.request  # noqa: PLC0415
 
-    opener = urllib.request.build_opener()
-    opener.addheaders = [("Authorization", f"Bearer {token}")]
+    class _SafeBearerRedirectHandler(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            new_req = super().redirect_request(req, fp, code, msg, headers, newurl)
+            if new_req is not None:
+                old_host = urllib.parse.urlparse(req.full_url).netloc.lower()
+                new_host = urllib.parse.urlparse(new_req.full_url).netloc.lower()
+                if old_host != new_host:
+                    new_req.remove_header("Authorization")
+                    new_req.remove_unredirected_header("Authorization")
+            return new_req
+
+    class _HFAuthHandler(urllib.request.BaseHandler):
+        def http_request(self, req):
+            host = urllib.parse.urlparse(req.full_url).netloc.lower()
+            if host.endswith("huggingface.co") and not req.has_header("Authorization"):
+                req.add_unredirected_header("Authorization", f"Bearer {token}")
+            return req
+
+        https_request = http_request
+
+    opener = urllib.request.build_opener(_HFAuthHandler(), _SafeBearerRedirectHandler())
     urllib.request.install_opener(opener)
     return True
 
