@@ -347,7 +347,7 @@ def _runner(solver, xyz_paths: list, max_atoms: int = 100) -> torch.Tensor:
 
 def runner(cfg: DictConfig) -> None:
     """Property prediction run."""
-    if cfg.get("seed"):
+    if cfg.get("seed") is not None:
         seed_everything(cfg.seed, workers=True)
 
     log.info(f"Instantiating diffusion task and loading the model <{cfg.tasks._target_}>")

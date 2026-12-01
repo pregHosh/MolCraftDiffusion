@@ -455,6 +455,7 @@ def lightning_wrapper(task_module, data_module, trainer_module, logger_module, e
         mode=mode,
         save_top_k=save_top_k,
         filename=f"epoch={{epoch}}-{monitor_metric_key.replace('/', '_').replace(' ', '_')}={{{monitor_metric_key}:.3f}}",
+        auto_insert_metric_name=False,
         save_last=True,
     ))
 
@@ -614,7 +615,7 @@ def train(cfg: DictConfig) -> Tuple[Dict[str, Any], Dict[str, Any]]:
             OmegaConf.save(config=cfg, f=f)
         log.info(f"Configuration saved to {config_path}")
     
-    if cfg.get("seed"):
+    if cfg.get("seed") is not None:
         seed_everything(cfg.seed, workers=True)
 
     # A config with no `engine:` block is valid (the "original" engine is the

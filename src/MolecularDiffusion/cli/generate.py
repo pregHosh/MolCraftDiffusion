@@ -380,6 +380,73 @@ def _preimport_task_target(task_config) -> None:
             pass
 
 
+_MINIMIZE_METRIC_TOKENS = (
+    "loss",
+    "mae",
+    "mse",
+    "rmse",
+    "nll",
+    "err",
+    "error",
+    "rmsd",
+    "dist",
+    "kl",
+    "perplexity",
+)
+_CKPT_METRIC_RE = re.compile(
+    r"(?:^|[-_/])(?P<name>(?:val|gen|train|test)?[_/-]?"
+    r"(?:loss|mae|mse|rmse|nll|err(?:or)?|rmsd|metric|validity|r2|acc(?:uracy)?|auc|score|f1|val))"
+    r"[_=](?P<value>-?\d+(?:\.\d+)?)"
+)
+
+
+def _metric_is_minimize(metric_name: str) -> bool:
+    low = metric_name.lower()
+    return any(tok in low for tok in _MINIMIZE_METRIC_TOKENS)
+
+
+def _select_best_checkpoint(chkpt_directory: str) -> tuple[list[str], str | None, str]:
+    """Discover checkpoint files (including legacy nested dirs) and pick the best."""
+    if os.path.isfile(chkpt_directory):
+        sidecar_dir = os.path.dirname(chkpt_directory) or "."
+        return [chkpt_directory], chkpt_directory, sidecar_dir
+
+    sidecar_dir = chkpt_directory
+    ckpt_files: list[str] = []
+    for pattern in ("*.ckpt", "*.pt", "*.pth"):
+        ckpt_files.extend(
+            glob.glob(os.path.join(chkpt_directory, "**", pattern), recursive=True)
+        )
+    ckpt_files = sorted(set(ckpt_files))
+    if not ckpt_files:
+        return [], None, sidecar_dir
+
+    scored: list[tuple[str, float, bool]] = []
+    for ckpt_file in ckpt_files:
+        if os.path.basename(ckpt_file) == "last.ckpt":
+            continue
+        rel = os.path.relpath(ckpt_file, chkpt_directory).replace("\\", "/")
+        matches = list(_CKPT_METRIC_RE.finditer(rel))
+        if matches:
+            m = matches[-1]
+            name = m.group("name")
+            val = float(m.group("value"))
+            scored.append((ckpt_file, val, _metric_is_minimize(name)))
+
+    if scored:
+        minimize = scored[0][2]
+        best_checkpoint = (
+            min(scored, key=lambda item: item[1])[0]
+            if minimize
+            else max(scored, key=lambda item: item[1])[0]
+        )
+        return ckpt_files, best_checkpoint, sidecar_dir
+
+    last_ckpt = os.path.join(sidecar_dir, "last.ckpt")
+    best_checkpoint = last_ckpt if os.path.exists(last_ckpt) else ckpt_files[0]
+    return ckpt_files, best_checkpoint, sidecar_dir
+
+
 def load_model(chkpt_directory, task_config=None, atom_vocab=None, total_step=0, base_chkpt_path=None, use_ema=False):
     """Load model from checkpoint directory with auto-detection.
 
@@ -387,31 +454,9 @@ def load_model(chkpt_directory, task_config=None, atom_vocab=None, total_step=0,
     (the pretrained checkpoint, file or directory) is required and the model is
     reconstructed as base weights + LoRA delta.
     """
-    # chkpt_directory may be a directory (globbed) or a direct checkpoint file path.
-    if os.path.isfile(chkpt_directory):
-        ckpt_files = [chkpt_directory]
-        sidecar_dir = os.path.dirname(chkpt_directory) or "."
-    else:
-        ckpt_files = []
-        for pattern in ("*.ckpt", "*.pt", "*.pth"):
-            ckpt_files.extend(glob.glob(os.path.join(chkpt_directory, pattern)))
-        sidecar_dir = chkpt_directory
+    ckpt_files, best_checkpoint, sidecar_dir = _select_best_checkpoint(chkpt_directory)
 
-    if ckpt_files:
-        best_metric = -1.0
-        best_checkpoint = None
-
-        for ckpt_file in ckpt_files:
-            match = re.search(r"(?:metric|val)[_=](\d+\.?\d*)", os.path.basename(ckpt_file))
-            if match:
-                metric = float(match.group(1))
-                if metric > best_metric:
-                    best_metric = metric
-                    best_checkpoint = ckpt_file
-
-        if best_checkpoint is None:
-            last_ckpt = os.path.join(sidecar_dir, 'last.ckpt')
-            best_checkpoint = last_ckpt if os.path.exists(last_ckpt) else ckpt_files[0]
+    if ckpt_files and best_checkpoint is not None:
 
         # Detect checkpoint format before loading. Legacy Engine checkpoints may use
         # .pt/.pth/.ckpt extensions but store top-level "hyperparameters"; load those
@@ -573,7 +618,7 @@ def _assert_generate_config(cfg: DictConfig):
 def generate(cfg: DictConfig) -> None:
     """Main generation function."""
     _assert_generate_config(cfg)
-    if cfg.get("seed"):
+    if cfg.get("seed") is not None:
         seed_everything(cfg.seed, workers=True)
 
     # Reconcile diffusion_steps: a root value > 0 always wins; only 0, None or an

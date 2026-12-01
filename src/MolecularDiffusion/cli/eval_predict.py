@@ -145,7 +145,7 @@ def engine_wrapper(task_module, data_module, trainer_module):
 
 def predict(cfg: DictConfig) -> None:
     """Evaluate predictions on validation/test sets."""
-    if cfg.get("seed"):
+    if cfg.get("seed") is not None:
         seed_everything(cfg.seed, workers=True)
 
     log.info(f"Instantiating datamodule <{cfg.data._target_}>")
