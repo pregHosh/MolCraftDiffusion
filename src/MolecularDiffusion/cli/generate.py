@@ -447,6 +447,33 @@ def _select_best_checkpoint(chkpt_directory: str) -> tuple[list[str], str | None
     return ckpt_files, best_checkpoint, sidecar_dir
 
 
+def _select_best_pkl_checkpoint(chkpt_directory: str) -> str | None:
+    """Pick the best original-engine ``.pkl`` checkpoint (lower ``metric=`` is better)."""
+    if os.path.isfile(chkpt_directory):
+        return chkpt_directory if chkpt_directory.endswith(".pkl") else None
+    edm_chem = os.path.join(chkpt_directory, "edm_chem.pkl")
+    if os.path.exists(edm_chem):
+        return edm_chem
+    checkpoint_files = sorted(
+        f
+        for f in glob.glob(os.path.join(chkpt_directory, "*.pkl"))
+        if "edm_stat.pkl" not in os.path.basename(f)
+    )
+    if not checkpoint_files:
+        return None
+    scored: list[tuple[str, float]] = []
+    for ckpt_file in checkpoint_files:
+        if os.path.basename(ckpt_file) == "last.pkl":
+            continue
+        match = re.search(r"metric=(-?\d+(?:\.\d+)?)\.pkl", os.path.basename(ckpt_file))
+        if match:
+            scored.append((ckpt_file, float(match.group(1))))
+    if scored:
+        return min(scored, key=lambda item: item[1])[0]
+    last_pkl = os.path.join(chkpt_directory, "last.pkl")
+    return last_pkl if os.path.exists(last_pkl) else checkpoint_files[0]
+
+
 def load_model(chkpt_directory, task_config=None, atom_vocab=None, total_step=0, base_chkpt_path=None, use_ema=False):
     """Load model from checkpoint directory with auto-detection.
 
@@ -502,27 +529,9 @@ def load_model(chkpt_directory, task_config=None, atom_vocab=None, total_step=0,
         return task
     
     # Original engine (.pkl files)
-    model_path = os.path.join(chkpt_directory, "edm_chem.pkl")
-    
-    if not os.path.exists(model_path):
-        checkpoint_files = glob.glob(os.path.join(chkpt_directory, '*.pkl'))
-        checkpoint_files = [f for f in checkpoint_files if 'edm_stat.pkl' not in os.path.basename(f)]
-
-        if not checkpoint_files:
-            raise FileNotFoundError(f"No checkpoints found in {chkpt_directory}")
-
-        best_metric = -1.0
-        best_checkpoint = None
-        
-        for ckpt_file in checkpoint_files:
-            match = re.search(r"metric=([\d.]+)\.pkl", os.path.basename(ckpt_file))
-            if match:
-                metric = float(match.group(1))
-                if metric > best_metric:
-                    best_metric = metric
-                    best_checkpoint = ckpt_file
-        
-        model_path = best_checkpoint or checkpoint_files[0]
+    model_path = _select_best_pkl_checkpoint(chkpt_directory)
+    if not model_path:
+        raise FileNotFoundError(f"No checkpoints found in {chkpt_directory}")
 
     log.info(f"Loading original engine checkpoint from: {model_path}")
 

@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from MolecularDiffusion.cli.generate import _select_best_checkpoint
+from MolecularDiffusion.cli.generate import (
+    _select_best_checkpoint,
+    _select_best_pkl_checkpoint,
+)
 
 
 def test_autopick_minimizes_loss_metrics(tmp_path: Path) -> None:
@@ -47,3 +50,14 @@ def test_autopick_falls_back_to_last_ckpt_when_unscored(tmp_path: Path) -> None:
 
     _, best, _ = _select_best_checkpoint(str(tmp_path))
     assert best == str(last)
+
+
+def test_pkl_autopick_minimizes_loss_metric(tmp_path: Path) -> None:
+    (tmp_path / "diffusion-epoch=1-metric=86996.0000.pkl").write_bytes(b"bad")
+    (tmp_path / "diffusion-epoch=5-metric=372.0000.pkl").write_bytes(b"best")
+    (tmp_path / "edm_stat.pkl").write_bytes(b"stats")
+    (tmp_path / "last.pkl").write_bytes(b"last")
+
+    best = _select_best_pkl_checkpoint(str(tmp_path))
+    assert best is not None
+    assert Path(best).name == "diffusion-epoch=5-metric=372.0000.pkl"

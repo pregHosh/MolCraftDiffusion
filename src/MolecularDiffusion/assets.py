@@ -197,15 +197,14 @@ def _asset_is_complete(name: str, path: Path) -> bool:
         return False
     if not files:
         return True
-    present = 0
     for spec in files:
         f = path / spec["path"]
-        if f.is_file():
-            present += 1
-            expected_size = spec.get("size")
-            if expected_size is not None and f.stat().st_size != expected_size:
-                return False
-    return present > 0
+        if not f.is_file():
+            return False
+        expected_size = spec.get("size")
+        if expected_size is not None and f.stat().st_size != expected_size:
+            return False
+    return True
 
 
 def resolve(name: str) -> str:

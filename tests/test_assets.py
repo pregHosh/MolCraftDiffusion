@@ -85,7 +85,7 @@ def _materialize(cache, key, *names):
 
 
 def test_resolves_directory(zoo):
-    want = _materialize(zoo, "demo/pretrained", "model.ckpt")
+    want = _materialize(zoo, "demo/pretrained", "model.ckpt", "edm_stat.pkl")
     cfg = OmegaConf.create({"p": "${asset:demo/pretrained}"})
     assert cfg.p == str(want)
 

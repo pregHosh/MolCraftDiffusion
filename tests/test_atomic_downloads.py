@@ -89,3 +89,35 @@ def test_assets_resolve_rejects_truncated_file_and_fetch_is_atomic(
     assets.fetch("demo/model")
     assert (asset_dir / "weights.ckpt").read_bytes() == good_bytes
     assert assets.resolve("demo/model/weights.ckpt") == str(asset_dir / "weights.ckpt")
+
+
+def test_multifile_asset_missing_second_file_is_not_complete(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake_manifest = {
+        "hosting": {"private": False},
+        "assets": {
+            "demo/pair": {
+                "kind": "checkpoint",
+                "host": "models",
+                "redistribute": True,
+                "files": [
+                    {"path": "model.ckpt", "sha256": "a" * 64, "size": 5},
+                    {"path": "edm_stat.pkl", "sha256": "b" * 64, "size": 5},
+                ],
+            }
+        },
+    }
+    monkeypatch.setattr(assets, "manifest", lambda: fake_manifest)
+    monkeypatch.setattr(assets, "assets_root", lambda: tmp_path)
+
+    asset_dir = tmp_path / "demo" / "pair"
+    asset_dir.mkdir(parents=True)
+    (asset_dir / "model.ckpt").write_bytes(b"hello")
+    # Second file is missing -> must NOT count as complete!
+    with pytest.raises(FileNotFoundError):
+        assets.resolve("demo/pair")
+
+    # Once second file lands with right size -> resolves
+    (asset_dir / "edm_stat.pkl").write_bytes(b"world")
+    assert assets.resolve("demo/pair") == str(asset_dir)
