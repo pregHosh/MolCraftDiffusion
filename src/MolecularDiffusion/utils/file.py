@@ -17,17 +17,33 @@ def download(url, path, save_file=None, md5=None):
         save_file (str, optional): name of save file. If not specified, infer the file name from the URL.
         md5 (str, optional): MD5 of the file
     """
+    import tempfile
     from urllib.request import urlretrieve
 
     if save_file is None:
         save_file = os.path.basename(url)
         if "?" in save_file:
             save_file = save_file[:save_file.find("?")]
+    os.makedirs(path, exist_ok=True)
     save_file = os.path.join(path, save_file)
 
-    if not os.path.exists(save_file) or compute_md5(save_file) != md5:
+    if not os.path.exists(save_file) or (md5 is not None and compute_md5(save_file) != md5):
         logger.info("Downloading %s to %s" % (url, save_file))
-        urlretrieve(url, save_file)
+        fd, tmp_path = tempfile.mkstemp(prefix=".download_", suffix=".part", dir=path)
+        os.close(fd)
+        try:
+            urlretrieve(url, tmp_path)
+            if md5 is not None:
+                actual = compute_md5(tmp_path)
+                if actual != md5:
+                    raise RuntimeError(
+                        f"MD5 mismatch for {url}: expected {md5}, got {actual}"
+                    )
+            os.replace(tmp_path, save_file)
+        except Exception:
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
+            raise
     return save_file
 
 

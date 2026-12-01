@@ -854,7 +854,7 @@ def main(argv: list[str] | None = None) -> None:
             overrides += [f"interference.output_path={out_dir}"]
             overrides += extra_overrides
             gen_result = _run(
-                ["MolCraftDiff", "generate", base_config] + overrides,
+                [sys.executable, "-m", "MolecularDiffusion.cli.main", "generate", base_config] + overrides,
                 out_dir / "sweep_gen.log",
                 args.dry_run,
                 early_fail_batches=early_fail_batches,

@@ -173,6 +173,41 @@ def _missing_message(name: str) -> str:
     )
 
 
+def _asset_is_complete(name: str, path: Path) -> bool:
+    """Return True if *path* exists and shows no incomplete/truncated download."""
+    if not path.exists():
+        return False
+    key, rel = _resolve_key(name)
+    all_assets = _assets()
+    info = all_assets.get(key) or {}
+    while "alias" in info:
+        key = info["alias"]
+        info = all_assets.get(key) or {}
+    files = info.get("files") or []
+    if rel:
+        if not path.is_file():
+            return False
+        for spec in files:
+            if spec.get("path") == rel:
+                expected_size = spec.get("size")
+                if expected_size is not None and path.stat().st_size != expected_size:
+                    return False
+        return True
+    if any(path.glob(".*.part")):
+        return False
+    if not files:
+        return True
+    present = 0
+    for spec in files:
+        f = path / spec["path"]
+        if f.is_file():
+            present += 1
+            expected_size = spec.get("size")
+            if expected_size is not None and f.stat().st_size != expected_size:
+                return False
+    return present > 0
+
+
 def resolve(name: str) -> str:
     """The ``${asset:...}`` resolver body. Returns an absolute path string.
 
@@ -181,7 +216,7 @@ def resolve(name: str) -> str:
     ``MOLCRAFT_ASSETS_AUTOFETCH=1`` is set.
     """
     path = local_path(name)
-    if path.exists():
+    if _asset_is_complete(name, path):
         return str(path)
     if os.environ.get(_AUTOFETCH_ENV) == "1":
         fetch(name)
@@ -291,18 +326,37 @@ def fetch(name: str, force: bool = False) -> Path:
         rel = spec["path"]
         dest = target / rel
         want = spec.get("sha256")
-        if not force and dest.exists() and (not want or _sha256(dest) == want):
-            continue
+        want_size = spec.get("size")
+        if not force and dest.exists():
+            size_ok = want_size is None or dest.stat().st_size == want_size
+            sha_ok = not want or _sha256(dest) == want
+            if size_ok and sha_ok:
+                continue
         dest.parent.mkdir(parents=True, exist_ok=True)
-        download(
-            _url_for(key, info, rel), str(dest.parent), save_file=dest.name
-        )
-        if want and _sha256(dest) != want:
-            raise RuntimeError(
-                f"sha256 mismatch for {dest}\n"
-                f"  expected {want}\n"
-                f"  got      {_sha256(dest)}"
+        part_name = f".{dest.name}.part"
+        part_path = dest.parent / part_name
+        if part_path.exists():
+            part_path.unlink()
+        try:
+            download(
+                _url_for(key, info, rel), str(dest.parent), save_file=part_name
             )
+            if want_size is not None and part_path.stat().st_size != want_size:
+                raise RuntimeError(
+                    f"size mismatch for {dest}: expected {want_size} bytes, "
+                    f"got {part_path.stat().st_size}"
+                )
+            if want and _sha256(part_path) != want:
+                raise RuntimeError(
+                    f"sha256 mismatch for {dest}\n"
+                    f"  expected {want}\n"
+                    f"  got      {_sha256(part_path)}"
+                )
+            os.replace(part_path, dest)
+        except Exception:
+            if part_path.exists():
+                part_path.unlink()
+            raise
     return target
 
 

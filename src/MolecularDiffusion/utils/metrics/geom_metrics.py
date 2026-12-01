@@ -105,34 +105,36 @@ def check_neutrality(filename):
         bool: True if the molecule is neutral (no mismatch found), False
         otherwise, or None when xTB is unavailable or failed.
     """
-    neutral_mol = True
-    execution = ["xtb", filename, "--ptb"]
-    lines = []
-    try:
-        with open("xtb.log", "w") as f:
-            sp.call(execution, stdout=f, stderr=sp.STDOUT, timeout=60)
-    except sp.TimeoutExpired:
-        print("xTB calculation timed out.")
-    except (FileNotFoundError, OSError) as e:
-        # no xtb on PATH -- report unknown rather than killing the whole run
-        print(f"xTB unavailable ({e}), skipping neutrality check.")
-        return None
+    import tempfile
 
-    if os.path.exists("xtb.log"):
-        with open("xtb.log", "r") as f:
-            lines = f.readlines()
+    neutral_mol = True
+    abs_input = os.path.abspath(filename)
+    execution = ["xtb", abs_input, "--ptb"]
+    lines = []
+    with tempfile.TemporaryDirectory(prefix="molcraft_xtb_neutral_") as tmpdir:
+        try:
+            proc = sp.run(
+                execution,
+                cwd=tmpdir,
+                stdout=sp.PIPE,
+                stderr=sp.STDOUT,
+                text=True,
+                timeout=60,
+                check=False,
+            )
+            lines = proc.stdout.splitlines()
+        except sp.TimeoutExpired:
+            print("xTB calculation timed out.")
+            return None
+        except (FileNotFoundError, OSError) as e:
+            # no xtb on PATH -- report unknown rather than killing the whole run
+            print(f"xTB unavailable ({e}), skipping neutrality check.")
+            return None
 
     for line in lines:
         if "Number of electrons and spin multiplicity do not match" in line:
             neutral_mol = False
             break
-    
-    if os.path.exists("wbo"):
-        os.remove("wbo")
-    if os.path.exists("charges"):
-        os.remove("charges")
-    if os.path.exists("xtb.log"):
-        os.remove("xtb.log")
 
     return neutral_mol
 

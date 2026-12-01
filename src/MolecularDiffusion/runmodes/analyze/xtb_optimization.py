@@ -202,21 +202,42 @@ def optimize_molecule(filename: str, charge: int, level: str, timeout: int) -> s
             return None
 
     else:
-        # xTB optimization
-        execution_command = ["xtb", filename, "--opt", "crude", "-c", str(charge), f"-{level}"]
-    
-        try:
-            sp.call(execution_command, stdout=sp.DEVNULL, stderr=sp.STDOUT, timeout=timeout)
-        except sp.TimeoutExpired:
-            print(f"xTB optimization timed out for {filename}.")
-            return None
-    
-        if os.path.exists("xtbopt.xyz"):
-            shutil.move("xtbopt.xyz", optimized_filename)
-            return optimized_filename
-        else:
-            print(f"xTB optimization failed to produce output for {filename}.")
-            return None
+        # xTB optimization in an isolated temporary directory
+        import tempfile
+
+        abs_input = os.path.abspath(filename)
+        execution_command = ["xtb", abs_input, "--opt", "crude", "-c", str(charge), f"-{level}"]
+
+        with tempfile.TemporaryDirectory(prefix="molcraft_xtb_opt_") as tmpdir:
+            try:
+                proc = sp.run(
+                    execution_command,
+                    cwd=tmpdir,
+                    stdout=sp.PIPE,
+                    stderr=sp.STDOUT,
+                    text=True,
+                    timeout=timeout,
+                    check=False,
+                )
+            except sp.TimeoutExpired:
+                print(f"xTB optimization timed out for {filename}.")
+                return None
+
+            if proc.returncode != 0:
+                print(
+                    f"xTB optimization failed for {filename} "
+                    f"(exit code {proc.returncode})."
+                )
+                return None
+
+            opt_out = os.path.join(tmpdir, "xtbopt.xyz")
+            if os.path.exists(opt_out):
+                os.makedirs(os.path.dirname(os.path.abspath(optimized_filename)), exist_ok=True)
+                shutil.move(opt_out, optimized_filename)
+                return optimized_filename
+            else:
+                print(f"xTB optimization failed to produce output for {filename}.")
+                return None
 
 
 def get_xtb_optimized_xyz(

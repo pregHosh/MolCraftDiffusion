@@ -367,62 +367,58 @@ def save_xyz_file(
     else:
         atomsxmol = [one_hot.size(1)] * one_hot.size(0)
 
+    os.makedirs(path, exist_ok=True)
     for batch_i in range(one_hot.size(0)):
-        try:
-            idx = batch_i + id_from if idxs is None else idxs[batch_i]
-            filename = f"{name}_{idx:03d}.xyz"
+        idx = batch_i + id_from if idxs is None else idxs[batch_i]
+        dest = os.path.join(path, f"{name}_{idx:03d}.xyz")
+        if os.path.exists(dest):
+            _logger.warning(f"save_xyz_file: overwriting existing file {dest}")
 
-            atoms = torch.argmax(one_hot[batch_i], dim=1)
-            n_atoms = int(atomsxmol[batch_i])
+        atoms = torch.argmax(one_hot[batch_i], dim=1)
+        n_atoms = int(atomsxmol[batch_i])
 
-            # Filter out atoms near (0,0,0)
-            coords = positions[batch_i, :n_atoms]
-            mask = torch.any(torch.abs(coords) > tol, dim=1)  # keep atoms not at origin
-            filtered_atoms = atoms[:n_atoms][mask]
-            filtered_coords = coords[mask]
-            n_valid = filtered_atoms.size(0)
-            
-            # Get atomic numbers for fallback if available
-            if atomic_numbers is not None:
-                filtered_Z = atomic_numbers[batch_i, :n_atoms][mask]
-            else:
-                filtered_Z = None
+        # Filter out atoms near (0,0,0)
+        coords = positions[batch_i, :n_atoms]
+        mask = torch.any(torch.abs(coords) > tol, dim=1)  # keep atoms not at origin
+        filtered_atoms = atoms[:n_atoms][mask]
+        filtered_coords = coords[mask]
+        n_valid = filtered_atoms.size(0)
 
-            with open(filename, "w") as f:
-                f.write(f"{n_valid}\n\n")
-                for i, (atom, pos) in enumerate(zip(filtered_atoms, filtered_coords)):
-                    atom_idx = atom.item()
-                    
-                    # Get symbol from decoder
-                    if atom_idx < len(atom_decoder):
-                        symbol = atom_decoder[atom_idx]
+        # Get atomic numbers for fallback if available
+        if atomic_numbers is not None:
+            filtered_Z = atomic_numbers[batch_i, :n_atoms][mask]
+        else:
+            filtered_Z = None
+
+        with open(dest, "w") as f:
+            f.write(f"{n_valid}\n\n")
+            for i, (atom, pos) in enumerate(zip(filtered_atoms, filtered_coords)):
+                atom_idx = atom.item()
+
+                # Get symbol from decoder
+                if atom_idx < len(atom_decoder):
+                    symbol = atom_decoder[atom_idx]
+                else:
+                    symbol = None  # Unknown index
+
+                # Use atomic number fallback when:
+                # 1. use_unknown_fallback is True AND
+                # 2. (symbol is invalid/placeholder OR atom_idx >= len(atom_decoder))
+                is_invalid_symbol = (
+                    symbol is None
+                    or symbol not in chemical_symbols
+                    or symbol in ("Suisei", "X", "UNK", "?")
+                )
+
+                if use_unknown_fallback and is_invalid_symbol:
+                    if filtered_Z is not None:
+                        symbol = chemical_symbols[int(filtered_Z[i].item())]
                     else:
-                        symbol = None  # Unknown index
-                    
-                    # Use atomic number fallback when:
-                    # 1. use_unknown_fallback is True AND
-                    # 2. (symbol is invalid/placeholder OR atom_idx >= len(atom_decoder))
-                    is_invalid_symbol = (symbol is None or 
-                                        symbol not in chemical_symbols or 
-                                        symbol in ("Suisei", "X", "UNK", "?"))
-                    
-                    if use_unknown_fallback and is_invalid_symbol:
-                        if filtered_Z is not None:
-                            symbol = chemical_symbols[int(filtered_Z[i].item())]
-                        else:
-                            symbol = "X"  # Last resort fallback
-                    elif symbol is None:
-                        symbol = "X"
-                        
-                    f.write(f"{symbol} {pos[0]:.9f} {pos[1]:.9f} {pos[2]:.9f}\n")
+                        symbol = "X"  # Last resort fallback
+                elif symbol is None:
+                    symbol = "X"
 
-            if os.path.exists(filename):
-                dest = os.path.join(path, os.path.basename(filename))
-                if os.path.exists(dest):
-                    _logger.warning(f"save_xyz_file: overwriting existing file {dest}")
-                shutil.move(filename, dest)
-        except Exception as _e:
-            _logger.warning(f"save_xyz_file: failed to save molecule {batch_i}: {_e}")
+                f.write(f"{symbol} {pos[0]:.9f} {pos[1]:.9f} {pos[2]:.9f}\n")
 
 
 def save_xyz_file_atomic_numbers(
