@@ -1,7 +1,9 @@
+import gzip
 import os
 import sys
 import math
 import pickle
+import tempfile
 
 from rdkit import Chem
 from rdkit.Chem import rdMolDescriptors
@@ -20,9 +22,12 @@ def readFragmentScores():
     url = "https://github.com/rdkit/rdkit/raw/master/Contrib/SA_Score/fpscores.pkl.gz"
     md5 = "2f80a169f9075e977154f9caec9e5c26"
 
-    zip_file = utils.download(url, path, md5=md5)
-    pkl_file = utils.extract(zip_file)
-    with open(pkl_file, "rb") as fin:
+    gz_file = os.path.join(path, "fpscores.pkl.gz")
+    if not os.path.isfile(gz_file):
+        cache_dir = os.path.join(tempfile.gettempdir(), "molcraft_sascore")
+        os.makedirs(cache_dir, exist_ok=True)
+        gz_file = utils.download(url, cache_dir, md5=md5)
+    with gzip.open(gz_file, "rb") as fin:
         data = pickle.load(fin)
     outDict = {}
     for i in data:

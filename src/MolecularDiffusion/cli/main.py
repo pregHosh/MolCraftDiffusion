@@ -1,9 +1,9 @@
 """MolCraft CLI - Unified command-line interface for MolecularDiffusion.
 
 Usage:
-    molcraft train config.yaml [overrides...]
-    molcraft generate config.yaml [overrides...]
-    molcraft predict config.yaml [overrides...]
+    MolCraftDiff train config.yaml [overrides...]
+    MolCraftDiff generate config.yaml [overrides...]
+    MolCraftDiff predict config.yaml [overrides...]
 """
 
 import os
@@ -12,13 +12,11 @@ import platform
 
 import click
 
-# Printed on every CLI run (incl. --help/--version), not on library import.
+# Printed once to stderr when a CLI command runs, never on import.
 _BANNER = r"""
 ░█▄█░█▀█░█░░░█▀▀░█▀▄░█▀█░█▀▀░▀█▀░█▀▄░▀█▀░█▀▀░█▀▀
 ░█░█░█░█░█░░░█░░░█▀▄░█▀█░█▀▀░░█░░█░█░░█░░█▀▀░█▀▀
 ░▀░▀░▀▀▀░▀▀▀░▀▀▀░▀░▀░▀░▀░▀░░░░▀░░▀▀░░▀▀▀░▀░░░▀░░"""
-
-print(_BANNER)
 
 # Setup logging
 logging.basicConfig(
@@ -57,7 +55,15 @@ def log_system_info():
 CONTEXT_SETTINGS = dict(help_option_names=['-h', '--help'])
 
 
-@click.group(context_settings=CONTEXT_SETTINGS)
+class _BannerGroup(click.Group):
+    """Click group that prints the banner once to stderr when invoked."""
+
+    def main(self, *args, **kwargs):
+        click.echo(_BANNER, err=True)
+        return super().main(*args, **kwargs)
+
+
+@click.group(cls=_BannerGroup, context_settings=CONTEXT_SETTINGS)
 @click.version_option(package_name="molcraftdiffusion")
 def cli():
     """MolCraft - Molecular Diffusion CLI.
@@ -67,9 +73,9 @@ def cli():
     
     \b
     Examples:
-        molcraft train configs/my_train_config.yaml
-        molcraft generate configs/my_gen_config.yaml 
-        molcraft predict configs/my_pred_config.yaml
+        MolCraftDiff train configs/my_train_config.yaml
+        MolCraftDiff generate configs/my_gen_config.yaml 
+        MolCraftDiff predict configs/my_pred_config.yaml
     """
     pass
 
@@ -117,8 +123,8 @@ def generate(config: str, overrides: tuple):
     
     \b
     Examples:
-        molcraft generate configs/gen_config.yaml
-        molcraft generate configs/gen_config.yaml interference.n_samples=1000
+        MolCraftDiff generate configs/gen_config.yaml
+        MolCraftDiff generate configs/gen_config.yaml interference.num_generate=1000
     """
     log_system_info()
     logger.info(f"Starting generation with config: {config}")

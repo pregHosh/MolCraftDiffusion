@@ -1,4 +1,4 @@
-"""The banner prints once per CLI run and not on library import."""
+"""The banner prints once to stderr per CLI run and never on import."""
 
 import os
 import subprocess
@@ -14,17 +14,27 @@ ENV = dict(os.environ, PYTHONPATH=str(SRC), CUDA_VISIBLE_DEVICES="")
 ENTRY = "from MolecularDiffusion.cli.main import cli; cli()"
 
 
-def _run(*args: str) -> str:
+def _run(*args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [sys.executable, "-W", "ignore", *args],
         env=ENV, capture_output=True, text=True, timeout=300, check=True,
-    ).stdout
+    )
 
 
-def test_library_import_is_silent() -> None:
-    assert GLYPH not in _run("-c", "import MolecularDiffusion")
+def test_library_and_cli_import_are_silent() -> None:
+    for stmt in (
+        "import MolecularDiffusion",
+        "import MolecularDiffusion.cli",
+        "import MolecularDiffusion.cli.main",
+    ):
+        res = _run("-c", stmt)
+        assert GLYPH not in res.stdout, stmt
+        assert GLYPH not in res.stderr, stmt
+        assert res.stdout == "", stmt
 
 
-def test_cli_help_and_version_show_the_banner_once() -> None:
+def test_cli_help_and_version_show_the_banner_once_on_stderr() -> None:
     for flag in ("--help", "--version"):
-        assert _run("-c", ENTRY, flag).count(GLYPH) == 1, flag
+        res = _run("-c", ENTRY, flag)
+        assert GLYPH not in res.stdout, flag
+        assert res.stderr.count(GLYPH) == 1, flag
