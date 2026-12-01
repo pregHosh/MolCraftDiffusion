@@ -33,10 +33,14 @@ Functions
 .. autoapisummary::
 
    MolecularDiffusion.core.checkpoint.apply_total_step_override
+   MolecularDiffusion.core.checkpoint.check_incompatible_keys
    MolecularDiffusion.core.checkpoint.engine_weights
    MolecularDiffusion.core.checkpoint.extract_clean_state_dict
    MolecularDiffusion.core.checkpoint.extract_ema_state_dict
    MolecularDiffusion.core.checkpoint.get_ckpt_meta
+   MolecularDiffusion.core.checkpoint.is_allowed_missing_key
+   MolecularDiffusion.core.checkpoint.metric_is_minimize
+   MolecularDiffusion.core.checkpoint.parse_ckpt_metric
    MolecularDiffusion.core.checkpoint.select_ckpt_file
    MolecularDiffusion.core.checkpoint.validate_task_type
 
@@ -48,6 +52,8 @@ Module Contents
 
    Override the model's sampling-step count (T / fm_num_timesteps / interpolant).
 
+
+.. py:function:: check_incompatible_keys(incompatible, model_name: str, state_dict_size: int) -> None
 
 .. py:function:: engine_weights(ckpt)
 
@@ -77,12 +83,22 @@ Module Contents
    Extract task_type and condition_names from any checkpoint format.
 
 
+.. py:function:: is_allowed_missing_key(key: str) -> bool
+
+.. py:function:: metric_is_minimize(metric_name: str) -> bool
+
+.. py:function:: parse_ckpt_metric(rel_path: str) -> tuple[str, float] | None
+
+   Extract ``(metric_name, metric_value)`` from a checkpoint filename/path.
+
+
 .. py:function:: select_ckpt_file(path)
 
    Resolve a checkpoint path that may be a .ckpt file or a directory.
 
-   For a directory, pick the highest-metric checkpoint (by filename), else last.ckpt,
-   else the first .ckpt found — mirroring load_model's selection logic.
+   For a directory, pick the best-metric checkpoint respecting metric direction
+   (lower for loss/error metrics, higher for validity/score metrics), else
+   last.ckpt, else the first .ckpt found.
 
 
 .. py:function:: validate_task_type(checkpoint, expected_task_type)

@@ -587,17 +587,29 @@ through <code class="docutils literal notranslate"><span class="pre">adjust_stat
 <tr class="row-odd"><td><p><a class="reference internal" href="#MolecularDiffusion.core.checkpoint.apply_total_step_override" title="MolecularDiffusion.core.checkpoint.apply_total_step_override"><code class="xref py py-obj docutils literal notranslate"><span class="pre">apply_total_step_override</span></code></a>(task, total_step)</p></td>
 <td><p>Override the model's sampling-step count (T / fm_num_timesteps / interpolant).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#MolecularDiffusion.core.checkpoint.engine_weights" title="MolecularDiffusion.core.checkpoint.engine_weights"><code class="xref py py-obj docutils literal notranslate"><span class="pre">engine_weights</span></code></a>(ckpt)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#MolecularDiffusion.core.checkpoint.check_incompatible_keys" title="MolecularDiffusion.core.checkpoint.check_incompatible_keys"><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_incompatible_keys</span></code></a>(incompatible, model_name, ...) → None</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#MolecularDiffusion.core.checkpoint.engine_weights" title="MolecularDiffusion.core.checkpoint.engine_weights"><code class="xref py py-obj docutils literal notranslate"><span class="pre">engine_weights</span></code></a>(ckpt)</p></td>
 <td><p>Weights of an original-Engine checkpoint: the EMA copy, else the raw model.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#MolecularDiffusion.core.checkpoint.extract_clean_state_dict" title="MolecularDiffusion.core.checkpoint.extract_clean_state_dict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">extract_clean_state_dict</span></code></a>(ckpt[, prefer_ema])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#MolecularDiffusion.core.checkpoint.extract_clean_state_dict" title="MolecularDiffusion.core.checkpoint.extract_clean_state_dict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">extract_clean_state_dict</span></code></a>(ckpt[, prefer_ema])</p></td>
 <td><p>Return a {name: tensor} dict from a checkpoint, normalized to bare module names.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#MolecularDiffusion.core.checkpoint.extract_ema_state_dict" title="MolecularDiffusion.core.checkpoint.extract_ema_state_dict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">extract_ema_state_dict</span></code></a>(ckpt)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#MolecularDiffusion.core.checkpoint.extract_ema_state_dict" title="MolecularDiffusion.core.checkpoint.extract_ema_state_dict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">extract_ema_state_dict</span></code></a>(ckpt)</p></td>
 <td><p>EMA weights of a checkpoint as {bare module name: tensor}, or None if it has none.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#MolecularDiffusion.core.checkpoint.get_ckpt_meta" title="MolecularDiffusion.core.checkpoint.get_ckpt_meta"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_ckpt_meta</span></code></a>(checkpoint)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#MolecularDiffusion.core.checkpoint.get_ckpt_meta" title="MolecularDiffusion.core.checkpoint.get_ckpt_meta"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_ckpt_meta</span></code></a>(checkpoint)</p></td>
 <td><p>Extract task_type and condition_names from any checkpoint format.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#MolecularDiffusion.core.checkpoint.is_allowed_missing_key" title="MolecularDiffusion.core.checkpoint.is_allowed_missing_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_allowed_missing_key</span></code></a>(key) → bool</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#MolecularDiffusion.core.checkpoint.metric_is_minimize" title="MolecularDiffusion.core.checkpoint.metric_is_minimize"><code class="xref py py-obj docutils literal notranslate"><span class="pre">metric_is_minimize</span></code></a>(metric_name) → bool</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#MolecularDiffusion.core.checkpoint.parse_ckpt_metric" title="MolecularDiffusion.core.checkpoint.parse_ckpt_metric"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_ckpt_metric</span></code></a>(rel_path) → tuple[str, float] | None</p></td>
+<td><p>Extract <code class="docutils literal notranslate"><span class="pre">(metric_name,</span> <span class="pre">metric_value)</span></code> from a checkpoint filename/path.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#MolecularDiffusion.core.checkpoint.select_ckpt_file" title="MolecularDiffusion.core.checkpoint.select_ckpt_file"><code class="xref py py-obj docutils literal notranslate"><span class="pre">select_ckpt_file</span></code></a>(path)</p></td>
 <td><p>Resolve a checkpoint path that may be a .ckpt file or a directory.</p></td>
@@ -616,6 +628,11 @@ through <code class="docutils literal notranslate"><span class="pre">adjust_stat
 <span class="sig-prename descclassname"><span class="pre">MolecularDiffusion.core.checkpoint.</span></span><span class="sig-name descname"><span class="pre">apply_total_step_override</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">task</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">total_step</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#MolecularDiffusion.core.checkpoint.apply_total_step_override" title="Link to this definition">¶</a></dt>
 <dd><p>Override the model’s sampling-step count (T / fm_num_timesteps / interpolant).</p>
 </dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="MolecularDiffusion.core.checkpoint.check_incompatible_keys">
+<span class="sig-prename descclassname"><span class="pre">MolecularDiffusion.core.checkpoint.</span></span><span class="sig-name descname"><span class="pre">check_incompatible_keys</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">incompatible</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">state_dict_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#MolecularDiffusion.core.checkpoint.check_incompatible_keys" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="MolecularDiffusion.core.checkpoint.engine_weights">
@@ -648,11 +665,28 @@ they don’t collide with the real weights.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="MolecularDiffusion.core.checkpoint.is_allowed_missing_key">
+<span class="sig-prename descclassname"><span class="pre">MolecularDiffusion.core.checkpoint.</span></span><span class="sig-name descname"><span class="pre">is_allowed_missing_key</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="headerlink" href="#MolecularDiffusion.core.checkpoint.is_allowed_missing_key" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="MolecularDiffusion.core.checkpoint.metric_is_minimize">
+<span class="sig-prename descclassname"><span class="pre">MolecularDiffusion.core.checkpoint.</span></span><span class="sig-name descname"><span class="pre">metric_is_minimize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">metric_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="headerlink" href="#MolecularDiffusion.core.checkpoint.metric_is_minimize" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="MolecularDiffusion.core.checkpoint.parse_ckpt_metric">
+<span class="sig-prename descclassname"><span class="pre">MolecularDiffusion.core.checkpoint.</span></span><span class="sig-name descname"><span class="pre">parse_ckpt_metric</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rel_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#MolecularDiffusion.core.checkpoint.parse_ckpt_metric" title="Link to this definition">¶</a></dt>
+<dd><p>Extract <code class="docutils literal notranslate"><span class="pre">(metric_name,</span> <span class="pre">metric_value)</span></code> from a checkpoint filename/path.</p>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="MolecularDiffusion.core.checkpoint.select_ckpt_file">
 <span class="sig-prename descclassname"><span class="pre">MolecularDiffusion.core.checkpoint.</span></span><span class="sig-name descname"><span class="pre">select_ckpt_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#MolecularDiffusion.core.checkpoint.select_ckpt_file" title="Link to this definition">¶</a></dt>
 <dd><p>Resolve a checkpoint path that may be a .ckpt file or a directory.</p>
-<p>For a directory, pick the highest-metric checkpoint (by filename), else last.ckpt,
-else the first .ckpt found — mirroring load_model’s selection logic.</p>
+<p>For a directory, pick the best-metric checkpoint respecting metric direction
+(lower for loss/error metrics, higher for validity/score metrics), else
+last.ckpt, else the first .ckpt found.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -746,10 +780,14 @@ else the first .ckpt found — mirroring load_model’s selection logic.</p>
 <li><a class="reference internal" href="#functions">Functions</a></li>
 <li><a class="reference internal" href="#module-contents">Module Contents</a><ul>
 <li><a class="reference internal" href="#MolecularDiffusion.core.checkpoint.apply_total_step_override"><code class="docutils literal notranslate"><span class="pre">apply_total_step_override()</span></code></a></li>
+<li><a class="reference internal" href="#MolecularDiffusion.core.checkpoint.check_incompatible_keys"><code class="docutils literal notranslate"><span class="pre">check_incompatible_keys()</span></code></a></li>
 <li><a class="reference internal" href="#MolecularDiffusion.core.checkpoint.engine_weights"><code class="docutils literal notranslate"><span class="pre">engine_weights()</span></code></a></li>
 <li><a class="reference internal" href="#MolecularDiffusion.core.checkpoint.extract_clean_state_dict"><code class="docutils literal notranslate"><span class="pre">extract_clean_state_dict()</span></code></a></li>
 <li><a class="reference internal" href="#MolecularDiffusion.core.checkpoint.extract_ema_state_dict"><code class="docutils literal notranslate"><span class="pre">extract_ema_state_dict()</span></code></a></li>
 <li><a class="reference internal" href="#MolecularDiffusion.core.checkpoint.get_ckpt_meta"><code class="docutils literal notranslate"><span class="pre">get_ckpt_meta()</span></code></a></li>
+<li><a class="reference internal" href="#MolecularDiffusion.core.checkpoint.is_allowed_missing_key"><code class="docutils literal notranslate"><span class="pre">is_allowed_missing_key()</span></code></a></li>
+<li><a class="reference internal" href="#MolecularDiffusion.core.checkpoint.metric_is_minimize"><code class="docutils literal notranslate"><span class="pre">metric_is_minimize()</span></code></a></li>
+<li><a class="reference internal" href="#MolecularDiffusion.core.checkpoint.parse_ckpt_metric"><code class="docutils literal notranslate"><span class="pre">parse_ckpt_metric()</span></code></a></li>
 <li><a class="reference internal" href="#MolecularDiffusion.core.checkpoint.select_ckpt_file"><code class="docutils literal notranslate"><span class="pre">select_ckpt_file()</span></code></a></li>
 <li><a class="reference internal" href="#MolecularDiffusion.core.checkpoint.validate_task_type"><code class="docutils literal notranslate"><span class="pre">validate_task_type()</span></code></a></li>
 <li><a class="reference internal" href="#MolecularDiffusion.core.checkpoint.log"><code class="docutils literal notranslate"><span class="pre">log</span></code></a></li>
