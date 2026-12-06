@@ -1,13 +1,20 @@
 # Model Architectures
 
-MolCraftDiffusion ships several backbone families as first-class options. You
-select one by choosing a **task config** (`MolCraftDiff train <config>`); the
-config's `_target_` factory builds the matching model, so adding or swapping an
-architecture never touches the core engine.
+Choose a category by what you want to generate or predict. For example,
+use **conformer generation** when you already know the atoms and bonds and
+want possible 3D shapes. Use **structure elucidation** when you have a
+measurement and want candidate structures.
 
-Packaged task configs live in `src/MolecularDiffusion/configs/tasks/`. The tables below list one row per **distinct
-model**; configs that differ only in hyperparameters or a starting checkpoint
-are not listed separately.
+```{contents} Jump to a category
+:local:
+:depth: 1
+```
+
+To train a model, select its task in your experiment YAML. For example,
+include `- tasks: diffusion` in the `defaults` list for EDM, then run
+`MolCraftDiff train my_first_run.yaml`. [Tutorial 1](tutorials/01_training_diffusion.md)
+shows the full file. The tables list distinct models and group variants that
+differ only in settings or checkpoint.
 
 :::{tip}
 **You do not have to train these yourself to try them.** Most models below ship

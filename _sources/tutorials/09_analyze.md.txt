@@ -17,24 +17,24 @@ This tutorial covers the **analyse** command group, which provides tools for pos
 
 ## Overview
 
-The analysis command group includes seven subcommands:
+Choose a command to jump to its inputs, options, and examples.
 
 | Command | Description |
 |---------|-------------|
-| `optimize` | XTB geometry optimisation |
-| `metrics` | Validity/connectivity metrics, plus the paired `conformer` set |
-| `dock` | Dock an arbitrary library into one fixed pocket: pose RMSD and actives-vs-decoys enrichment |
-| `bias` | Check whether a docking score tracks molecule size, logP or charge: top picks against the pool |
-| `xyz2mol` | XYZ to SMILES + fingerprints |
-| `xtb-electronic` | XTB electronic properties |
-| `featurize` | Fixed-size molecular feature vectors (SOAP / UMA / SSL3D) |
+| [`optimize`](#part-1-xtb-geometry-optimisation) | XTB geometry optimisation |
+| [`metrics`](#part-2-validity-connectivity-metrics) | Check validity and connectivity, or [compare conformers with reference geometries](#part-4-conformer-metrics-paired-generated-vs-reference) |
+| [`dock`](#part-3-dock-library-docking-pose-recovery-and-enrichment) | Dock an arbitrary library into one fixed pocket: pose RMSD and actives-vs-decoys enrichment |
+| [`bias`](#bias-check-with-analyze-bias) | Check whether a docking score tracks molecule size, logP or charge: top picks against the pool |
+| [`xyz2mol`](#part-5-xyz-to-smiles-conversion) | XYZ to SMILES + fingerprints |
+| [`xtb-electronic`](#part-6-xtb-electronic-properties) | XTB electronic properties |
+| [`featurize`](#part-7-featurise-fixed-size-molecular-vectors) | Fixed-size molecular feature vectors (SOAP / UMA / SSL3D) |
 
 > **`metrics --metrics sbdd` vs `dock`.** Both use AutoDock Vina. Use
 > `--metrics sbdd` to score **molecules your model generated**: they already
 > sit in the pocket frame, so each is boxed on its own coordinates. Use `dock`
 > for **any other set of molecules** — an SDF, a SMILES library, a published
 > benchmark — which needs one shared pocket box and can report pose RMSD
-> against a known crystal pose. See [Part 3](#part-3-dock--library-docking-pose-recovery-and-enrichment).
+> against a known crystal pose. See [Part 3](#part-3-dock-library-docking-pose-recovery-and-enrichment).
 
 Access the CLI with:
 ```bash

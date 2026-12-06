@@ -7,7 +7,7 @@ Step-by-step walkthroughs covering every stage of MolCraftDiffusion — from pre
 ::::{grid} 1 3 3 3
 :gutter: 3
 
-:::{grid-item-card} Fastest Start: Model Zoo
+:::{grid-item-card} Use a pretrained model
 :link: 11_zoo_and_multi_arch
 :link-type: doc
 :class-card: mc-domain-card
@@ -17,17 +17,17 @@ Generate 3D molecules, pocket ligands, conformers, or transition states immediat
 {bdg-primary}`Tutorial 11`
 :::
 
-:::{grid-item-card} Core Training → Eval Path
+:::{grid-item-card} Train on your own molecules
 :link: 00_data_preparation
 :link-type: doc
 :class-card: mc-domain-card
 
-Prepare an ASE `.db` (`pointcloud`, `pyg`, or `graph3d`), train a 3D model, sample molecules, and evaluate them.
+Prepare your structures, train a model, generate molecules, and check their validity.
 +++
 {bdg-info}`00` → {bdg-info}`01` → {bdg-info}`05` → {bdg-info}`09`
 :::
 
-:::{grid-item-card} Controlled Molecular Design
+:::{grid-item-card} Steer molecule generation
 :link: 06_structure_guided
 :link-type: doc
 :class-card: mc-domain-card
