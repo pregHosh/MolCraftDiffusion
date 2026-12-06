@@ -1,6 +1,6 @@
 # Tutorial 1: Training a Diffusion & Generative Model
 
-> **Prerequisites:** [Tutorial 0 — Data Preparation](00_data_preparation.md) · **You'll learn:** configuring and launching a 3D generative training run with Hydra overrides, choosing a training engine, and swapping model architectures · **Next:** [Tutorial 2 — Training a Property Predictor](02_training_regressor.md)
+> **Prerequisites:** [Tutorial 0 — Data Preparation](00_data_preparation.md) · **You'll learn:** configuring and launching a 3D generative training run with Hydra overrides, choosing a training engine, and swapping model architectures · **Next:** [Generate molecules from your checkpoint](05_generation_overview.md) · [Train a property predictor](02_training_regressor.md)
 
 ## At a Glance
 
