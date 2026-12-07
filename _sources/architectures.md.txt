@@ -5,11 +5,6 @@ use **conformer generation** when you already know the atoms and bonds and
 want possible 3D shapes. Use **structure elucidation** when you have a
 measurement and want candidate structures.
 
-```{contents} Jump to a category
-:local:
-:depth: 1
-```
-
 To train a model, select its task in your experiment YAML. For example,
 include `- tasks: diffusion` in the `defaults` list for EDM, then run
 `MolCraftDiff train my_first_run.yaml`. [Tutorial 1](tutorials/01_training_diffusion.md)
@@ -77,6 +72,7 @@ freely.
 | `diffusion_flowmol_graph3d.yaml` | `diffusion_flowmol_graph3d` | FlowMol3 (SE(3)-equivariant GVP, CTMC discrete flow matching) | Same idea as MiDi, but for **drug-sized molecules** — pick MiDi instead when your molecules are small. It trims the atom count you ask for but never exceeds it. Most setup work of anything here: you build the drug-scale dataset yourself, and you must ask for SDF output or the bonds are thrown away. |
 | `diffusion_nextmol.yaml` | `diffusion_nextmol` | NExT-Mol (MoLlama language model + DMT diffusion transformer) | The one that **writes the molecule down before building it in 3D** — a language model proposes the molecule, then diffusion places it in space, so you can read and filter the molecule list before any 3D work starts. Two things to know: the molecules follow general drug-like chemistry rather than your dataset, and anything containing S, Cl or Br is dropped and reported. |
 | `diffusion_jodo.yaml` | `diffusion_jodo` | JODO (diffusion graph transformer, joint 2D+3D) | Draws the bonds for you, like MiDi, and can aim at a target property (gap, dipole, polarizability, HOMO, LUMO, heat capacity). Small or drug-sized molecules. Ask for SDF output or the bonds are dropped. |
+| `diffusion_morph.yaml` | `diffusion_morph` | Morph (diffusion transformer, variable-size flow matching) | **The one that changes atom count mid-run** — draws bonds and formal charges like FlowMol3 and JODO, but adds and deletes atoms as it goes, so you can grow variable-sized substituents onto a fixed 3D scaffold (in vacuum or a protein pocket) or aim at size-sensitive targets like logP without guessing the final atom count upfront. Ask for SDF output to keep the bonds and charges; it runs end to end, though its output quality has not been checked against the published results. |
 
 Two families take the same de novo idea but split it into two stages: train an
 autoencoder first, then diffuse in its latent space instead of in coordinate
@@ -86,7 +82,6 @@ space directly. Each needs **both** of its configs, VAE first.
 | :--- | :--- | :--- | :--- |
 | GeoLDM | `vae_geoldm.yaml` (`vae_geoldm`) | `diffusion_geoldm.yaml` (`diffusion_geoldm`) | The established latent option, but you train two models and the autoencoder here uses the setup the original authors themselves reported as unstable — expect worse than the published numbers. The default EDM is the safer choice. |
 | ADiT | `vae_transformer.yaml` (`vae_transformer`) or `vae_equiformer.yaml` (`vae_equiformer`) | `diffusion_adit.yaml` (`diffusion_adit`) | For **large datasets and long training runs**, not for a few thousand molecules. Two encoder choices: the plain transformer is cheaper, Equiformer is more robust to how the molecule is oriented. Nothing here is pre-trained — you train both stages yourself. |
-| `diffusion_morph.yaml` | `diffusion_morph` | Morph (diffusion transformer, variable-size flow matching) | **The one that changes atom count mid-run** — draws bonds and formal charges like FlowMol3 and JODO, but adds and deletes atoms as it goes, so you can grow variable-sized substituents onto a fixed 3D scaffold (in vacuum or a protein pocket) or aim at size-sensitive targets like logP without guessing the final atom count upfront. Ask for SDF output to keep the bonds and charges; it runs end to end, though its output quality has not been checked against the published results. |
 
 ## 2. Synthesizable / retroanalysis-constrained generation
 

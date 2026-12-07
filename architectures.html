@@ -15,7 +15,7 @@
     <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=e473de32" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=53c63a5b" />
     
     
 
@@ -560,21 +560,6 @@
 use <strong>conformer generation</strong> when you already know the atoms and bonds and
 want possible 3D shapes. Use <strong>structure elucidation</strong> when you have a
 measurement and want candidate structures.</p>
-<nav class="contents local" id="jump-to-a-category">
-<p class="topic-title">Jump to a category</p>
-<ul class="simple">
-<li><p><a class="reference internal" href="#de-novo-3d-generation" id="id1">1. De novo 3D generation</a></p></li>
-<li><p><a class="reference internal" href="#synthesizable-retroanalysis-constrained-generation" id="id2">2. Synthesizable / retroanalysis-constrained generation</a></p></li>
-<li><p><a class="reference internal" href="#conditional-and-structure-aware-generation" id="id3">3. Conditional and structure-aware generation</a></p></li>
-<li><p><a class="reference internal" href="#conformer-generation" id="id4">4. Conformer generation</a></p></li>
-<li><p><a class="reference internal" href="#structure-elucidation" id="id5">5. Structure elucidation</a></p></li>
-<li><p><a class="reference internal" href="#transition-state-generation" id="id6">6. Transition state generation</a></p></li>
-<li><p><a class="reference internal" href="#transition-metal-complex-generation" id="id7">7. Transition-metal complex generation</a></p></li>
-<li><p><a class="reference internal" href="#property-prediction-and-guidance" id="id8">8. Property prediction and guidance</a></p></li>
-<li><p><a class="reference internal" href="#self-supervised-pretraining" id="id9">9. Self-supervised pretraining</a></p></li>
-<li><p><a class="reference internal" href="#references" id="id10">References</a></p></li>
-</ul>
-</nav>
 <p>To train a model, select its task in your experiment YAML. For example,
 include <code class="docutils literal notranslate"><span class="pre">-</span> <span class="pre">tasks:</span> <span class="pre">diffusion</span></code> in the <code class="docutils literal notranslate"><span class="pre">defaults</span></code> list for EDM, then run
 <code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">train</span> <span class="pre">my_first_run.yaml</span></code>. <a class="reference internal" href="tutorials/01_training_diffusion.html"><span class="std std-doc">Tutorial 1</span></a>
@@ -618,7 +603,7 @@ MolCraftDiff<span class="w"> </span>generate<span class="w"> </span>examples/sil
 started.</p>
 </div>
 <section id="de-novo-3d-generation">
-<span id="1-de-novo-3d-generation"></span><h2><a class="toc-backref" href="#id1" role="doc-backlink">1. De novo 3D generation</a><a class="headerlink" href="#de-novo-3d-generation" title="Link to this heading">¶</a></h2>
+<span id="1-de-novo-3d-generation"></span><h2>1. De novo 3D generation<a class="headerlink" href="#de-novo-3d-generation" title="Link to this heading">¶</a></h2>
 <p>Whole-molecule generators trained on a plain 3D molecule dataset. The first
 five can also be steered towards a target property value; the rest generate
 freely.</p>
@@ -692,6 +677,11 @@ freely.</p>
 <td class="text-left"><p>JODO (diffusion graph transformer, joint 2D+3D)</p></td>
 <td class="text-left"><p>Draws the bonds for you, like MiDi, and can aim at a target property (gap, dipole, polarizability, HOMO, LUMO, heat capacity). Small or drug-sized molecules. Ask for SDF output or the bonds are dropped.</p></td>
 </tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion_morph.yaml</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion_morph</span></code></p></td>
+<td class="text-left"><p>Morph (diffusion transformer, variable-size flow matching)</p></td>
+<td class="text-left"><p><strong>The one that changes atom count mid-run</strong> — draws bonds and formal charges like FlowMol3 and JODO, but adds and deletes atoms as it goes, so you can grow variable-sized substituents onto a fixed 3D scaffold (in vacuum or a protein pocket) or aim at size-sensitive targets like logP without guessing the final atom count upfront. Ask for SDF output to keep the bonds and charges; it runs end to end, though its output quality has not been checked against the published results.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -718,17 +708,12 @@ space directly. Each needs <strong>both</strong> of its configs, VAE first.</p>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion_adit.yaml</span></code> (<code class="docutils literal notranslate"><span class="pre">diffusion_adit</span></code>)</p></td>
 <td class="text-left"><p>For <strong>large datasets and long training runs</strong>, not for a few thousand molecules. Two encoder choices: the plain transformer is cheaper, Equiformer is more robust to how the molecule is oriented. Nothing here is pre-trained — you train both stages yourself.</p></td>
 </tr>
-<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion_morph.yaml</span></code></p></td>
-<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion_morph</span></code></p></td>
-<td class="text-left"><p>Morph (diffusion transformer, variable-size flow matching)</p></td>
-<td class="text-left"><p><strong>The one that changes atom count mid-run</strong> — draws bonds and formal charges like FlowMol3 and JODO, but adds and deletes atoms as it goes, so you can grow variable-sized substituents onto a fixed 3D scaffold (in vacuum or a protein pocket) or aim at size-sensitive targets like logP without guessing the final atom count upfront. Ask for SDF output to keep the bonds and charges; it runs end to end, though its output quality has not been checked against the published results.</p></td>
-</tr>
 </tbody>
 </table>
 </div>
 </section>
 <section id="synthesizable-retroanalysis-constrained-generation">
-<span id="2-synthesizable--retroanalysis-constrained-generation"></span><h2><a class="toc-backref" href="#id2" role="doc-backlink">2. Synthesizable / retroanalysis-constrained generation</a><a class="headerlink" href="#synthesizable-retroanalysis-constrained-generation" title="Link to this heading">¶</a></h2>
+<span id="2-synthesizable--retroanalysis-constrained-generation"></span><h2>2. Synthesizable / retroanalysis-constrained generation<a class="headerlink" href="#synthesizable-retroanalysis-constrained-generation" title="Link to this heading">¶</a></h2>
 <p>Molecules are <strong>assembled</strong>, not drawn atom by atom: the model picks catalogue
 building blocks and the reactions that join them, and generates the coordinates
 at the same time. So every result arrives with a synthesis route and its bonds
@@ -761,7 +746,7 @@ the bonds are thrown away.</p>
 </div>
 </section>
 <section id="conditional-and-structure-aware-generation">
-<span id="3-conditional-and-structure-aware-generation"></span><h2><a class="toc-backref" href="#id3" role="doc-backlink">3. Conditional and structure-aware generation</a><a class="headerlink" href="#conditional-and-structure-aware-generation" title="Link to this heading">¶</a></h2>
+<span id="3-conditional-and-structure-aware-generation"></span><h2>3. Conditional and structure-aware generation<a class="headerlink" href="#conditional-and-structure-aware-generation" title="Link to this heading">¶</a></h2>
 <p>Generation steered by an external input — a shape, a pocket, a set of fragments,
 a pharmacophore. These need <strong>paired</strong> data (the condition alongside the
 molecule); a plain molecule dataset is not enough. Except for the two ShEPhERD
@@ -849,7 +834,7 @@ place hydrogens.</p>
 </div>
 </section>
 <section id="conformer-generation">
-<span id="4-conformer-generation"></span><h2><a class="toc-backref" href="#id4" role="doc-backlink">4. Conformer generation</a><a class="headerlink" href="#conformer-generation" title="Link to this heading">¶</a></h2>
+<span id="4-conformer-generation"></span><h2>4. Conformer generation<a class="headerlink" href="#conformer-generation" title="Link to this heading">¶</a></h2>
 <p>These do not design molecules. You already know <em>what</em> the molecule is — you
 want to know what <strong>shape</strong> it takes. The generators on this page invent new
 chemistry; this section keeps yours exactly as drawn and only works out the
@@ -890,7 +875,7 @@ it moved from the structure you supplied.</p>
 </div>
 </section>
 <section id="structure-elucidation">
-<span id="5-structure-elucidation"></span><h2><a class="toc-backref" href="#id5" role="doc-backlink">5. Structure elucidation</a><a class="headerlink" href="#structure-elucidation" title="Link to this heading">¶</a></h2>
+<span id="5-structure-elucidation"></span><h2>5. Structure elucidation<a class="headerlink" href="#structure-elucidation" title="Link to this heading">¶</a></h2>
 <p>You have the compound already — it is the sample in front of you — and you
 want to know what it is. Give these a measured spectrum and they propose the
 structure. Any measurement that pins a structure down fits here; NMR is the
@@ -928,7 +913,7 @@ proton spectra as well, substantially better.</p>
 </div>
 </section>
 <section id="transition-state-generation">
-<span id="6-transition-state-generation"></span><h2><a class="toc-backref" href="#id6" role="doc-backlink">6. Transition state generation</a><a class="headerlink" href="#transition-state-generation" title="Link to this heading">¶</a></h2>
+<span id="6-transition-state-generation"></span><h2>6. Transition state generation<a class="headerlink" href="#transition-state-generation" title="Link to this heading">¶</a></h2>
 <p>Give these a reactant and a product and they give you back the transition
 state, in seconds rather than hours. Good enough to optimise from, or to
 screen a lot of reactions cheaply — not a final answer.</p>
@@ -969,7 +954,7 @@ treat the choice above as one of speed, coverage and whether you want more
 than one attempt — not as a ranking on accuracy.</p>
 </section>
 <section id="transition-metal-complex-generation">
-<span id="7-transition-metal-complex-generation"></span><h2><a class="toc-backref" href="#id7" role="doc-backlink">7. Transition-metal complex generation</a><a class="headerlink" href="#transition-metal-complex-generation" title="Link to this heading">¶</a></h2>
+<span id="7-transition-metal-complex-generation"></span><h2>7. Transition-metal complex generation<a class="headerlink" href="#transition-metal-complex-generation" title="Link to this heading">¶</a></h2>
 <p>Ligand design <em>around a metal centre</em>: freeze the metal and the retained
 ligands, re-diffuse the rest. Neither generates bonds, every run starts from an
 input complex, and both need complexes prepared with the bundled converter — a
@@ -1000,7 +985,7 @@ the metals Cr through Zn.</p>
 </div>
 </section>
 <section id="property-prediction-and-guidance">
-<span id="8-property-prediction-and-guidance"></span><h2><a class="toc-backref" href="#id8" role="doc-backlink">8. Property prediction and guidance</a><a class="headerlink" href="#property-prediction-and-guidance" title="Link to this heading">¶</a></h2>
+<span id="8-property-prediction-and-guidance"></span><h2>8. Property prediction and guidance<a class="headerlink" href="#property-prediction-and-guidance" title="Link to this heading">¶</a></h2>
 <p>Not generators. <code class="docutils literal notranslate"><span class="pre">regression</span></code> predicts a property; <code class="docutils literal notranslate"><span class="pre">guidance</span></code> exposes the same
 head as a gradient signal to steer a diffusion sampler. Only EGCL and eSEN can
 be used for that steering.</p>
@@ -1039,7 +1024,7 @@ be used for that steering.</p>
 </div>
 </section>
 <section id="self-supervised-pretraining">
-<span id="9-self-supervised-pretraining"></span><h2><a class="toc-backref" href="#id9" role="doc-backlink">9. Self-supervised pretraining</a><a class="headerlink" href="#self-supervised-pretraining" title="Link to this heading">¶</a></h2>
+<span id="9-self-supervised-pretraining"></span><h2>9. Self-supervised pretraining<a class="headerlink" href="#self-supervised-pretraining" title="Link to this heading">¶</a></h2>
 <p>Train a backbone on unlabeled 3D structures. The resulting checkpoint is usable
 today as a <strong>molecular featuriser</strong> (<code class="docutils literal notranslate"><span class="pre">MolCraftDiff</span> <span class="pre">analyze</span> <span class="pre">featurize</span> <span class="pre">--backend</span> <span class="pre">ssl3d</span></code>); fine-tuning one into a regression or guidance model is <strong>not wired up
 yet</strong> and will be refused.</p>
@@ -1078,7 +1063,7 @@ yet</strong> and will be refused.</p>
 </div>
 </section>
 <section id="references">
-<h2><a class="toc-backref" href="#id10" role="doc-backlink">References</a><a class="headerlink" href="#references" title="Link to this heading">¶</a></h2>
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">¶</a></h2>
 <p>Backbones and objectives integrated here are based on the following work.</p>
 <ul class="simple">
 <li><p><strong>EDM</strong> — Hoogeboom, Satorras, Vignac &amp; Welling. <em>Equivariant Diffusion for
@@ -1396,5 +1381,6 @@ backbone (see <strong>ADiT</strong> below).</p></li>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="_static/copybutton.js?v=f281be69"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script defer="defer" src="_static/architecture-browser.js?v=b910b5e7"></script>
     </body>
 </html>
