@@ -414,3 +414,33 @@ article[role="main"] img {
 dl.py dd {
     margin-top: 0.25em;
 }
+
+/* The architecture catalogue uses native controls and disclosures. */
+.arch-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: .5rem 1rem;
+  margin: 1rem 0;
+}
+.arch-controls label, .arch-models dt { font-weight: 600; }
+.arch-controls :is(select, input) {
+  display: block;
+  width: 100%;
+  padding: .55rem;
+  margin-top: .25rem;
+  color: inherit;
+  background: var(--color-background-primary, Canvas);
+  border: 1px solid currentColor;
+  border-radius: .35rem;
+  font: inherit;
+}
+.arch-controls [role=status] { grid-column: 1 / -1; }
+.arch-controls [role=status]:empty { display: none; }
+#model-architectures summary { cursor: pointer; }
+.arch-models details {
+  border-bottom: 1px solid var(--color-background-border, GrayText);
+  overflow-wrap: anywhere;
+}
+.arch-models summary { padding: .6rem .25rem; font-weight: 600; }
+.arch-models dl { padding-inline: 1rem; }
+.arch-models dd { margin-inline-start: 0; }

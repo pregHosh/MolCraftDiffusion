@@ -190,3 +190,12 @@ intersphinx_mapping = {
     "torch": ("https://pytorch.org/docs/stable", None),
     "numpy": ("https://numpy.org/doc/stable", None),
 }
+
+
+def add_architecture_browser(app, pagename, templatename, context, doctree):
+    if pagename == "architectures":
+        app.add_js_file("architecture-browser.js", defer="defer")
+
+
+def setup(app):
+    app.connect("html-page-context", add_architecture_browser)
