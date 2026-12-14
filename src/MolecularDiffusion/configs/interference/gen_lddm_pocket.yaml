@@ -1,0 +1,43 @@
+# Pocket-conditioned generation for LDDM (design, fragment growing, docking).
+#
+# `_target_` is LDDM's thin PocketGenerator subclass: the sampling loop is the
+# shared one, this class only reads pockets from a converted ASE db, batches
+# them and writes `<target>_<k>.sdf` next to the base loop's .xyz files.
+# gen_pocket.yaml cannot dispatch to it (LDDM is not in the shared
+# _TASK_TO_GENERATOR map), hence this explicit config; it also carries LDDM's
+# own knobs (`mode`, `pocket_count`, `fixed_atom_indices`, `atoms_to_dock`).
+_target_: MolecularDiffusion.modules.tasks.conditional.lddm.LDDMPocketGenerator
+
+# A converted ASE db (docs/model_integrations/lddm/scripts/convert_dataset.py).
+pocket_db: ???
+pocket_index: 0
+# 1 = tile this one pocket `batch_size` times (many ligands, one pocket).
+# N > 1 = rows [pocket_index, pocket_index+N), ONE ligand per row; then
+# num_generate must equal N. One launch, one checkpoint load.
+pocket_count: 1
+
+num_generate: 20
+batch_size: 4
+
+# Sampling steps. null => the model's T (tasks.diffusion_steps, 500).
+num_steps: null
+
+# Empty => ligand size from the joint (n_ligand, n_pocket) histogram
+# conditioned on each pocket's size. A list => drawn uniformly from it.
+# Ignored in `dock` (the stored ligand's own size is used).
+mol_size: []
+
+# design: nothing known (de novo). dock: atom types and bonds of the stored
+# ligand are known, its coordinates are not.
+mode: design
+# design only: keep these atoms (indices into the stored ligand) of the row's
+# ligand and grow/link around them (fragment-based design).
+fixed_atom_indices: null
+# dock only: dock just these atoms, the rest keep their stored coordinates.
+atoms_to_dock: null
+
+# null => written beside the .xyz files in output_path.
+sdf_output_path: null
+output_path: generated_lddm
+seed: 42
+device: null                 # null => cuda if available

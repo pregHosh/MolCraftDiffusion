@@ -1,0 +1,86 @@
+# LDDM: pocket-conditioned, mask-trained 3D ligand diffusion (Igashov et al.,
+# LPDI-EPFL/lddm @ b561661d). See docs/model_integrations/lddm/INTEGRATION_PLAN.md.
+#
+# Every default below is read off the RELEASED `lddm.ckpt` `hyper_parameters`
+# (hetero_v1), not the repo's config/main.py defaults, which disagree
+# (lambda_h/e 1.0 vs 0.1, coord loss L2 vs L1, masking design-only vs all three
+# regimes). Changing an architecture value makes the converted checkpoint
+# unloadable. `lddm_CDBB.ckpt` is the same task with the v2 block at the bottom
+# switched on (see the overrides listed there).
+_target_: MolecularDiffusion.modules.tasks.conditional.lddm.LDDMTaskFactory
+
+task_type: diffusion_lddm
+
+# hetero_v1 = released lddm.ckpt (legacy DynamicsHetero); hetero_v2 = CDBB.
+dynamics_version: hetero_v1
+
+# --- GVP-GNN backbone over the heterogeneous ligand/pocket graph ---
+n_layers: 5
+node_h_dim: [128, 32]       # (scalar, vector) channels
+edge_h_dim: [128, 32]
+dropout: 0.0
+vector_gate: true
+
+# --- features / graph ---
+num_rbf_time: 16
+num_rbf: 16
+d_max: 15.0
+edge_cutoff_ligand: null    # ligand fully connected
+edge_cutoff_pocket: 10.0    # Angstrom, pocket-pocket and pocket-ligand
+edge_cutoff_interaction: 10.0
+cycle_counts: true
+reflection_equivariant: false
+self_conditioning: true
+enable_masked_modeling: true
+predict_confidence: true    # per-atom coordinate uncertainty head
+uncertainty_act: softplus   # CDBB: exp
+uncertainty_is_variance: false   # CDBB: true
+add_node_features_to_edges: false   # CDBB: true (hetero_v2 only)
+hide_uncertainty_sc: true           # CDBB: false (hetero_v2 only)
+
+# --- generative process ---
+train_steps: 5000           # scale of the discrete (Markov bridge) VLB
+# SAMPLING steps (`model.T`, seam S20: the CLI's `diffusion_steps` writes it).
+# The released checkpoint's eval_params n_sampling_steps; upstream's
+# `--n_steps` never reaches the sampler.
+diffusion_steps: 500
+prior_h: marginal           # atom types start from the dataset marginal
+prior_e: uniform
+prior_scale_x: 1.0
+sigma_x: null
+sampler: ForwardEuler       # or HeunSampler (2 network calls per step)
+# Std of the SDE noise injected into coordinates while sampling
+# (sigma_s = sampling_noise * (1 - s)); upstream sample.py's default. null = ODE.
+sampling_noise: 5.0
+step_spacing: linear
+
+# --- loss ---
+discrete_loss: VLB
+coord_loss_type: L1
+lambda_x: 1.0
+lambda_h: 0.1
+lambda_e: 0.1
+regularize_uncertainty: 10.0   # CDBB: null
+
+# --- masked modelling / size ---
+# [min, max] virtual NOATOM nodes appended per training molecule; a node
+# generated as NOATOM is deleted, which is how molecule size is learned.
+virtual_nodes: [0, 10]
+# per-BRICS-fragment regime shares: design (nothing known), docking (types and
+# bonds known), context (types and positions known)
+masking: {design: 1, docking: 1, context: 1}
+# Shape of the joint (n_ligand_atoms, n_pocket_nodes) size-histogram buffer;
+# the released checkpoint's own shape.
+max_n_lig: 107
+max_n_pocket: 171
+n_ref_pockets: 8            # training pockets kept for in-training sampling
+
+# 10-class heavy-atom vocabulary of the .xyz output (NH/N+ -> N, O- -> O).
+atom_vocab: [C, N, O, S, B, Br, Cl, P, I, F]
+
+# Training-time generative evaluation hooks (`EngineLightning`)
+generative_analysis: false
+generative_eval_use_ema: true
+use_posebuster: false
+n_samples: 48
+batch_size: 8

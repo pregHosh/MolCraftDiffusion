@@ -1,0 +1,35 @@
+# LDDM protein-ligand complexes (ligand with explicit bonds + CA+ pocket),
+# read from an ASE db. Build it with the converter in the integration:
+#
+#   python docs/model_integrations/lddm/scripts/convert_dataset.py \
+#       --pb-root <pose busters data> --upstream <lddm repo> --ids <ids.csv> \
+#       --out docs/model_integrations/lddm/data/lddm_smoke.db
+#
+# The db stores raw integers (atom/amino-acid index, bond order 1..4, BRICS
+# fragment ids); this module owns the one-hot expansion and the stochastic
+# training transforms, so a vocabulary change never means reconverting.
+_target_: MolecularDiffusion.data.integrations.lddm_data.LDDMDataModule
+
+root: ???
+train_file: lddm_smoke.db
+# null => reuse train_file. The smoke set has no split; give val/test their own
+# dbs for a held-out validation loss.
+val_file: null
+test_file: null
+
+# null = all complexes; set an int to cap each split (debugging).
+limit: null
+
+batch_size: 4
+num_workers: 0
+
+# Training transforms (training split only, fresh draw per access):
+# pocket-CoM centring, fragment masking, virtual NOATOM nodes.
+center: true
+masking: null                  # null => the checkpoint's {design:1, docking:1, context:1}
+eval_masking: null             # null => design only: validation hides the ligand
+virtual_nodes: [0, 10]
+apply_random_rotations: false
+
+atom_vocab: [C, N, O, S, B, Br, Cl, P, I, F]
+task_type: diffusion_lddm

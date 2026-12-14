@@ -1,0 +1,58 @@
+# @package _global_
+#
+# Pocket-conditioned generation from LDDM's CONVERTED PRETRAINED weights
+# (upstream `lddm.ckpt`, Zenodo 10.5281/zenodo.22754501, CC-BY-NC 4.0).
+#
+#   MolCraftDiff generate configs/lddm_generate.yaml
+#
+# PREREQUISITE -- run once, if the converted checkpoint is not already there:
+#
+#   python docs/model_integrations/lddm/scripts/convert_checkpoint.py
+#
+# (raw weights: docs/model_integrations/lddm/raw_download/weights/lddm.ckpt;
+# the converter re-prefixes the keys and asserts every tensor and shape, since
+# cli/generate.py loads with strict=False and a bad remap would load nothing
+# and still emit plausible-looking molecules.)
+# AND A POCKET -- there is no unconditional mode:
+#
+#   python docs/model_integrations/lddm/scripts/convert_dataset.py ...
+#
+# WHAT IT CONDITIONS ON. Rows [pocket_index, pocket_index + pocket_count) of the
+# converted db each define a pocket (the residues within 8 A of the stored
+# ligand). `pocket_count: 1` tiles one pocket `batch_size` times; a larger
+# count draws ONE ligand per pocket (then num_generate must equal it) in one
+# launch. Samples come back in each pocket's own frame.
+#
+# MODES (`interference.mode`): `design` = de novo (add `fixed_atom_indices` to
+# grow/link around atoms of the stored ligand); `dock` = atom types and bonds of
+# the stored ligand are fixed, positions are generated.
+#
+# OUTPUT. `molecule_*.xyz` (10 heavy-atom classes: NH/N+ -> N, O- -> O) plus
+# `<target>_<k>.sdf` with explicit bonds, formal charges and per-atom
+# `sigma_x` / `entropy_h` uncertainty.
+#
+# KNOWN LIMITATIONS: sampling uses the checkpoint's 500 steps (upstream's
+# `--n_steps` never reached the sampler, so there is no 100-step setting to
+# match) and ForwardEuler with coordinate noise 5.0 (upstream sample.py
+# defaults). `lddm_CDBB.ckpt` needs the v2 overrides listed in
+# src/MolecularDiffusion/configs/tasks/diffusion_lddm.yaml.
+
+defaults:
+  - tasks: diffusion_lddm
+  - interference: gen_lddm_pocket
+  - _self_
+
+name: "lddm_generate"
+chkpt_directory: ${asset:lddm/pretrained/lddm_pretrained.ckpt}
+atom_vocab: [C, N, O, S, B, Br, Cl, P, I, F]
+seed: 42
+
+interference:
+  pocket_db: ${asset:data/posebusters/lddm/lddm_pb308_eval.db}
+  pocket_index: 0
+  pocket_count: 8
+  num_generate: 8
+  batch_size: 8
+  num_steps: null              # null => 500
+  mode: design
+  output_path: "generated_lddm"

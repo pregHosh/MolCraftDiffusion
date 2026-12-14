@@ -1,0 +1,98 @@
+# @package _global_
+#
+# LDDM -- TRAIN pocket-conditioned, mask-trained 3D ligand diffusion
+# (Igashov et al., LPDI-EPFL/lddm @ b561661d; 12.1M parameters, hetero_v1).
+#
+#   MolCraftDiff train configs/lddm_train.yaml
+#
+# WHAT IT CONDITIONS ON. A protein pocket, as CA+ residue nodes (C-alpha
+# position, amino-acid type and 14 side-chain displacement vectors). One set of
+# weights is trained on three tasks at once, per BRICS fragment of each ligand
+# (`tasks.masking`, equal shares): `design` (nothing known: de novo),
+# `docking` (atom types and bonds known, positions generated) and `context`
+# (types and positions known: fragment growing / linking). Coordinates follow
+# flow matching, atom and bond types follow Markov bridges, and 0-10 virtual
+# NOATOM nodes per molecule teach the model how many atoms to place. There is
+# no unconditional path: every example needs a pocket.
+#
+# PREREQUISITE -- build the dataset (not part of the package):
+#
+#   python docs/model_integrations/lddm/scripts/convert_dataset.py \
+#       --pb-root docs/model_integrations/lddm/raw_download/pb \
+#       --upstream docs/model_integrations/lddm/raw_download/lddm \
+#       --ids docs/model_integrations/lddm/raw_download/paper_data/data/fig_2a_docking/docking_results.csv \
+#       --out docs/model_integrations/lddm/data/lddm_smoke.db
+#
+# !!! KNOWN LIMITATIONS BAKED INTO THESE DEFAULTS !!!
+#
+# 1. The db below is the 48-complex PoseBusters smoke set. The released
+#    weights were trained on CrossDocked2020 / BigBind, whose processed form
+#    this port does not convert; training here is for pipeline use, not to
+#    reproduce `lddm.ckpt`. Point `data.train_file` at your own converted db
+#    (same schema) for a real run. There is no split in the smoke db, so val
+#    and test reuse it and the validation loss is not held-out.
+# 2. The size prior (joint ligand x pocket atom-count histogram) and the atom
+#    marginal are measured from whatever `train_set` this run sees; on 48
+#    complexes they are sparse. Their buffer SHAPE is fixed by
+#    tasks.max_n_lig / max_n_pocket, so checkpoints stay interchangeable.
+#    Generation from the converted pretrained checkpoint uses the released
+#    statistics (configs/lddm_generate.yaml).
+# 3. In-training sampling (`generative_analysis`) draws pockets from the first
+#    `tasks.n_ref_pockets` training complexes and designs de novo; PoseBusters
+#    is off by default because the eval db and pocket files are not part of
+#    this config (set `tasks.use_posebuster: true` to score them).
+#
+# HYPERPARAMETERS are the released lddm.ckpt's (see
+# src/MolecularDiffusion/configs/tasks/diffusion_lddm.yaml); upstream trains
+# 1000 epochs, AdamW + amsgrad, lr 5e-4, weight decay 1e-12, gradient clipping,
+# no EMA, no LR schedule. The only differences here are smoke-scale: batch size
+# and the epoch count.
+#
+# `trainer.monitor_metric: val/loss` is explicit: with generative_analysis on,
+# the engine would otherwise select checkpoints on a `gen/<metric>` maximum.
+
+defaults:
+  - data: lddm_dataset
+  - tasks: diffusion_lddm
+  - logger: wandb
+  - trainer: default
+  - engine: lightning
+  - hydra: default
+  - _self_
+
+name: "lddm"
+tags: ["lddm", "pocket", "structure-based", "flow-matching", "markov-bridge"]
+seed: 42
+
+data:
+  root: docs/model_integrations/lddm/data
+  train_file: lddm_smoke.db
+  val_file: null
+  test_file: null
+  batch_size: 8
+  num_workers: 2
+
+tasks:
+  generative_analysis: true      # generate + evaluate at every eval epoch
+  generative_eval_use_ema: false
+  use_posebuster: false
+  n_samples: 48
+  batch_size: 8
+  diffusion_steps: 100           # in-training sampling length (the model's T is 500)
+
+trainer:
+  optimizer_choice: "amsgrad"
+  lr: 5.0e-4
+  weight_decay: 1.0e-12
+  betas: [0.9, 0.999]
+  scheduler: null
+  num_epochs: 1000
+  validation_interval: 5
+  ema_decay: 0.0
+  gradient_clip_algorithm: "lightning"
+  gradient_clip_mode: "norm"
+  grad_clip_value: 1.0
+  monitor_metric: "val/loss"
+  monitor_mode: "min"
+  save_top_k: 3
+  output_path: "logs/lddm"

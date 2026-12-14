@@ -2704,6 +2704,53 @@ assets:
         `tasks.pair_mode=pos_neg`), plus `enscond_datasets_meta.json` and `NOTICE.txt`.
         Fidelity verified on these exact inputs: reference-parity, cells reproduced:
         4/7 (3 underpowered).'
+  lddm/cdbb:
+    kind: checkpoint
+    host: models
+    rev: main
+    files:
+    - path: lddm_CDBB_pretrained.ckpt
+      sha256: beaaa2d1fdb9034ab8e940631e9ca4e35f582e9b0041870a73fb8fb2a1c13519
+      size: 49012734
+    - path: lddm_CDBB_pretrained.LICENSE.txt
+      sha256: d8f1aa4604fd7ad8f12c8d7c8647de095618937e601ce14ef04854d48b5a6a33
+      size: 130
+    license: MIT
+    redistribute: true
+    upstream:
+      repo: https://github.com/LPDI-EPFL/lddm
+  lddm/pretrained:
+    kind: checkpoint
+    rev: main
+    files:
+    - path: lddm_pretrained.ckpt
+      sha256: 8126566c6546874fa29343b3dbf3ee644dd919efa2a8012abbd415925004bb19
+      size: 49035132
+    - path: lddm_pretrained.LICENSE.txt
+      sha256: d4bb1cf6b558f2dc1012cfd3e5388bbaa6f9e3b0b09ec8bf992f57c442a2206f
+      size: 218
+    license: CC-BY-NC-4.0
+    redistribute: false
+    reason: weights trained partly on BindingNet; released by the authors under CC BY-NC 4.0 (non-commercial)
+    upstream:
+      repo: https://github.com/LPDI-EPFL/lddm
+  data/posebusters/lddm:
+    kind: dataset
+    host: datasets
+    rev: main
+    files:
+    - path: lddm_pb308_eval.db
+      sha256: 5a961d5eb80b038224da0d0abbcf9a78bee74faa10212503faf0c897bda8190a
+      size: 4718592
+    - path: lddm_pb308_eval_order.txt
+      sha256: a69a7b6b9a5a52531933078ef983e6c069e3a987a1d7a733bd7d72cbe1793de6
+      size: 2772
+    license: CC-BY-4.0 / MIT
+    redistribute: true
+    reason: derived from the PoseBusters benchmark data (CC-BY-4.0, attribution required) plus the authors' 7XPO_UPG pocket (MIT)
+    upstream:
+      repo: https://github.com/LPDI-EPFL/lddm
+      script: docs/model_integrations/lddm/scripts/convert_dataset.py
 models:
   apo2mol:
     family: pocket-conditioned-diffusion
@@ -3526,3 +3573,41 @@ models:
       1.675 A) while the 3 connected-validity cells at n=144 (3x48) were underpowered
       (Wilson CIs straddling the paper''s n=496..537 tolerance bounds: 0.9236, 0.9097,
       0.8819).'
+  lddm:
+    family: sbdd
+    task_type: diffusion_lddm
+    tags:
+    - sbdd
+    - pocket
+    - bond-aware
+    - flow-matching
+    - markov-bridge
+    - gvp
+    - docking
+    - fragment-design
+    variants:
+      cdbb:
+        checkpoint: lddm/cdbb
+      default:
+        checkpoint: lddm/pretrained
+        data: data/posebusters/lddm
+        configs:
+        - lddm_generate.yaml
+    summary: LDDM generates ligands in a protein pocket (CA+ residue graph) with atom
+      coordinates, bond orders and NH/N+/O- states together, from one checkpoint that
+      does de novo design, fragment growing/linking (design with fixed_atom_indices)
+      and docking of a known ligand (mode dock). Pocket-only (no unconditional mode);
+      writes molecule_<i>.xyz plus <target>_<k>.sdf with bonds, charges and per-atom
+      uncertainty. The default variant is the paper's lddm.ckpt (CD+BB+BN, hetero_v1,
+      CC-BY-NC 4.0); variant cdbb is lddm_CDBB.ckpt (CD+BB, hetero_v2, MIT). The data
+      asset is the 308 PoseBusters V2 pockets converted to LDDM's format.
+      Fidelity label reference-parity (featurizer, block, forward and sampler step bit-identical
+      to upstream for both checkpoints, fp32 and fp64). Cells reproduced 1/3 for lddm.ckpt
+      on PoseBusters V2 (dn_pb_all reproduced 80.7% vs 82.1%; dn_connected and dk_rmsd_1pose
+      underpowered, both above the reference). Not paper-reproduced as a whole; cdbb was
+      not scored in the campaign.
+    compatible:
+    - tasks: diffusion_lddm
+      interference:
+      - gen_lddm_pocket
+      evidence: shipped
