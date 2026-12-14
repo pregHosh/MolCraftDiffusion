@@ -1,0 +1,32 @@
+MolecularDiffusion.modules.models.lddm.molecule_builder
+=======================================================
+
+.. py:module:: MolecularDiffusion.modules.models.lddm.molecule_builder
+
+.. autoapi-nested-parse::
+
+   Tensors -> RDKit molecules for LDDM samples (``lddm/data/
+   molecule_builder.py``, b561661d). RDKit is imported lazily.
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.lddm.molecule_builder.build_molecule
+
+
+Module Contents
+---------------
+
+.. py:function:: build_molecule(coords: torch.Tensor, atom_types: torch.Tensor, bonds: torch.Tensor | None = None, bond_types: torch.Tensor | None = None, atom_props: dict[str, torch.Tensor] | None = None)
+
+   RDKit mol with the 14-class atom states and the 5-class bonds.
+
+   ``NH`` -> one explicit H, ``N+`` / ``O-`` -> formal charge, ``NOATOM`` ->
+   dummy ``*`` that is removed again (the learned-size mechanism). Bonds
+   touching a dummy, or of type ``NOBOND``, are skipped.
+
+

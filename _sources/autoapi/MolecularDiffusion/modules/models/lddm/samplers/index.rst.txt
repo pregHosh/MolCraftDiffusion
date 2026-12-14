@@ -1,0 +1,65 @@
+MolecularDiffusion.modules.models.lddm.samplers
+===============================================
+
+.. py:module:: MolecularDiffusion.modules.models.lddm.samplers
+
+.. autoapi-nested-parse::
+
+   Euler and Heun integrators for the LDDM generative process
+   (``lddm/model/samplers.py``, b561661d).
+
+   One step moves coordinates by a flow-matching Euler step, atom and bond types
+   by a Markov-bridge transition sampled from the predicted class
+   probabilities, then re-inserts the known (conditioning) values. The pocket is
+   never updated. With ``predict_confidence`` the integrators also accumulate
+   per-atom ``sigma_x`` (coordinate) and ``entropy_h`` (type) uncertainty.
+
+   ponytail: linear time grid and the final frame only (no trajectory export,
+   no ``project_final``); both are out of scope in the integration plan.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.lddm.samplers.SAMPLERS
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.lddm.samplers.ForwardEuler
+   MolecularDiffusion.modules.models.lddm.samplers.HeunSampler
+
+
+Module Contents
+---------------
+
+.. py:class:: ForwardEuler(model: MolecularDiffusion.modules.models.lddm.model.LDDMModel)
+
+   Bases: :py:obj:`_Base`
+
+
+   One network call per step.
+
+
+   .. py:method:: step(zs_ligand: MolecularDiffusion.data.integrations.lddm_data_utils.Ligand, zs_pocket: dict, s: torch.Tensor, t: torch.Tensor, known: tuple, uncertainty: dict | None) -> MolecularDiffusion.data.integrations.lddm_data_utils.Ligand
+
+
+.. py:class:: HeunSampler(model: MolecularDiffusion.modules.models.lddm.model.LDDMModel)
+
+   Bases: :py:obj:`_Base`
+
+
+   Trapezoidal rule: average the predictions at ``s`` and at ``t``.
+
+
+   .. py:method:: step(zs_ligand: MolecularDiffusion.data.integrations.lddm_data_utils.Ligand, zs_pocket: dict, s: torch.Tensor, t: torch.Tensor, known: tuple, uncertainty: dict | None) -> MolecularDiffusion.data.integrations.lddm_data_utils.Ligand
+
+
+.. py:data:: SAMPLERS
+

@@ -1,0 +1,243 @@
+MolecularDiffusion.data.integrations.lddm_data_utils
+====================================================
+
+.. py:module:: MolecularDiffusion.data.integrations.lddm_data_utils
+
+.. autoapi-nested-parse::
+
+   Ligand / pocket containers, batching and the LDDM training transforms.
+
+   Ported from ``lddm/data/data_utils.py`` and ``lddm/data/transforms.py``
+   (b561661d). A *ligand* is a dict of scatter-indexed tensors (``x``,
+   ``one_hot``, ``mask`` = molecule of each atom, ``bonds`` = upper-triangular
+   all-pairs ``(2, E)``, ``bond_one_hot``, ``bond_mask``, ``size`` ...) plus the
+   masked-modelling bookkeeping ``known_x/h/e`` and, once registered,
+   ``true_x/h/e``. A *pocket* carries the ``CA+`` residue nodes (``x``,
+   ``one_hot``, ``v`` side-chain vectors ``(nR, 14, 3)``, ``atom_mask``) and the
+   CA-CA bonds.
+
+   The featurisers (PDB / SDF -> these dicts) live in
+   ``data/integrations/lddm_prep.py``; this module only needs tensors, so the
+   model package stays importable without RDKit/Biopython.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   MolecularDiffusion.data.integrations.lddm_data_utils.EDGE_KEYS
+   MolecularDiffusion.data.integrations.lddm_data_utils.EDGE_MASK
+   MolecularDiffusion.data.integrations.lddm_data_utils.GLOBAL_KEYS
+   MolecularDiffusion.data.integrations.lddm_data_utils.INDEX_KEYS
+   MolecularDiffusion.data.integrations.lddm_data_utils.MASKABLE
+   MolecularDiffusion.data.integrations.lddm_data_utils.NODE_MASK
+   MolecularDiffusion.data.integrations.lddm_data_utils.REGIMES
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.data.integrations.lddm_data_utils.AppendVirtualNodesInCoM
+   MolecularDiffusion.data.integrations.lddm_data_utils.Ligand
+   MolecularDiffusion.data.integrations.lddm_data_utils.Mask
+   MolecularDiffusion.data.integrations.lddm_data_utils.Residues
+   MolecularDiffusion.data.integrations.lddm_data_utils.TensorDict
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.data.integrations.lddm_data_utils.batch_to_list
+   MolecularDiffusion.data.integrations.lddm_data_utils.batch_to_list_for_indices
+   MolecularDiffusion.data.integrations.lddm_data_utils.center_item
+   MolecularDiffusion.data.integrations.lddm_data_utils.collate_entity
+   MolecularDiffusion.data.integrations.lddm_data_utils.edge_mask_by_node_mask
+   MolecularDiffusion.data.integrations.lddm_data_utils.empty_ligand
+   MolecularDiffusion.data.integrations.lddm_data_utils.extract_substructure
+   MolecularDiffusion.data.integrations.lddm_data_utils.split_entity
+
+
+Module Contents
+---------------
+
+.. py:class:: AppendVirtualNodesInCoM(add_min: int = 0, add_max: int = 10)
+
+   Append ``U[add_min, add_max]`` ``NOATOM`` nodes at the ligand CoM.
+
+   They let the network learn molecule size: a node generated as ``NOATOM``
+   is deleted. Bonds are re-materialised all-pairs (virtual pairs ``NOBOND``).
+
+
+   .. py:attribute:: bidx
+
+
+   .. py:attribute:: vidx
+
+
+.. py:class:: Ligand
+
+   Bases: :py:obj:`TensorDict`
+
+
+   Ligand batch with registered known (conditioning) values.
+
+   Initialize self.  See help(type(self)) for accurate signature.
+
+
+   .. py:method:: insert_known_variables() -> Ligand
+
+      Overwrite every known entry of ``x``/``h``/``e`` with its truth.
+
+
+
+   .. py:method:: register_known_variables(known_x: torch.Tensor, true_x: torch.Tensor, known_h: torch.Tensor, true_h: torch.Tensor, known_e: torch.Tensor, true_e: torch.Tensor) -> None
+
+      Remember the masks and the values they pin.
+
+
+
+.. py:class:: Mask(mask_shares: dict[str, float])
+
+   Randomly assign each BRICS fragment to a regime (``transforms.py``).
+
+   ``design``: nothing known; ``docking``: atom/bond types known, positions
+   generated; ``context``: types and positions known. ``mask_shares`` gives
+   the (relative) share of fragments per regime.
+
+
+   .. py:attribute:: enabled
+      :type:  list[str]
+      :value: []
+
+
+
+   .. py:attribute:: intervals
+      :type:  dict[str, tuple[float, float]]
+
+
+.. py:class:: Residues
+
+   Bases: :py:obj:`TensorDict`
+
+
+   Pocket residue batch.
+
+   Initialize self.  See help(type(self)) for accurate signature.
+
+
+   .. py:method:: center() -> torch.Tensor
+
+      Remove the pocket CoM in place and return it.
+
+
+
+   .. py:method:: get_com() -> torch.Tensor
+
+      Centre of mass of each pocket's CA atoms, ``(batch, 3)``.
+
+
+
+   .. py:property:: batch_size
+      :type: int
+
+
+
+.. py:class:: TensorDict
+
+   Bases: :py:obj:`dict`
+
+
+   ``dict`` with tensor-wise ``to`` / ``detach`` and a real ``deepcopy``.
+
+   Initialize self.  See help(type(self)) for accurate signature.
+
+
+   .. py:method:: copy() -> TensorDict
+
+      D.copy() -> a shallow copy of D
+
+
+
+   .. py:method:: cpu() -> TensorDict
+
+
+   .. py:method:: deepcopy() -> TensorDict
+
+
+   .. py:method:: detach() -> TensorDict
+
+
+   .. py:method:: shallow_copy() -> TensorDict
+
+
+   .. py:method:: to(device: Any) -> TensorDict
+
+
+.. py:function:: batch_to_list(data: torch.Tensor, batch_mask: torch.Tensor, batch_size: int | None = None) -> list[torch.Tensor]
+
+   Split flat per-node data into one tensor per sample (empties kept).
+
+
+.. py:function:: batch_to_list_for_indices(indices: torch.Tensor, batch_mask: torch.Tensor, offsets: list[int], batch_size: int | None = None) -> list[torch.Tensor]
+
+   Split ``(2, E)`` edge indices per sample and rebase them at zero.
+
+
+.. py:function:: center_item(ligand: dict, pocket: dict) -> None
+
+   Move the pocket CoM (else the ligand CoM) to the origin, in place.
+
+
+.. py:function:: collate_entity(batch: list[dict]) -> dict
+
+   Concatenate items and write scatter indices ``mask``/``bond_mask``.
+
+
+.. py:function:: edge_mask_by_node_mask(node_mask: torch.Tensor, edges: torch.Tensor) -> torch.Tensor
+
+   Edges whose two endpoints are both masked.
+
+
+.. py:function:: empty_ligand(name: str = 'ligand') -> dict[str, Any]
+
+   A ligand with no atoms: the start of de novo design.
+
+
+.. py:function:: extract_substructure(ligand: dict, atoms_to_keep: torch.Tensor) -> dict
+
+   Keep only the atoms flagged in ``atoms_to_keep`` (one molecule).
+
+
+.. py:function:: split_entity(batch: dict) -> list[dict]
+
+   Inverse of :func:`collate_entity`: one dict per sample.
+
+
+.. py:data:: EDGE_KEYS
+
+.. py:data:: EDGE_MASK
+   :value: 'bond_mask'
+
+
+.. py:data:: GLOBAL_KEYS
+
+.. py:data:: INDEX_KEYS
+
+.. py:data:: MASKABLE
+   :value: ('x', 'h', 'e')
+
+
+.. py:data:: NODE_MASK
+   :value: 'mask'
+
+
+.. py:data:: REGIMES
+   :value: ('design', 'docking', 'context')
+
+

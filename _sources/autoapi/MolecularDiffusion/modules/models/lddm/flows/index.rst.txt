@@ -1,0 +1,118 @@
+MolecularDiffusion.modules.models.lddm.flows
+============================================
+
+.. py:module:: MolecularDiffusion.modules.models.lddm.flows
+
+.. autoapi-nested-parse::
+
+   Coordinate flow matching for LDDM (``lddm/model/flows.py``, b561661d).
+
+   Independent-coupling CFM with a Gaussian prior centred at the pocket centre
+   of mass: ``z_t = z0 + t (z1 - z0)``, target velocity ``(z1 - z_t) / (1 - t)``
+   divided by a fixed ``scale`` (2.7, the std of the difference of two unit
+   Gaussians plus the data spread), L1 or L2 loss, and an optional Gaussian
+   SDE during sampling (``noise_scale``; FK-Flow Appendix A.3).
+
+   ponytail: only the linear scheduler, ``predict_final=False`` and
+   ``learn_scaled=False`` are ported: both released checkpoints train with
+   exactly that (``simulation_params.scheduler_x: None``). Add the other
+   schedulers when a checkpoint needs them.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.lddm.flows.CoordICFM
+
+
+Module Contents
+---------------
+
+.. py:class:: CoordICFM(loss_type: str | None = None, prior_scale: float = 1.0, sigma: float | None = None, noise_scale: float | None = None, scheduler_args: dict | None = None, predict_final: bool = False)
+
+   Linear-schedule CFM over 3D coordinates.
+
+
+   .. py:method:: compute_loss(pred: torch.Tensor, z1: torch.Tensor, zt: torch.Tensor, t: torch.Tensor, batch_mask: torch.Tensor, reduce: str = 'mean', known_mask: torch.Tensor | None = None, batch_size: int | None = None) -> torch.Tensor
+
+      Per-sample flow-matching loss (L1 norm or squared L2).
+
+
+
+   .. py:method:: flow_scaling(t: torch.Tensor) -> torch.Tensor
+      :staticmethod:
+
+
+
+   .. py:method:: get_z1_given_zt_and_pred(zt: torch.Tensor, pred: torch.Tensor, t: torch.Tensor, batch_mask: torch.Tensor) -> torch.Tensor
+
+      Best guess of the final state (used for ``project_final``).
+
+
+
+   .. py:method:: pred_to_vector_field(pred: torch.Tensor, t: torch.Tensor, batch_mask: torch.Tensor) -> torch.Tensor
+
+
+   .. py:method:: reduce_loss(loss: torch.Tensor, batch_mask: torch.Tensor, reduce: str, batch_size: int) -> torch.Tensor
+
+
+   .. py:method:: sample_z0(com: torch.Tensor, batch_mask: torch.Tensor) -> torch.Tensor
+
+      Gaussian prior around the pocket centre of mass.
+
+
+
+   .. py:method:: sample_zt(z0: torch.Tensor, z1: torch.Tensor, t: torch.Tensor, batch_mask: torch.Tensor) -> torch.Tensor
+
+
+   .. py:method:: sample_zt_given_zs(zs: torch.Tensor, pred: torch.Tensor, s: torch.Tensor, t: torch.Tensor, batch_mask: torch.Tensor) -> torch.Tensor
+
+      Euler (or Euler-Maruyama if ``noise_scale``) step from ``s`` to ``t``.
+
+
+
+   .. py:method:: target_vector_field(zt: torch.Tensor, t: torch.Tensor, z1: torch.Tensor, batch_mask: torch.Tensor, eps: float = 1e-08) -> torch.Tensor
+
+
+   .. py:method:: velocity_scaling(t: torch.Tensor) -> torch.Tensor
+      :staticmethod:
+
+
+
+   .. py:attribute:: dim
+      :value: 3
+
+
+
+   .. py:attribute:: last_com
+      :type:  torch.Tensor | None
+      :value: None
+
+
+
+   .. py:attribute:: loss_type
+      :value: None
+
+
+
+   .. py:attribute:: noise_scale
+      :value: None
+
+
+
+   .. py:attribute:: prior_scale
+      :value: 1.0
+
+
+
+   .. py:attribute:: scale
+
+
+   .. py:attribute:: sigma
+      :value: None
+
+
+

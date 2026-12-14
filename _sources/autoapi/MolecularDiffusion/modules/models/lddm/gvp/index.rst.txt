@@ -1,0 +1,258 @@
+MolecularDiffusion.modules.models.lddm.gvp
+==========================================
+
+.. py:module:: MolecularDiffusion.modules.models.lddm.gvp
+
+.. autoapi-nested-parse::
+
+   Geometric Vector Perceptron blocks and the heterogeneous ligand-pocket
+   GVP-GNN of LDDM.
+
+   Ported from ``lddm/model/gvp.py`` (itself ``drorlab/gvp-pytorch``) and
+   ``lddm/model/legacy/dynamics_hetero.py`` (b561661d). Module and parameter
+   names are kept identical to upstream so a released checkpoint's tensors map
+   onto this package by a prefix change only. The hetero conv is the same maths
+   as upstream's PyG ``MessagePassing`` subclass (messages from
+   ``[x_j, e_ij, x_i]``, sum-aggregated at the destination), written with
+   ``index_add_`` so it needs no PyG.
+
+   ponytail: ``node_mask`` partial updates, the autoregressive conv and the
+   ``gvp_v2`` ``HeteroGVPGNN`` backbone are not ported; neither released
+   checkpoint uses them. Add them when a checkpoint needs them.
+
+   Reuse waiver: this is the PyG-era ``gvp-pytorch`` layout, not
+   ``modules/layers/gvp`` (the DGL FlowMol port), because the released LDDM
+   weights fix parameter names/shapes (``ws``/``wv``/``wh``/``wsv``,
+   ``dummy_param``, ``vector_norm.gamma``).
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.lddm.gvp.Dropout
+   MolecularDiffusion.modules.models.lddm.gvp.GVP
+   MolecularDiffusion.modules.models.lddm.gvp.GVPHeteroConv
+   MolecularDiffusion.modules.models.lddm.gvp.GVPHeteroConvLayer
+   MolecularDiffusion.modules.models.lddm.gvp.GVPModel
+   MolecularDiffusion.modules.models.lddm.gvp.LayerNorm
+   MolecularDiffusion.modules.models.lddm.gvp.VectorLayerNorm
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.lddm.gvp.ensure_tuple
+   MolecularDiffusion.modules.models.lddm.gvp.norm_no_nan
+   MolecularDiffusion.modules.models.lddm.gvp.normalize
+   MolecularDiffusion.modules.models.lddm.gvp.scalar_cat
+   MolecularDiffusion.modules.models.lddm.gvp.tuple_cat
+   MolecularDiffusion.modules.models.lddm.gvp.tuple_index
+   MolecularDiffusion.modules.models.lddm.gvp.tuple_sum
+   MolecularDiffusion.modules.models.lddm.gvp.vector_cat
+
+
+Module Contents
+---------------
+
+.. py:class:: Dropout(drop_rate: float)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Dropout for ``(s, V)`` tuples.
+
+
+   .. py:method:: forward(x: torch.Tensor | Tup) -> torch.Tensor | Tup
+
+
+   .. py:attribute:: sdropout
+
+
+   .. py:attribute:: vdropout
+
+
+.. py:class:: GVP(in_dims: tuple[int, int], out_dims: tuple[int, int], h_dim: int | None = None, activations: tuple = (F.relu, torch.sigmoid), vector_gate: bool = False)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Geometric Vector Perceptron (``in_dims``/``out_dims`` = ``(s, V)``).
+
+
+   .. py:method:: forward(x: torch.Tensor | Tup) -> torch.Tensor | Tup
+
+
+   .. py:attribute:: dummy_param
+
+
+   .. py:attribute:: vector_gate
+      :value: False
+
+
+
+.. py:class:: GVPHeteroConv(in_dims: tuple[int, int], out_dims: tuple[int, int], edge_dims: tuple[int, int], in_dims_other: tuple[int, int] | None = None, n_layers: int = 3, activations: tuple = (F.relu, torch.sigmoid), vector_gate: bool = False, update_edge_attr: bool = False)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Messages ``[x_j, e_ij, x_i] -> GVPs`` summed at the destination.
+
+
+   .. py:method:: forward(x_src: Tup, x_dst: Tup, edge_index: torch.Tensor, edge_attr: Tup) -> tuple[Tup, Tup | None]
+
+
+   .. py:attribute:: edge_func
+
+
+   .. py:attribute:: message_func
+
+
+   .. py:attribute:: update_edge_attr
+      :value: False
+
+
+
+   .. py:attribute:: vo
+
+
+.. py:class:: GVPHeteroConvLayer(conv_dims: dict, n_message: int = 3, n_feedforward: int = 2, drop_rate: float = 0.1, activations: tuple = (F.relu, torch.sigmoid), vector_gate: bool = False, update_edge_attr: bool = False, ln_vector_weight: bool = False)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   One residual hetero message-passing layer (node and edge updates).
+
+
+   .. py:method:: forward(x_dict: dict, edge_index_dict: dict, edge_attr_dict: dict) -> tuple[dict, dict] | dict
+
+
+   .. py:attribute:: conv
+
+
+   .. py:attribute:: dropout0
+
+
+   .. py:attribute:: dropout1
+
+
+   .. py:attribute:: ff_func
+
+
+   .. py:attribute:: norm0
+
+
+   .. py:attribute:: norm1
+
+
+   .. py:attribute:: update_edge_attr
+      :value: False
+
+
+
+.. py:class:: GVPModel(node_in_dim_ligand: tuple[int, int], node_in_dim_pocket: tuple[int, int], edge_in_dim_ligand: tuple[int, int], edge_in_dim_pocket: tuple[int, int], edge_in_dim_interaction: tuple[int, int], node_h_dim_ligand: tuple[int, int], node_h_dim_pocket: tuple[int, int], edge_h_dim_ligand: tuple[int, int], edge_h_dim_pocket: tuple[int, int], edge_h_dim_interaction: tuple[int, int], node_out_dim_ligand: tuple[int, int] | None = None, node_out_dim_pocket: tuple[int, int] | None = None, edge_out_dim_ligand: tuple[int, int] | None = None, edge_out_dim_pocket: tuple[int, int] | None = None, edge_out_dim_interaction: tuple[int, int] | None = None, num_layers: int = 3, drop_rate: float = 0.1, vector_gate: bool = False, update_edge_attr: bool = False)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Heterogeneous GVP-GNN over ligand/pocket nodes and four relations.
+
+
+   .. py:method:: forward(node_attr: dict, batch_mask: dict, edge_index: dict, edge_attr: dict) -> tuple[dict, dict]
+
+
+   .. py:attribute:: edge_in
+
+
+   .. py:attribute:: edge_out
+
+
+   .. py:attribute:: layers
+
+
+   .. py:attribute:: node_in
+
+
+   .. py:attribute:: node_out
+
+
+   .. py:attribute:: update_edge_attr
+      :value: False
+
+
+
+.. py:class:: LayerNorm(dims: tuple[int, int], learnable_vector_weight: bool = False)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   LayerNorm for ``(s, V)`` tuples.
+
+
+   .. py:method:: forward(x: torch.Tensor | Tup) -> torch.Tensor | Tup
+
+
+   .. py:attribute:: scalar_norm
+
+
+   .. py:attribute:: vector_norm
+
+
+.. py:class:: VectorLayerNorm(n_channels: int, learnable_weight: bool = True)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Equivariant vector norm: ``x / RMS(|x|) * gamma`` (Equiformer 4.1).
+
+
+   .. py:method:: forward(x: torch.Tensor) -> torch.Tensor
+
+
+   .. py:attribute:: gamma
+
+
+.. py:function:: ensure_tuple(x: torch.Tensor | Tup) -> Tup
+
+   ``(s, V)`` from a bare scalar ``(n, c)`` or vector ``(n, c, 3)``.
+
+
+.. py:function:: norm_no_nan(x: torch.Tensor, axis: int = -1, keepdims: bool = False, eps: float = 1e-08, sqrt: bool = True) -> torch.Tensor
+
+   L2 norm clamped above ``eps`` (finite gradient at zero).
+
+
+.. py:function:: normalize(tensor: torch.Tensor, dim: int = -1, eps: float = 1e-08) -> torch.Tensor
+
+   Unit vectors along ``dim`` without NaNs.
+
+
+.. py:function:: scalar_cat(x: Tup, *scalars: torch.Tensor, dim: int = -1) -> Tup
+
+   Append scalar channels, leave the vectors alone.
+
+
+.. py:function:: tuple_cat(*args: tuple, dim: int = -1) -> Tup
+
+   Concatenate ``(s, V)`` tuples; ``dim`` is the scalar-tensor axis.
+
+
+.. py:function:: tuple_index(x: Tup, idx: torch.Tensor) -> Tup
+
+   Index an ``(s, V)`` tuple along its first dimension.
+
+
+.. py:function:: tuple_sum(*args: tuple) -> tuple
+
+   Elementwise sum of ``(s, V)`` tuples.
+
+
+.. py:function:: vector_cat(x: Tup, *vectors: torch.Tensor, dim: int = -2) -> Tup
+
+   Append vector channels, leave the scalars alone.
+
+

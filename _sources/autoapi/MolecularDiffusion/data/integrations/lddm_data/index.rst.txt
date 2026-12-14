@@ -1,0 +1,255 @@
+MolecularDiffusion.data.integrations.lddm_data
+==============================================
+
+.. py:module:: MolecularDiffusion.data.integrations.lddm_data
+
+.. autoapi-nested-parse::
+
+   Dataset / collate / DataModule for LDDM protein-ligand complexes.
+
+   LDDM carries two node sets per complex -- a ligand with explicit bonds and a
+   ``CA+`` protein pocket -- batched with ``torch_scatter``-style indices
+   (``ligand['mask']``, ``ligand['bond_mask']``, ``pocket['mask']``). That is
+   not the platform's padded point-cloud batch, so this module brings its own
+   Dataset and ``collate_fn`` and is selected via ``_target_`` from
+   ``configs/data/lddm_dataset.yaml`` (seam S14, same pattern as
+   ``diffsbdd_data.py``).
+
+   Storage is the ASE db written by
+   ``docs/model_integrations/lddm/scripts/convert_dataset.py`` (one row per
+   complex; raw integers only, never one-hots, so a vocabulary change never means
+   reconverting):
+
+       Atoms            -> ligand heavy atoms (positions)
+       key_value_pairs  -> name, smiles, n_lig, n_pocket, n_bonds
+       data             -> lig_x, lig_atom_idx (14-class), lig_fragments (BRICS),
+                           lig_bond_index (i<j, real bonds only), lig_bond_type
+                           (1..4), pk_x, pk_aa_idx, pk_v, pk_atom_mask,
+                           pk_bond_index
+
+   Following the graph3d storage rule only real bonds are stored; the all-pairs
+   upper-triangular bond list with ``NOBOND`` class 0 that LDDM's loss runs on is
+   materialised here, in the item, never on disk.
+
+   Training items go through LDDM's stochastic transforms (fragment masking,
+   centring on the pocket, optional random rotation, virtual ``NOATOM`` nodes);
+   evaluation items only get the (design-only) mask, so validation never reveals
+   the ligand.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   MolecularDiffusion.data.integrations.lddm_data.EVAL_MASKING
+   MolecularDiffusion.data.integrations.lddm_data.TRAIN_MASKING
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.data.integrations.lddm_data.LDDMDataModule
+   MolecularDiffusion.data.integrations.lddm_data.LDDMDataset
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.data.integrations.lddm_data.lddm_collate
+   MolecularDiffusion.data.integrations.lddm_data.row_to_item
+
+
+Module Contents
+---------------
+
+.. py:class:: LDDMDataModule(root: str, train_file: str = 'lddm_smoke.db', val_file: str | None = None, test_file: str | None = None, batch_size: int = 4, num_workers: int = 0, limit: int | None = None, center: bool = True, masking: dict[str, float] | None = None, eval_masking: dict[str, float] | None = None, virtual_nodes: list[int] | None = (0, 10), apply_random_rotations: bool = False, atom_vocab: list[str] | None = None, task_type: str = 'diffusion_lddm', **kwargs: Any)
+
+   DataModule contract: ``load()`` + ``train_set``/``valid_set``/``test_set``.
+
+   # ponytail: one db, no split -- ``val_file``/``test_file`` default to the
+   # training db, as ``DiffSBDDDataModule``. Give each split its own db for a
+   # held-out validation loss.
+
+
+   .. py:method:: load() -> None
+
+
+   .. py:attribute:: apply_random_rotations
+      :value: False
+
+
+
+   .. py:attribute:: atom_vocab
+
+
+   .. py:attribute:: batch_size
+      :value: 4
+
+
+
+   .. py:attribute:: center
+      :value: True
+
+
+
+   .. py:attribute:: collate_fn
+
+
+   .. py:attribute:: eval_masking
+      :value: None
+
+
+
+   .. py:attribute:: kwargs
+
+
+   .. py:attribute:: limit
+      :value: None
+
+
+
+   .. py:attribute:: masking
+      :value: None
+
+
+
+   .. py:attribute:: num_workers
+      :value: 0
+
+
+
+   .. py:attribute:: root
+
+
+   .. py:attribute:: task_type
+      :value: 'diffusion_lddm'
+
+
+
+   .. py:attribute:: test_file
+      :value: 'lddm_smoke.db'
+
+
+
+   .. py:attribute:: test_set
+      :type:  LDDMDataset | None
+      :value: None
+
+
+
+   .. py:attribute:: train_file
+      :value: 'lddm_smoke.db'
+
+
+
+   .. py:attribute:: train_set
+      :type:  LDDMDataset | None
+      :value: None
+
+
+
+   .. py:attribute:: val_file
+      :value: 'lddm_smoke.db'
+
+
+
+   .. py:attribute:: valid_set
+      :type:  LDDMDataset | None
+      :value: None
+
+
+
+   .. py:attribute:: virtual_nodes
+      :value: (0, 10)
+
+
+
+.. py:class:: LDDMDataset(db_path: str, limit: int | None = None, stage: str = 'train', masking: dict[str, float] | None = None, virtual_nodes: tuple[int, int] | None = (0, 10), center: bool = True, apply_random_rotations: bool = False)
+
+   Bases: :py:obj:`torch.utils.data.Dataset`
+
+
+   One converted ASE db -> one complex per index.
+
+   ``stage="train"`` applies LDDM's training transforms on every access (so
+   each epoch sees fresh fragment masks and virtual nodes); any other stage
+   applies only the design-only mask. ``raw_item`` skips transforms.
+
+   # ponytail: rows are read eagerly into RAM. The PoseBusters eval db is
+   # 308 complexes; stream by row id in __getitem__ if a full CrossDocked
+   # split ever needs it.
+
+
+   .. py:method:: raw_item(idx: int) -> dict[str, dict[str, Any]]
+
+      A private copy of item ``idx``: no mask, no virtual nodes.
+
+
+
+   .. py:method:: raw_pocket(idx: int) -> dict[str, Any]
+
+
+   .. py:attribute:: center
+      :value: True
+
+
+
+   .. py:attribute:: db_path
+
+
+   .. py:attribute:: entries
+      :type:  list[dict]
+      :value: []
+
+
+
+   .. py:property:: lddm_stats
+      :type: dict[str, torch.Tensor]
+
+
+      Dataset statistics the model needs at construction (seam S2).
+
+      ``size_histogram``: counts over ``(n_ligand, n_pocket)``;
+      ``atom_type_histogram`` / ``bond_type_histogram``: class marginals
+      (bonds count every upper-triangular pair, ``NOBOND`` included).
+
+
+   .. py:attribute:: mask
+
+
+   .. py:attribute:: rotate
+      :value: False
+
+
+
+   .. py:attribute:: stage
+      :value: 'train'
+
+
+
+   .. py:attribute:: training
+
+
+   .. py:attribute:: virtual
+
+
+.. py:function:: lddm_collate(batch: list[dict]) -> dict[str, dict[str, Any]]
+
+   Concatenate complexes; emit LDDM's own (ligand, pocket) dict pair.
+
+
+.. py:function:: row_to_item(row: Any) -> dict[str, dict[str, Any]]
+
+   One ASE row -> ``{'ligand': ..., 'pocket': ...}`` (no transforms).
+
+
+.. py:data:: EVAL_MASKING
+
+.. py:data:: TRAIN_MASKING
+

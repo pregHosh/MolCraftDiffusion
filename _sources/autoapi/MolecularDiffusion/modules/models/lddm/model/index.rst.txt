@@ -1,0 +1,205 @@
+MolecularDiffusion.modules.models.lddm.model
+============================================
+
+.. py:module:: MolecularDiffusion.modules.models.lddm.model
+
+.. autoapi-nested-parse::
+
+   LDDM: latent-free ligand diffusion in a protein pocket (Igashov et al.,
+   LPDI-EPFL/lddm, b561661d), ported from ``lddm/model/lightning.py``.
+
+   Coordinates follow CoordICFM flow matching, atom and bond types follow
+   Markov bridges, all from one heterogeneous ligand-pocket GVP-GNN that sees the
+   pocket as ``CA+`` nodes. The network is trained with *masked modelling*: per
+   BRICS fragment, positions and/or types are revealed (``context``,
+   ``docking``) or hidden (``design``), so one set of weights does de novo
+   design, fragment growing/linking and docking. Virtual ``NOATOM`` nodes make
+   the molecule size learnable.
+
+   This module holds the maths (loss, size handling, sampling). Training
+   orchestration is the platform's; the Task wrapper is
+   ``modules/tasks/conditional/lddm.py``.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.lddm.model.DEFAULT_BACKBONE
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.lddm.model.LDDMModel
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.lddm.model.real_atoms
+
+
+Module Contents
+---------------
+
+.. py:class:: LDDMModel(*, dynamics_version: str = 'hetero_v1', backbone_params: dict[str, Any] | None = None, num_rbf_time: int | None = 16, edge_cutoff_ligand: float | None = None, edge_cutoff_pocket: float | None = 10.0, edge_cutoff_interaction: float | None = 10.0, cycle_counts: bool = True, reflection_equivariant: bool = False, num_rbf: int | None = 16, d_max: float | None = 15.0, self_conditioning: bool = True, enable_masked_modeling: bool = True, uncertainty_act: str = 'softplus', add_node_features_to_edges: bool = False, hide_uncertainty_sc: bool = True, predict_confidence: bool = True, uncertainty_is_variance: bool = False, n_steps: int = 5000, n_sampling_steps: int = 500, prior_h: str = 'marginal', prior_e: str = 'uniform', prior_scale_x: float = 1.0, sigma_x: float | None = None, noise_scale_x: float | None = None, sampler: str = 'ForwardEuler', discrete_loss: str = 'VLB', coord_loss_type: str | None = 'L1', lambda_x: float = 1.0, lambda_h: float = 0.1, lambda_e: float = 0.1, regularize_uncertainty: float | None = 10.0, loss_reduce: str = 'mean', virtual_nodes: tuple[int, int] | None = (0, 10), masking: dict[str, float] | None = None, max_n_lig: int = 107, max_n_pocket: int = 171)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Pocket-conditioned ligand generator. Defaults = ``lddm.ckpt``.
+
+
+   .. py:method:: compute_loss(ligand: dict, pocket: dict) -> tuple[torch.Tensor, dict[str, torch.Tensor]]
+
+      Sample ``t``, noise the ligand, predict, return ``(loss, info)``.
+
+
+
+   .. py:method:: init_ligand(num_nodes: torch.Tensor, pocket: MolecularDiffusion.data.integrations.lddm_data_utils.Residues) -> MolecularDiffusion.data.integrations.lddm_data_utils.Ligand
+
+      Sample ``z0`` (Gaussian at the pocket CoM, marginal/uniform types).
+
+
+
+   .. py:method:: parse_num_nodes(ligand: MolecularDiffusion.data.integrations.lddm_data_utils.Ligand, pocket: MolecularDiffusion.data.integrations.lddm_data_utils.Residues, spec: torch.Tensor | int | str | None, min_size: torch.Tensor, *, append_virtual: bool = True) -> torch.Tensor
+
+      Atoms per sample, virtual nodes included.
+
+      ``None``/``"histogram"`` draws from the pocket-conditioned size prior;
+      a tensor / int is taken as the number of *real* atoms;
+      ``"ground_truth"`` is the input ligand's size. ``append_virtual=False``
+      adds no virtual nodes (upstream docking: the ligand size is exact).
+
+
+
+   .. py:method:: resize_ligand(ligand: MolecularDiffusion.data.integrations.lddm_data_utils.Ligand, num_nodes: torch.Tensor) -> MolecularDiffusion.data.integrations.lddm_data_utils.Ligand
+      :staticmethod:
+
+
+      Crop each sample to its known atoms, then pad to ``num_nodes`` with
+      ``NOATOM`` nodes at the centre of mass (or crop if it is too big).
+
+
+
+   .. py:method:: sample(ligand: dict, pocket: dict, num_nodes: torch.Tensor | int | str | None = None, timesteps: int | None = None, *, append_virtual: bool = True) -> dict[str, Any]
+
+      Generate one ligand per (ligand, pocket) pair of the batch.
+
+      ``append_virtual=False`` is upstream's docking setting
+      (``scripts/sample.py`` sets ``model.virtual_nodes = None`` there).
+
+      Returns per-sample lists: ``x``, ``atom_types``, ``bonds``,
+      ``bond_types`` (virtual ``NOATOM`` nodes still present), ``rdmols``
+      (virtual nodes removed) and, with ``predict_confidence``,
+      ``sigma_x`` / ``entropy_h``.
+
+
+
+   .. py:attribute:: T
+      :value: 500
+
+
+
+   .. py:attribute:: atom_nf
+      :value: 14
+
+
+
+   .. py:attribute:: bond_nf
+      :value: 5
+
+
+
+   .. py:attribute:: coord_loss_type
+      :value: 'L1'
+
+
+
+   .. py:attribute:: discrete_loss
+      :value: 'VLB'
+
+
+
+   .. py:attribute:: loss_reduce
+      :value: 'mean'
+
+
+
+   .. py:attribute:: masking
+
+
+   .. py:attribute:: noise_scale_x
+      :value: None
+
+
+
+   .. py:attribute:: predict_confidence
+      :value: True
+
+
+
+   .. py:attribute:: prior_scale_x
+      :value: 1.0
+
+
+
+   .. py:attribute:: regularize_uncertainty
+      :value: 10.0
+
+
+
+   .. py:attribute:: residue_nf
+
+
+   .. py:attribute:: sampler_name
+      :value: 'ForwardEuler'
+
+
+
+   .. py:attribute:: sigma_x
+      :value: None
+
+
+
+   .. py:property:: size_distribution
+      :type: MolecularDiffusion.modules.models.diffsbdd.en_diffusion.DistributionNodes
+
+
+      Joint ``(n_ligand, n_pocket)`` prior; rebuilt if the buffer changed.
+
+
+   .. py:attribute:: train_step_size
+      :value: 0.0002
+
+
+
+   .. py:attribute:: train_steps
+      :value: 5000
+
+
+
+   .. py:attribute:: uncertainty_is_variance
+      :value: False
+
+
+
+   .. py:attribute:: virtual_nodes
+      :value: (0, 10)
+
+
+
+.. py:function:: real_atoms(atom_types: torch.Tensor) -> torch.Tensor
+
+   Boolean mask of the non-virtual atoms of one sample.
+
+
+.. py:data:: DEFAULT_BACKBONE
+

@@ -1,0 +1,157 @@
+MolecularDiffusion.modules.models.lddm.dynamics_v2
+==================================================
+
+.. py:module:: MolecularDiffusion.modules.models.lddm.dynamics_v2
+
+.. autoapi-nested-parse::
+
+   ``hetero_v2`` dynamics (``lddm_CDBB.ckpt``).
+
+   Ported from ``lddm/model/dynamics.py`` (``DynamicsHetero``), b561661d. It
+   differs from :mod:`.dynamics_v1` in how features reach the edges: bond and
+   no-bond embeddings are ``(s, V)`` pairs (``ligand_nobond_s``/``_v``), node
+   features are appended to the edges only when ``add_node_features_to_edges``,
+   and the self-conditioning input can hide the logits behind one-hot argmaxes
+   (``hide_uncertainty_sc``). The GNN itself is v1's.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.lddm.dynamics_v2.DynamicsHeteroV2
+
+
+Module Contents
+---------------
+
+.. py:class:: DynamicsHeteroV2(atom_nf: int, residue_nf: tuple[int, int], bond_nf: int, pocket_bond_nf: int, no_bond_idx: int = 0, *, num_rbf_time: int | None = 16, model_params: dict[str, Any], edge_cutoff_ligand: float | None = None, edge_cutoff_pocket: float | None = 10.0, edge_cutoff_interaction: float | None = 10.0, add_cycle_counts: bool = True, reflection_equiv: bool = False, d_max: float | None = None, num_rbf_dist: int | None = None, self_conditioning: bool = True, hide_uncertainty_sc: bool = False, predict_confidence: bool = True, enable_masked_modeling: bool = True, add_node_features_to_edges: bool = True, uncertainty_act: Any = torch.exp, augment_ligand_sc: bool = False, add_all_atom_diff: bool = False, add_spectral_feat: bool = False, **_unused: Any)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Ligand-pocket network of ``lddm_CDBB.ckpt``.
+
+
+   .. py:method:: cross_edge_features(x_l: torch.Tensor, x_p: torch.Tensor, edge_index: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]
+
+
+   .. py:method:: expand_bonds(bond_indices: torch.Tensor, bond_features: tuple) -> tuple[torch.Tensor, tuple]
+      :staticmethod:
+
+
+      One-directional bonds -> both directions (``[upper || lower]``).
+
+
+
+   .. py:method:: forward(x_atoms: torch.Tensor, h_atoms: torch.Tensor, mask_atoms: torch.Tensor, pocket: dict[str, torch.Tensor], t: torch.Tensor, bonds_ligand: tuple[torch.Tensor, torch.Tensor], sc_transform: Any = None, known_x: torch.Tensor | None = None, known_h: torch.Tensor | None = None, known_e: torch.Tensor | None = None) -> tuple[MolecularDiffusion.modules.models.lddm.dynamics_v1.Pred, dict]
+
+      Self-conditioning as in Chen & Hinton (arXiv:2208.04202).
+
+
+
+   .. py:method:: get_edges(x_l: torch.Tensor, h_l: tuple, mask_l: torch.Tensor, edges_l: torch.Tensor, feat_l: tuple, x_p: torch.Tensor, h_p: tuple, mask_p: torch.Tensor, v_p: torch.Tensor, edges_p: torch.Tensor, feat_p: tuple) -> tuple[dict, dict]
+
+
+   .. py:method:: ligand_edge_features(x: torch.Tensor, edge_index: torch.Tensor, batch_mask: torch.Tensor, edge_attr: tuple) -> tuple[torch.Tensor, torch.Tensor]
+
+
+   .. py:method:: make_sc_input(h_atoms: torch.Tensor, e_atoms: torch.Tensor, h_residues: torch.Tensor, e_residues: torch.Tensor, pred_ligand: MolecularDiffusion.modules.models.lddm.dynamics_v1.Pred | None = None) -> tuple
+
+      Concatenate the previous prediction (or zeros) onto the inputs.
+
+
+
+   .. py:method:: pocket_edge_features(x: torch.Tensor, edge_index: torch.Tensor, edge_attr: tuple) -> tuple[torch.Tensor, torch.Tensor]
+
+
+   .. py:attribute:: add_cycle_counts
+      :value: True
+
+
+
+   .. py:attribute:: add_node_features_to_edges
+      :value: True
+
+
+
+   .. py:attribute:: atom_out_dim
+
+
+   .. py:attribute:: bond_nf
+
+
+   .. py:attribute:: cutoffs
+
+
+   .. py:attribute:: edge_decoder
+
+
+   .. py:attribute:: edge_out_dim
+
+
+   .. py:attribute:: enable_masked_modeling
+      :value: True
+
+
+
+   .. py:attribute:: hide_uncertainty_sc
+      :value: False
+
+
+
+   .. py:attribute:: ligand_nobond_s
+
+
+   .. py:attribute:: ligand_nobond_v
+
+
+   .. py:attribute:: net
+
+
+   .. py:attribute:: no_bond_idx
+      :value: 0
+
+
+
+   .. py:attribute:: num_rbf
+      :value: None
+
+
+
+   .. py:attribute:: pocket_nobond_s
+
+
+   .. py:attribute:: pocket_nobond_v
+
+
+   .. py:attribute:: predict_confidence
+      :value: True
+
+
+
+   .. py:attribute:: reflection_equiv
+      :value: False
+
+
+
+   .. py:attribute:: residue_out_dim
+      :value: (0, 0)
+
+
+
+   .. py:attribute:: self_conditioning
+      :value: True
+
+
+
+   .. py:attribute:: time_dim
+      :value: 16
+
+
+
+   .. py:attribute:: uncertainty_act
+
+

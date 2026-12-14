@@ -1,0 +1,120 @@
+MolecularDiffusion.modules.models.lddm.markov_bridge
+====================================================
+
+.. py:module:: MolecularDiffusion.modules.models.lddm.markov_bridge
+
+.. autoapi-nested-parse::
+
+   Discrete Markov bridge for atom and bond types (``lddm/model/
+   markov_bridge.py``, b561661d).
+
+   ``Q_t = beta_t I + (1 - beta_t) 1 z1^T``: a state either stays or jumps to the
+   final class. The prior is uniform (bonds) or the dataset marginal (atoms).
+   With the linear schedule ``beta_bar_t = 1 - t`` and ``beta_t = (1 - t) /
+   (1 - t + h)``. The VLB loss is the per-step KL scaled by the number of
+   training steps ``T``.
+
+   ponytail: only the linear schedule is ported (both released checkpoints use
+   ``scheduler_h/e: None``).
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.lddm.markov_bridge.MarginalPriorMarkovBridge
+   MolecularDiffusion.modules.models.lddm.markov_bridge.UniformPriorMarkovBridge
+
+
+Module Contents
+---------------
+
+.. py:class:: MarginalPriorMarkovBridge(dim: int, prior_p: torch.Tensor, num_steps: int, loss_type: str = 'CE', scheduler_args: dict | None = None)
+
+   Bases: :py:obj:`UniformPriorMarkovBridge`
+
+
+   Markov bridge whose prior is the dataset class marginal.
+
+
+   .. py:method:: p_z0(batch_mask: torch.Tensor) -> torch.Tensor
+
+
+   .. py:attribute:: prior_p
+
+
+.. py:class:: UniformPriorMarkovBridge(dim: int, num_steps: int, loss_type: str = 'CE', scheduler_args: dict | None = None)
+
+   Markov bridge with a uniform prior over ``dim`` classes.
+
+
+   .. py:method:: beta(t: torch.Tensor, step_size: torch.Tensor) -> torch.Tensor
+      :staticmethod:
+
+
+
+   .. py:method:: beta_bar(t: torch.Tensor) -> torch.Tensor
+      :staticmethod:
+
+
+
+   .. py:method:: compute_loss(pred_logits: torch.Tensor, zs: torch.Tensor, z1: torch.Tensor, batch_mask: torch.Tensor, s: torch.Tensor, t: torch.Tensor, reduce: str = 'mean', known_mask: torch.Tensor | None = None, batch_size: int | None = None) -> torch.Tensor
+
+      Per-sample CE or (``T``-scaled) VLB loss.
+
+
+
+   .. py:method:: get_qt(t: torch.Tensor, s: torch.Tensor, z1: torch.Tensor, batch_mask: torch.Tensor) -> torch.Tensor
+
+      One-step transition matrix from ``s`` to ``t``.
+
+
+
+   .. py:method:: get_qt_bar(t: torch.Tensor, z1: torch.Tensor, batch_mask: torch.Tensor) -> torch.Tensor
+
+      Transition matrix from 0 to ``t``.
+
+
+
+   .. py:method:: p_z0(batch_mask: torch.Tensor) -> torch.Tensor
+
+
+   .. py:method:: p_zt_given_zs_and_z1(zs: torch.Tensor, z1: torch.Tensor, s: torch.Tensor, t: torch.Tensor, batch_mask: torch.Tensor) -> torch.Tensor
+
+      ``z1`` may be one-hot or class probabilities (marginalised).
+
+
+
+   .. py:method:: reduce_loss(loss: torch.Tensor, batch_mask: torch.Tensor, reduce: str, batch_size: int) -> torch.Tensor
+
+
+   .. py:method:: sample_categorical(p: torch.Tensor) -> torch.Tensor
+      :staticmethod:
+
+
+      One-hot samples from per-row probabilities ``p`` ``(n, dim)``.
+
+
+
+   .. py:method:: sample_z0(batch_mask: torch.Tensor) -> torch.Tensor
+
+
+   .. py:method:: sample_zt(z0: torch.Tensor, z1: torch.Tensor, t: torch.Tensor, batch_mask: torch.Tensor) -> torch.Tensor
+
+
+   .. py:method:: sample_zt_given_zs(zs: torch.Tensor, z1_logits: torch.Tensor, s: torch.Tensor, t: torch.Tensor, batch_mask: torch.Tensor) -> torch.Tensor
+
+
+   .. py:attribute:: T
+
+
+   .. py:attribute:: dim
+
+
+   .. py:attribute:: loss_type
+      :value: 'CE'
+
+
+

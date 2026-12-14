@@ -1,0 +1,266 @@
+MolecularDiffusion.modules.tasks.conditional.lddm
+=================================================
+
+.. py:module:: MolecularDiffusion.modules.tasks.conditional.lddm
+
+.. autoapi-nested-parse::
+
+   LDDM task: pocket-conditioned, mask-trained 3D ligand diffusion.
+
+   Ported from LPDI-EPFL/lddm @ b561661d (``lddm/model/lightning.py``). Three
+   objects, mirroring the platform's usual layout:
+
+   * :class:`LDDMTask` -- the duck-typed Task (docs/adding_new_models.md 2.1)
+     around :class:`~MolecularDiffusion.modules.models.lddm.LDDMModel`.
+   * :class:`LDDMTaskFactory` -- the ``_target_`` of
+     ``configs/tasks/diffusion_lddm.yaml`` (seams S1, S2 ``train_set``, S7
+     ``generation_time_keys``, S20 step count). Exported as
+     ``ModelTaskFactory`` so the platform's usual ``.ModelTaskFactory`` target
+     also resolves.
+   * :class:`LDDMPocketGenerator` -- a thin :class:`PocketGenerator` subclass
+     (seam S12): hooks only, **no ``run()``**. It also carries a *set* of
+     pockets (``pocket_count > 1``): ``_pocket`` returns the rows, ``_repeat``
+     hands out the next ``n`` of them as one mixed-pocket batch, so one launch
+     samples one ligand for each of up to 48 different targets without
+     reloading the checkpoint.
+
+   Deviations from the generic contract:
+
+   * ``sample()`` takes the collated ``(ligand, pocket)`` pair as
+     ``batch={"ligand":..., "pocket":...}``. Without a batch (the in-training
+     generative callback) it draws pockets from ``ref_pockets`` -- a few
+     training pockets stored on the task -- and designs de novo.
+   * Sampled coordinates come back in the input pocket's own frame.
+   * ``atom_vocab`` is the 10-element heavy-atom list. LDDM's 14 atom states
+     (``NH``, ``N+``, ``O-``, ``NOATOM``) are collapsed for the ``.xyz`` the base
+     loop writes; the full-fidelity molecule (explicit bonds, charges, explicit
+     H on ``NH``) is :attr:`LDDMTask.last_rdmols`, which the generator writes as
+     ``.sdf``.
+
+   Out of scope (integration plan): iterative ProgrammableGeneration /
+   SynthesizableGeneration wrappers, trajectory export, ``project_final``.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.tasks.conditional.lddm.FLOAT_TYPE
+   MolecularDiffusion.modules.tasks.conditional.lddm.INT_TYPE
+   MolecularDiffusion.modules.tasks.conditional.lddm.ModelTaskFactory
+   MolecularDiffusion.modules.tasks.conditional.lddm.logger
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.tasks.conditional.lddm.LDDMPocketGenerator
+   MolecularDiffusion.modules.tasks.conditional.lddm.LDDMTask
+   MolecularDiffusion.modules.tasks.conditional.lddm.LDDMTaskFactory
+
+
+Module Contents
+---------------
+
+.. py:class:: LDDMPocketGenerator(task: Any, pocket_db: str | None = None, pocket_index: int = 0, pocket_count: int = 1, num_generate: int = 20, batch_size: int = 4, num_steps: int | None = None, mol_size: list | None = None, mode: str = 'design', fixed_atom_indices: list | None = None, atoms_to_dock: list | None = None, sdf_output_path: str | None = None, output_path: str = 'generated_lddm', seed: int = 42, device: str | None = None, **kwargs: Any)
+
+   Bases: :py:obj:`MolecularDiffusion.modules.tasks.conditional.pocket_generator.PocketGenerator`
+
+
+   Sample ligands into one pocket, or one ligand into each of many.
+
+   Pockets come from rows ``[pocket_index, pocket_index + pocket_count)`` of
+   a converted ASE db (``docs/model_integrations/lddm/scripts/
+   convert_dataset.py``). ``pocket_count == 1`` is the ordinary single-pocket
+   run (the row is tiled ``batch_size`` times); ``pocket_count > 1`` needs
+   ``num_generate == pocket_count`` and gives one ligand per target, so a
+   whole benchmark slice is one launch with one checkpoint load.
+
+   ``mode`` (the regime LDDM was trained on):
+
+   * ``design`` -- nothing known. With ``fixed_atom_indices`` the listed
+     atoms of the row's stored ligand are kept (positions, types, bonds) and
+     grown/linked around (fragment-based design).
+   * ``dock`` -- atom types and bonds of the stored ligand are known, its
+     coordinates are not (``atoms_to_dock`` limits that to a subset, the rest
+     keep their stored coordinates).
+
+   Every sample also becomes ``<target>_<k>.sdf`` (RDKit mol, explicit bonds)
+   in ``sdf_output_path`` (default ``output_path``). A molecule RDKit cannot
+   write is listed in ``failed.txt`` there; it is never dropped through
+   ``_accept`` (the base loop's partial-generation branch is broken).
+
+
+   .. py:attribute:: atoms_to_dock
+      :value: []
+
+
+
+   .. py:attribute:: db_required_msg
+      :value: 'interference.pocket_db is required: LDDM is pocket-conditioned. Point it at a db from...
+
+
+
+   .. py:attribute:: fixed_atom_indices
+      :value: []
+
+
+
+   .. py:attribute:: mode
+      :value: 'design'
+
+
+
+   .. py:attribute:: pocket_count
+      :value: 1
+
+
+
+   .. py:attribute:: sdf_output_path
+      :value: 'generated_lddm'
+
+
+
+   .. py:attribute:: tag
+      :value: 'lddm'
+
+
+
+.. py:class:: LDDMTask(model: MolecularDiffusion.modules.models.lddm.model.LDDMModel, atom_vocab: list[str] | None = None, ref_pockets: list[dict[str, Any]] | None = None)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Task contract around :class:`LDDMModel`.
+
+
+   .. py:method:: evaluate(pred: torch.Tensor, target: torch.Tensor) -> dict[str, torch.Tensor]
+
+
+   .. py:method:: forward(batch: dict[str, dict[str, Any]]) -> tuple[torch.Tensor, dict[str, torch.Tensor]]
+
+
+   .. py:method:: predict_and_target(batch: dict[str, dict[str, Any]]) -> tuple[torch.Tensor, torch.Tensor]
+
+
+   .. py:method:: sample(batch_size: int | None = None, nodesxsample: torch.Tensor | None = None, num_steps: int | None = None, batch: dict[str, dict[str, Any]] | None = None, append_virtual: bool = True, **kwargs: Any) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]
+
+      One ligand per (ligand, pocket) pair of ``batch``.
+
+      ``nodesxsample`` is the number of *real* atoms per sample (``None``
+      => the pocket-conditioned size prior). Returns ``(one_hot, charges,
+      coords, node_mask)`` padded to ``(B, N, .)``, in the input pocket's
+      frame (``append_virtual=False``: no virtual nodes, docking); the RDKit
+      molecules (virtual atoms removed, bonds kept) are
+      left in :attr:`last_rdmols`.
+
+
+
+   .. py:attribute:: atom_vocab
+
+
+   .. py:property:: device
+      :type: torch.device
+
+
+
+   .. py:attribute:: last_rdmols
+      :type:  list[Any]
+      :value: []
+
+
+
+   .. py:attribute:: model
+
+
+   .. py:property:: n_node_dist
+      :type: dict[int, float]
+
+
+
+   .. py:property:: node_dist_model
+      :type: MolecularDiffusion.modules.tasks.conditional.diffsbdd.LigandPocketSizePrior
+
+
+
+   .. py:attribute:: prop_dist_model
+      :value: None
+
+
+
+   .. py:attribute:: ref_pockets
+      :value: []
+
+
+
+   .. py:attribute:: split
+      :value: 'train'
+
+
+
+.. py:class:: LDDMTaskFactory(task_type: str = 'diffusion_lddm', dynamics_version: str = 'hetero_v1', n_layers: int = 5, node_h_dim: collections.abc.Sequence[int] = (128, 32), edge_h_dim: collections.abc.Sequence[int] = (128, 32), dropout: float = 0.0, vector_gate: bool = True, num_rbf_time: int | None = 16, num_rbf: int | None = 16, d_max: float | None = 15.0, edge_cutoff_ligand: float | None = None, edge_cutoff_pocket: float | None = 10.0, edge_cutoff_interaction: float | None = 10.0, cycle_counts: bool = True, reflection_equivariant: bool = False, self_conditioning: bool = True, enable_masked_modeling: bool = True, predict_confidence: bool = True, uncertainty_act: str = 'softplus', uncertainty_is_variance: bool = False, add_node_features_to_edges: bool = False, hide_uncertainty_sc: bool = True, train_steps: int = 5000, diffusion_steps: int = 500, prior_h: str = 'marginal', prior_e: str = 'uniform', prior_scale_x: float = 1.0, sigma_x: float | None = None, sampler: str = 'ForwardEuler', sampling_noise: float | None = 5.0, step_spacing: str = 'linear', n_steps: int | None = None, sdf_output_path: str | None = None, discrete_loss: str = 'VLB', coord_loss_type: str | None = 'L1', lambda_x: float = 1.0, lambda_h: float = 0.1, lambda_e: float = 0.1, regularize_uncertainty: float | None = 10.0, virtual_nodes: collections.abc.Sequence[int] | None = (0, 10), masking: dict[str, float] | None = None, max_n_lig: int = 107, max_n_pocket: int = 171, n_ref_pockets: int = 8, atom_vocab: list[str] | None = None, train_set: Any = None, **kwargs: Any)
+
+   Hydra entry point for ``configs/tasks/diffusion_lddm.yaml``.
+
+   Defaults are the released ``lddm.ckpt`` (``hetero_v1``); ``lddm_CDBB.ckpt``
+   is ``dynamics_version: hetero_v2`` plus the v2 switches (see the config).
+   ``train_set`` is declared so ``cli/train.py``'s seam S2 injects it: its
+   ``lddm_stats`` (size / atom / bond histograms) fill the model's buffers,
+   which then ride the checkpoint, so generation rebuilds with
+   ``train_set=None``.
+
+
+   .. py:method:: build() -> LDDMTask
+
+
+   .. py:attribute:: atom_vocab
+
+
+   .. py:attribute:: condition_names
+      :type:  list[str]
+      :value: []
+
+
+
+   .. py:attribute:: generation_time_keys
+      :value: ('sampler', 'sampling_noise', 'n_steps', 'step_spacing', 'sdf_output_path')
+
+
+
+   .. py:attribute:: model_kwargs
+      :type:  dict[str, Any]
+
+
+   .. py:attribute:: n_ref_pockets
+      :value: 8
+
+
+
+   .. py:attribute:: task
+      :type:  LDDMTask | None
+      :value: None
+
+
+
+   .. py:attribute:: task_type
+      :value: 'diffusion_lddm'
+
+
+
+   .. py:attribute:: train_set
+      :value: None
+
+
+
+.. py:data:: FLOAT_TYPE
+
+.. py:data:: INT_TYPE
+
+.. py:data:: ModelTaskFactory
+
+.. py:data:: logger
+

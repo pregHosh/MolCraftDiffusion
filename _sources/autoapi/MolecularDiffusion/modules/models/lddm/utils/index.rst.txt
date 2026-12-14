@@ -1,0 +1,107 @@
+MolecularDiffusion.modules.models.lddm.utils
+============================================
+
+.. py:module:: MolecularDiffusion.modules.models.lddm.utils
+
+.. autoapi-nested-parse::
+
+   Small tensor helpers for the LDDM port (``lddm/utils.py``,
+   ``lddm/model/utils.py``, b561661d).
+
+   Scatter reductions come from ``torch_scatter`` like every other pocket model
+   in-tree. ``batch_to_list*`` live in ``data/integrations/lddm_data_utils.py``
+   (the dataset layer cannot import this package).
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.lddm.utils.RBFEmbedding
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.lddm.utils.bvm
+   MolecularDiffusion.modules.models.lddm.utils.create_scatter_output_tensor
+   MolecularDiffusion.modules.models.lddm.utils.cycle_counts
+   MolecularDiffusion.modules.models.lddm.utils.edge_lookup
+   MolecularDiffusion.modules.models.lddm.utils.num_nodes_to_batch_mask
+   MolecularDiffusion.modules.models.lddm.utils.rbf_expand
+
+
+Module Contents
+---------------
+
+.. py:class:: RBFEmbedding(d_min: float = 0.0, d_max: float = 20.0, d_count: int = 16)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Gaussian RBF expansion of a distance along a new last axis.
+
+
+   .. py:method:: forward(d: torch.Tensor) -> torch.Tensor
+
+
+   .. py:attribute:: d_count
+      :value: 16
+
+
+
+   .. py:attribute:: d_max
+      :value: 20.0
+
+
+
+   .. py:attribute:: d_min
+      :value: 0.0
+
+
+
+   .. py:attribute:: d_sigma
+      :value: 1.25
+
+
+
+.. py:function:: bvm(v: torch.Tensor, m: torch.Tensor) -> torch.Tensor
+
+   Batched vector-matrix product ``(b, n_in) x (b, n_in, n_out)``.
+
+
+.. py:function:: create_scatter_output_tensor(like: torch.Tensor, dim_size: int, dim: int = 0, fill_value: float = 0) -> torch.Tensor
+
+   Full tensor shaped like ``like`` with ``dim`` resized to ``dim_size``.
+
+
+.. py:function:: cycle_counts(adj: torch.Tensor) -> torch.Tensor
+
+   3-, 4-, 5-cycle counts per node (DiGress, with LDDM's x5 variant).
+
+
+.. py:function:: edge_lookup(keys_sorted: torch.Tensor, query: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]
+
+   Position of each ``query`` key in the sorted ``keys_sorted``.
+
+   Replaces upstream's dense ``(N, N, F)`` scratch tensors (``out[i, j] =
+   feat`` followed by a gather) with an exact ``searchsorted`` lookup: the
+   values assigned and read are identical, but memory is O(E) instead of
+   O(N^2 F). Returns ``(position, found)``; ``position`` is clamped where
+   ``found`` is false.
+
+
+.. py:function:: num_nodes_to_batch_mask(n_samples: int, num_nodes: torch.Tensor | int, device: torch.device) -> torch.Tensor
+
+   ``(sum(num_nodes),)`` sample index of every node.
+
+
+.. py:function:: rbf_expand(d: torch.Tensor, d_min: float, d_max: float, d_count: int | None) -> torch.Tensor
+
+   RBF expansion; ``d_count=None`` keeps the raw distance as one column.
+
+
