@@ -373,6 +373,7 @@
 <li class="toctree-l5"><a class="reference internal" href="autoapi/MolecularDiffusion/data/integrations/pharmacophore/index.html">MolecularDiffusion.data.integrations.pharmacophore</a></li>
 <li class="toctree-l5"><a class="reference internal" href="autoapi/MolecularDiffusion/data/integrations/pmdm_data/index.html">MolecularDiffusion.data.integrations.pmdm_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="autoapi/MolecularDiffusion/data/integrations/shepherd2/index.html">MolecularDiffusion.data.integrations.shepherd2</a></li>
+<li class="toctree-l5"><a class="reference internal" href="autoapi/MolecularDiffusion/data/integrations/tito_data/index.html">MolecularDiffusion.data.integrations.tito_data</a></li>
 </ul>
 </li>
 <li class="toctree-l4"><a class="reference internal" href="autoapi/MolecularDiffusion/data/lightning_data_module/index.html">MolecularDiffusion.data.lightning_data_module</a></li>
@@ -878,6 +879,10 @@ it moved from the structure you supplied.</p>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion_etflow</span></code></p></td>
 <td class="text-left"><p>Another second opinion alongside DiTMC, but this one <strong>comes with ready-made weights</strong> — one set for small molecules, one for drug-sized ones — so there is nothing to train first. It needs a <strong>single connected molecule</strong>: given a salt or anything in two pieces it returns a hugely exploded structure instead of stopping with an error, so split those off first.</p></td>
 </tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion_tito.yaml</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion_tito</span></code></p></td>
+<td class="text-left"><p>Supply a molecule with a 3D start structure and a time lag in ps to generate the structure that far ahead, or chain such steps into a trajectory, without running molecular dynamics. The released weights cover only acyclic QM9-size molecules in vacuum (lags up to 1 ns) and tetrapeptides in implicit water (up to 5 ns), and the output has not been checked against the published results.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -1253,6 +1258,16 @@ Equivariant Flow-Matching for Molecular Conformer Generation.</em> NeurIPS 2024.
 <a class="reference external" href="https://arxiv.org/abs/2410.22388">arXiv:2410.22388</a> — like <strong>DiTMC</strong> (above)
 it places an existing bond graph in 3D, but starts sampling from a prior
 built out of that graph rather than from plain noise.</p></li>
+<li><p><strong>TITO</strong> — Viguera Diez, Schreiner &amp; Olsson. <em>Transferable generative models
+bridge femtosecond to nanosecond time-step molecular dynamics.</em> Science
+Advances 12(15), 2026.
+<a class="reference external" href="https://doi.org/10.1126/sciadv.aed2333">doi:10.1126/sciadv.aed2333</a>
+(<a class="reference external" href="https://arxiv.org/abs/2510.07589">arXiv:2510.07589</a>) — a flow-matching
+model of the molecular-dynamics transition density: like <strong>DiTMC</strong> and
+<strong>ET-Flow</strong> (above) it takes an existing bond graph and generates only
+coordinates, but it also conditions on a 3D start structure and a time lag
+and returns the structure one lag later. Trained on Timewarp tetrapeptides
+and MDQM9-nc small molecules; MIT licensed.</p></li>
 <li><p><strong>OA-ReactDiff</strong> — Duan, Du, Jia &amp; Kulik. <em>Accurate transition state
 generation with an object-aware equivariant elementary reaction diffusion
 model.</em> Nature Computational Science 3, 1045–1055 (2023).

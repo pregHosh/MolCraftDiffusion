@@ -1,0 +1,169 @@
+MolecularDiffusion.modules.models.tito.graph
+============================================
+
+.. py:module:: MolecularDiffusion.modules.models.tito.graph
+
+.. autoapi-nested-parse::
+
+   Typed edges and spatial features of the TITO velocity network.
+
+   Ported from ``tito/models/graph.py`` and ``tito/models/utils.py`` (upstream
+   commit 75f0f91, MIT, see ``LICENSE``). Upstream passes a PyG ``Data`` through
+   ``nn.Sequential`` and mutates it; here the same stages pass a plain
+   ``dict[str, Tensor]`` (:data:`State`) and return a new one, so no stage edits
+   a tensor another stage still holds.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.tito.graph.BOND_CLASS_TO_RDKIT
+   MolecularDiffusion.modules.models.tito.graph.State
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.tito.graph.AddSpatialFeatures
+   MolecularDiffusion.modules.models.tito.graph.Condition
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.tito.graph.bond_edges
+   MolecularDiffusion.modules.models.tito.graph.fully_connected_edges
+   MolecularDiffusion.modules.models.tito.graph.typed_edges
+
+
+Module Contents
+---------------
+
+.. py:class:: AddSpatialFeatures
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Edge length and direction from the coordinates in ``x``.
+
+   The direction is ``r / (1 + |r|)``, not a unit vector
+   (``graph.py:239-241``): the released weights depend on it.
+
+
+   .. py:method:: forward(state: State) -> State
+
+      Add ``edge_dist`` (E,) and ``edge_dir`` (E, 3).
+
+
+
+.. py:class:: Condition
+
+   Bases: :py:obj:`NamedTuple`
+
+
+   The start frame and the fixed inputs of one batch of molecules.
+
+   .. attribute:: x
+
+      ``(N, 3)`` start-frame coordinates, in scaled units.
+
+   .. attribute:: node_type
+
+      ``(N,)`` atomic numbers.
+
+   .. attribute:: batch
+
+      ``(N,)`` graph index of each node; graphs are contiguous.
+
+   .. attribute:: bond_index
+
+      ``(2, E)`` bonds in both directions.
+
+   .. attribute:: bond_type
+
+      ``(E,)`` RDKit bond type of each directed bond.
+
+   .. attribute:: lag
+
+      ``(B,)`` time lag of each graph, in ps.
+
+   Initialize self.  See help(type(self)) for accurate signature.
+
+
+   .. py:attribute:: batch
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: bond_index
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: bond_type
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: lag
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: node_type
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: x
+      :type:  torch.Tensor
+
+
+.. py:function:: bond_edges(bond_index: torch.Tensor, bond_class: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]
+
+   Stored bonds to both directions, typed with RDKit codes.
+
+   :param bond_index: ``(2, E)`` upper-triangular bonds (the graph3d storage).
+   :param bond_class: ``(E,)`` platform bond class of each bond (1-4).
+
+   :returns: ``(2, 2E)`` directed bonds and their ``(2E,)`` RDKit bond types.
+             Upstream lists every bond in both directions with one type
+             (``tito/utils/utils.py:569-573``).
+
+
+.. py:function:: fully_connected_edges(batch: torch.Tensor) -> torch.Tensor
+
+   All ordered node pairs ``i != j`` inside each graph.
+
+   Source-major within each graph, the order upstream's ``meshgrid`` loop
+   gives (``graph.py:61-82``). ``batch`` must list each graph's nodes
+   contiguously, as a PyG ``Batch`` does.
+
+   :param batch: ``(N,)`` graph index of each node.
+
+   :returns: ``(2, E)`` source and destination node of every directed pair.
+
+
+.. py:function:: typed_edges(batch: torch.Tensor, bond_index: torch.Tensor, bond_type: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]
+
+   Fully connected edges, typed by the bond between the pair (if any).
+
+   Upstream concatenates through-space edges (type 0) with the bond edges
+   and coalesces with ``reduce="max"`` (``velocity.py:137-156``), so a bonded
+   pair carries its bond type and every other pair type 0.
+
+   :param batch: ``(N,)`` graph index of each node.
+   :param bond_index: ``(2, E)`` directed bonds (both directions present).
+   :param bond_type: ``(E,)`` RDKit bond type of each directed bond.
+
+   :returns: Sorted ``(2, E')`` edge index and its ``(E',)`` types.
+
+
+.. py:data:: BOND_CLASS_TO_RDKIT
+   :value: (0, 1, 2, 3, 12)
+
+
+.. py:data:: State
+

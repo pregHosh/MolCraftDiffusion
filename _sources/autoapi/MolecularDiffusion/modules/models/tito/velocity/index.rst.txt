@@ -1,0 +1,72 @@
+MolecularDiffusion.modules.models.tito.velocity
+===============================================
+
+.. py:module:: MolecularDiffusion.modules.models.tito.velocity
+
+.. autoapi-nested-parse::
+
+   The TITO velocity network.
+
+   Ported from ``tito/models/velocity.py`` (``PainnCondVelocity``, upstream
+   commit 75f0f91, MIT, see ``LICENSE``). Only the configuration the released
+   checkpoints use is ported: a fully connected graph (no radius cutoff), no
+   virtual node, no reduced features and no temperature input.
+
+   Two stacks share one edge list. ``embed`` reads the start frame and leaves
+   scalar node and edge features; ``score`` takes them, adds the ODE time and
+   the lag, starts from fresh random vector features and predicts the
+   correction to the noisy frame. Both stacks keep upstream's ``nn.Sequential``
+   indices, so the state-dict keys match upstream's.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.tito.velocity.PainnCondVelocity
+
+
+Module Contents
+---------------
+
+.. py:class:: PainnCondVelocity(n_features: int = 64, embedding_layers: int = 2, model_layers: int = 5, max_lag: float = 100.0, length_scale: float = 10.0)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Velocity of a noisy future frame, given the start frame and the lag.
+
+   :param n_features: channels of every feature.
+   :param embedding_layers: message-update pairs reading the start frame.
+   :param model_layers: message-update pairs predicting the velocity.
+   :param max_lag: lag in ps that maps to the lag encoder's lowest frequency
+                   (the largest lag the weights were trained on).
+   :param length_scale: edge-length scale of the start-frame stack. The
+                        velocity stack keeps :class:`Painn`'s own default, 10.0, as
+                        upstream does (``velocity.py:55-61`` never passes it on).
+
+
+   .. py:method:: forward(t: torch.Tensor, x_t: torch.Tensor, cond: MolecularDiffusion.modules.models.tito.graph.Condition, vec_noise: torch.Tensor | None = None) -> torch.Tensor
+
+      Predict the velocity of ``x_t`` at ODE time ``t``.
+
+      :param t: ``(B,)`` ODE time of each graph, in ``[0, 1]``.
+      :param x_t: ``(N, 3)`` noisy future frame, in scaled units.
+      :param cond: start frame, atoms, bonds and lag.
+      :param vec_noise: ``(N, n_features, 3)`` initial vector features of the
+                        velocity stack. ``None`` draws them from a standard normal on
+                        every call, as upstream does (``velocity.py:115``); pass a
+                        tensor to make the call deterministic.
+
+      :returns: ``(N, 3)`` velocity, centred per graph.
+
+
+
+   .. py:attribute:: embed
+
+
+   .. py:attribute:: score
+
+

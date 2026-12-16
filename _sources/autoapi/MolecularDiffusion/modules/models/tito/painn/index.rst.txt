@@ -1,0 +1,169 @@
+MolecularDiffusion.modules.models.tito.painn
+============================================
+
+.. py:module:: MolecularDiffusion.modules.models.tito.painn
+
+.. autoapi-nested-parse::
+
+   PaiNN-style layers of the TITO velocity network.
+
+   Ported from ``tito/models/painn.py`` (upstream commit 75f0f91, MIT, see
+   ``LICENSE``). Attribute names follow upstream (``phi``, ``w``, ``u``, ``v``,
+   ``V``, ``mlp``, ``linear``, ``layers``) so the released state dict maps by
+   prefix. Dead branches are not ported: ``skip``, ``n_reduced_features`` (both
+   off in the released checkpoints), the mean-aggregating ``Message`` class and
+   the ``Reducer``.
+
+   Details the weights depend on and that differ from textbook PaiNN: edge
+   directions are ``r / (1 + |r|)`` (:mod:`.graph`); the cross product uses the
+   vector features of the *destination* node; messages are summed, not
+   averaged; node and edge scalars are both updated.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.tito.painn.EquivariantLinear
+   MolecularDiffusion.modules.models.tito.painn.Painn
+   MolecularDiffusion.modules.models.tito.painn.Readout
+   MolecularDiffusion.modules.models.tito.painn.SE3Message
+   MolecularDiffusion.modules.models.tito.painn.Update
+
+
+Module Contents
+---------------
+
+.. py:class:: EquivariantLinear(n_features_in: int, n_features_out: int)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   A bias-free linear map over the channel axis of ``(N, C, 3)`` vectors.
+
+   :param n_features_in: input channels.
+   :param n_features_out: output channels.
+
+
+   .. py:method:: forward(x: torch.Tensor) -> torch.Tensor
+
+      Mix channels, leaving the three spatial components alone.
+
+
+
+   .. py:attribute:: linear
+
+
+.. py:class:: Painn(n_features: int = 128, n_features_out: int | None = None, n_layers: int = 5, length_scale: float = 10.0)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   ``n_layers`` of message and update, then a readout.
+
+   :param n_features: channels of every feature.
+   :param n_features_out: channels of the readout (default ``n_features``).
+   :param n_layers: number of message-update pairs.
+   :param length_scale: ``max_length`` of the edge-length encoder.
+
+
+   .. py:method:: forward(state: MolecularDiffusion.modules.models.tito.graph.State) -> MolecularDiffusion.modules.models.tito.graph.State
+
+      Run every layer in order.
+
+
+
+   .. py:attribute:: layers
+
+
+.. py:class:: Readout(n_features: int = 64, n_features_out: int = 1)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Project the features to ``n_features_out`` gated vector channels.
+
+   :param n_features: input channels.
+   :param n_features_out: output channels.
+
+
+   .. py:method:: forward(state: MolecularDiffusion.modules.models.tito.graph.State) -> MolecularDiffusion.modules.models.tito.graph.State
+
+      Replace both feature sets by their ``n_features_out`` readout.
+
+
+
+   .. py:attribute:: V
+
+
+   .. py:attribute:: mlp
+
+
+   .. py:attribute:: n_features_out
+      :value: 1
+
+
+
+.. py:class:: SE3Message(n_features: int = 64, length_scale: float = 10.0)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Edge messages to scalar and vector node features, and edge scalars.
+
+   :param n_features: channels of every feature.
+   :param length_scale: ``max_length`` of the edge-length encoder.
+
+
+   .. py:method:: forward(state: MolecularDiffusion.modules.models.tito.graph.State) -> MolecularDiffusion.modules.models.tito.graph.State
+
+      Send messages along every edge and sum them at the destination.
+
+
+
+   .. py:attribute:: n_features
+      :value: 64
+
+
+
+   .. py:attribute:: phi
+
+
+   .. py:attribute:: positional_encoder
+
+
+   .. py:attribute:: w
+
+
+.. py:class:: Update(n_features: int = 64)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Node update from the norms of the vector features and the scalars.
+
+   :param n_features: channels of every feature.
+
+
+   .. py:method:: forward(state: MolecularDiffusion.modules.models.tito.graph.State) -> MolecularDiffusion.modules.models.tito.graph.State
+
+      Add a gated vector update and a scalar update to every node.
+
+
+
+   .. py:attribute:: mlp
+
+
+   .. py:attribute:: n_features
+      :value: 64
+
+
+
+   .. py:attribute:: u
+
+
+   .. py:attribute:: v
+
+

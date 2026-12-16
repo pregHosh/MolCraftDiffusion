@@ -1,0 +1,176 @@
+MolecularDiffusion.modules.models.tito.embedding
+================================================
+
+.. py:module:: MolecularDiffusion.modules.models.tito.embedding
+
+.. autoapi-nested-parse::
+
+   Scalar encodings and feature embeddings of the TITO velocity network.
+
+   Ported from ``tito/models/embedding.py`` (upstream commit 75f0f91, MIT, see
+   ``LICENSE``). Upstream's ``device_tracker`` parameters (one scalar per
+   encoder, read only for ``.device``) are not ported; they carry no weights.
+   The sinusoidal encoder is upstream's own: ``cos`` and ``sin`` of
+   ``x / max_length * k * pi`` for ``k = 1 .. dim / 2``, interleaved. Other
+   platform embeddings use other frequencies and cannot load these weights.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.tito.embedding.N_EDGE_TYPES
+   MolecularDiffusion.modules.models.tito.embedding.N_NODE_TYPES
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.tito.embedding.AddEquivariantFeatures
+   MolecularDiffusion.modules.models.tito.embedding.CombineInvariantFeatures
+   MolecularDiffusion.modules.models.tito.embedding.EdgeEmbedding
+   MolecularDiffusion.modules.models.tito.embedding.MLP
+   MolecularDiffusion.modules.models.tito.embedding.NodeEmbedding
+   MolecularDiffusion.modules.models.tito.embedding.PositionalEmbedding
+   MolecularDiffusion.modules.models.tito.embedding.PositionalEncoder
+
+
+Module Contents
+---------------
+
+.. py:class:: AddEquivariantFeatures(n_features: int)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Zero vector features ``(N, n_features, 3)`` for every node.
+
+   :param n_features: number of vector channels.
+
+
+   .. py:method:: forward(state: MolecularDiffusion.modules.models.tito.graph.State) -> MolecularDiffusion.modules.models.tito.graph.State
+
+      Add ``equivariant_node_features`` as zeros like the coordinates.
+
+
+
+   .. py:attribute:: n_features
+
+
+.. py:class:: CombineInvariantFeatures(n_features_in: int, n_features_out: int)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   MLP over the concatenated invariant node features.
+
+   :param n_features_in: width of the concatenation.
+   :param n_features_out: output width.
+
+
+   .. py:method:: forward(state: MolecularDiffusion.modules.models.tito.graph.State) -> MolecularDiffusion.modules.models.tito.graph.State
+
+      Replace ``invariant_node_features`` by their MLP.
+
+
+
+   .. py:attribute:: mlp
+
+
+.. py:class:: EdgeEmbedding(n_features: int)
+
+   Bases: :py:obj:`_InvariantFeatures`
+
+
+   Learned embedding of the bond type of each edge.
+
+
+   .. py:attribute:: embedding
+
+
+.. py:class:: MLP(f_in: int, f_hidden: int, f_out: int)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Linear, LayerNorm, SiLU, twice, then a linear output layer.
+
+   :param f_in: input width.
+   :param f_hidden: width of both hidden layers.
+   :param f_out: output width.
+
+
+   .. py:method:: forward(x: torch.Tensor) -> torch.Tensor
+
+      Apply the network over the last dimension.
+
+
+
+   .. py:attribute:: mlp
+
+
+.. py:class:: NodeEmbedding(n_features: int)
+
+   Bases: :py:obj:`_InvariantFeatures`
+
+
+   Learned embedding of the atomic number of each node.
+
+
+   .. py:attribute:: embedding
+
+
+.. py:class:: PositionalEmbedding(feature_name: str, n_features: int, length: float)
+
+   Bases: :py:obj:`_InvariantFeatures`
+
+
+   Sinusoidal encoding of a per-node scalar (ODE time or lag).
+
+   :param feature_name: state key of the ``(N,)`` scalar.
+   :param n_features: encoding width.
+   :param length: ``max_length`` of the encoder.
+
+
+   .. py:attribute:: embedding
+
+
+.. py:class:: PositionalEncoder(dim: int, max_length: float)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Sinusoidal encoding of a scalar per row.
+
+   :param dim: encoding width (even).
+   :param max_length: the value that maps to the lowest frequency's half
+                      period (``x / max_length * pi``).
+
+
+   .. py:method:: forward(x: torch.Tensor) -> torch.Tensor
+
+      Encode ``(M,)`` scalars as ``(M, dim)``: cos1, sin1, cos2, ...
+
+
+
+   .. py:attribute:: dim
+
+
+   .. py:attribute:: max_length
+
+
+   .. py:attribute:: max_rank
+
+
+.. py:data:: N_EDGE_TYPES
+   :value: 13
+
+
+.. py:data:: N_NODE_TYPES
+   :value: 167
+
+
