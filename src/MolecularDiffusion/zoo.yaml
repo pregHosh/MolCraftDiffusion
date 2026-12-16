@@ -2751,6 +2751,92 @@ assets:
     upstream:
       repo: https://github.com/LPDI-EPFL/lddm
       script: docs/model_integrations/lddm/scripts/convert_dataset.py
+  tito/pretrained:
+    kind: checkpoint
+    host: models
+    rev: main
+    files:
+    - path: tito_mdqm9_pretrained.ckpt
+      sha256: 81d92e634b9b666cf94ad94ea729f11d03960a3ccb8e68b012eb82ba4bab187b
+      size: 3031200
+    - path: tito_timewarp_pretrained.ckpt
+      sha256: b28ed272e0addf8b4893285883f59e7b78dfae0584a22331d9494f4e421a90af
+      size: 3032050
+    license: MIT
+    redistribute: true
+    reason: 'Upstream code repo https://github.com/olsson-group/tito (commit 75f0f91be70ed95c0ee5009c938c2e5c5f340e3a)
+      is MIT: LICENSE file ''MIT License, Copyright (c) 2025 olsson-group'' (sha256 9f9e2b1595ab4d95076433d36186dfa784b3163acb4095055e775e03762e32f1)
+      and GitHub API repos/olsson-group/tito license.spdx_id MIT (key mit), checked 2026-12-15; the two
+      agree, and a search of every tracked text file in the repo finds no other licence, copyright or
+      restriction text. The weights are the two checkpoints committed in that repo (inference_files/timewarp.ckpt
+      and inference_files/mdqm9.ckpt, plain git blobs of the commit: git hash-object equals git ls-tree),
+      so the repo''s MIT covers them; neither the README nor any file states a separate weights licence.
+      They were trained on Timewarp 4AA-large (MIT: dataset card of Hugging Face microsoft/timewarp, license
+      mit, public and not gated; the GitHub repo microsoft/timewarp is MIT too, ''Copyright (c) Microsoft
+      Corporation.'') and MDQM9-nc (CC-BY-4.0, open access: Zenodo record 10579242 API metadata.license.id
+      cc-by-4.0, creators Viguera Diez and Olsson, who are also authors of the TITO paper); both corpora
+      are credited here and neither is bundled in this asset. MIT asks that the copyright notice travel
+      with the weights: each converted checkpoint carries ''MIT, Copyright (c) 2025 olsson-group'' in
+      its provenance entry, and the full licence text is in src/MolecularDiffusion/modules/models/tito/LICENSE.
+      Settled from evidence as license MIT, redistribute true, for private zoo hosting (pregH/molcraft-zoo).'
+    upstream:
+      repo: https://github.com/olsson-group/tito
+      commit: 75f0f91be70ed95c0ee5009c938c2e5c5f340e3a
+      download: git clone https://github.com/olsson-group/tito; git -C tito checkout 75f0f91be70ed95c0ee5009c938c2e5c5f340e3a;
+        inference_files/timewarp.ckpt (9,191,483 B, sha256 15c4248b8df70df0dd430737d54b95c7fb1945faa5c1668e7474c932629669d7)
+        and inference_files/mdqm9.ckpt (9,192,571 B, sha256 60b8db00ed8a375f9393af77d23a29342ae5b652da1706f9700cffd2f6259147)
+        are plain git blobs, not LFS
+      source: code repo https://github.com/olsson-group/tito (MIT); the weights are committed in its inference_files/
+        directory
+      script: 'python -P -B docs/model_integrations/tito/scripts/convert_checkpoint.py (driver: bash scripts/run_convert_checkpoint.sh;
+        the converter header carries the full re-fetch and the sha256 table)'
+      note: 'The two released TITO weight sets in MolCraft''s engine layout, one file each, with the sidecars
+        stored inside the file (task_type diffusion_tito; hyper_parameters.model_config: max_lag, coord_scale,
+        default_steps, atom_vocab). tito_timewarp_pretrained.ckpt: Timewarp 4AA-large tetrapeptides in
+        implicit water, max lag 5000 ps, 40 Euler steps, upstream epoch 3 / step 196,696, best val/loss
+        0.5912442. tito_mdqm9_pretrained.ckpt: MDQM9-nc acyclic QM9-size molecules in vacuum, max lag
+        1000 ps, 20 steps, upstream epoch 9 / step 407,998, best val/loss 2.2001793. Each file keeps 258
+        of upstream''s 270 tensors (735,554 weights): the 12 dropped are device_tracker scalars, each
+        exactly 1.0 and read only for a device, never as a value (proved at the call sites); the 258 live
+        tensors are bit-identical to upstream''s after reloading through cli/generate.py. Weights only:
+        optimiser and loop state are not carried. default_steps 40 and 20 come from the paper (Fig. 2,
+        Suppl. Table S3), not from the files. Fidelity: invariants-only, not compared with the authors''
+        code or the paper''s results (details in the tito model card summary). Viguera Diez, Schreiner
+        & Olsson, Sci. Adv. 12(15), 2026, arXiv:2510.07589.'
+  inputs/tito/start-frames:
+    kind: dataset
+    host: datasets
+    rev: main
+    files:
+    - path: topology.db
+      sha256: 7c4a47afe09c0c5fc6cfd73546417f97980c16767e35f4ef808671807d4b1431
+      size: 81920
+    license: MIT
+    redistribute: true
+    reason: 'Derived from the Timewarp 4AA-large train set (Hugging Face dataset microsoft/timewarp, revision
+      1ba1e6533bd9e7a0153b3ca28230f63ad49f9a5c; dataset card license mit and hub tag license:mit, public
+      and not gated, checked 2026-12-15 against the hub API; the GitHub repo microsoft/timewarp agrees:
+      API license.spdx_id MIT, LICENSE ''MIT License, Copyright (c) Microsoft Corporation.''): frame 0
+      of three tetrapeptides (GADG, DGGS, GGHG) as a graph3d db; credit the Timewarp authors. Only this
+      file is registered: the three trajectory
+      arrays (traj_*.npy) and the smoke manifest of the task directory are never registered. Settled from
+      evidence as license MIT, redistribute true, for private zoo hosting (pregH/molcraft-zoo).'
+    upstream:
+      repo: https://huggingface.co/datasets/microsoft/timewarp
+      commit: 1ba1e6533bd9e7a0153b3ca28230f63ad49f9a5c
+      download: plain curl of 4AA-large/train/{GADG,DGGS,GGHG}-traj-state0.pdb and -traj-arrays.npz from
+        https://huggingface.co/datasets/microsoft/timewarp/resolve/1ba1e6533bd9e7a0153b3ca28230f63ad49f9a5c/
+        (202,170,555 B for the six files; the converter header has the recipe and the hub hashes)
+      source: Timewarp 4AA-large/train, peptides GADG, DGGS, GGHG; frame 0 only
+      script: python -I -B docs/model_integrations/tito/scripts/convert_dataset.py --raw raw_download/timewarp
+        --out data/tito_smoke (driver scripts/run_convert_dataset.sh); only topology.db of its output
+        is registered
+      note: 'Frame 0 (Angstrom) of three Timewarp 4AA-large train tetrapeptides as graph3d rows written
+        by the platform''s own write_graph3d_db: GADG (39 atoms), DGGS (40) and GGHG (41), RDKit bonds
+        (GGHG has 5 aromatic), raw signed formal charges as RDKit perceives them (one N +1 per peptide),
+        extras traj_id and dt_ps (5.0 ps spacing of the full trajectories, which are not registered).
+        They are training peptides of the Timewarp weights, so they serve as example start structures,
+        not as a transfer test.'
 models:
   apo2mol:
     family: pocket-conditioned-diffusion
@@ -3610,4 +3696,60 @@ models:
     - tasks: diffusion_lddm
       interference:
       - gen_lddm_pocket
+      evidence: shipped
+  tito:
+    family: tito
+    task_type: diffusion_tito
+    tags:
+    - generative-md
+    - dynamics
+    - flow-matching
+    - transition-density
+    - graph3d
+    - mdqm9
+    - timewarp
+    - peptide
+    variants:
+      default:
+        checkpoint: tito/pretrained
+        data: inputs/tito/start-frames
+        configs:
+        - tito_generate.yaml
+    summary: 'TITO (Viguera Diez, Schreiner & Olsson, Sci. Adv. 12(15), 2026, arXiv:2510.07589) generates
+      the 3D structure of a molecule one time lag after a given structure, by conditional flow matching
+      of the molecular-dynamics transition density, without running molecular dynamics. The conditioning
+      is the input molecule (atoms, bond orders, one 3D start structure) and a lag in ps; atoms and bonds
+      are inputs and only coordinates are generated, so there is no atom count to choose. Chained steps
+      (`rollout: true`) give a trajectory. `tito/pretrained` holds both released weight sets with their
+      sidecars (max lag, coordinate scale, default Euler steps) stored in each file: `tito_timewarp_pretrained.ckpt`
+      (tetrapeptides in implicit water, lags up to 5000 ps, 40 steps; the default of `examples/tito_generate.yaml`)
+      and `tito_mdqm9_pretrained.ckpt` (acyclic QM9-size molecules in vacuum, lags up to 1000 ps, 20 steps;
+      select it with `chkpt_directory=${asset:tito/pretrained/tito_mdqm9_pretrained.ckpt}`, keep the lag
+      at or below 1000 and supply your own start structures, since the registered inputs are peptides).
+      Runs through the conformer mode (`interference=gen_conformer`): `interference.sampler_kwargs.lag_ps`
+      has no default and a value outside (0, max lag] stops the run; output is conformer_*.xyz and conformers.sdf
+      per input molecule, with `rmsd` the displacement from the start structure and no time column; with
+      `rollout: true`, `batch_size` is the chain length. `inputs/tito/start-frames` holds frame 0 of three
+      Timewarp tetrapeptides (GADG, DGGS, GGHG; training peptides of the Timewarp weights) as example
+      start structures. Give it a structure that looks like a real conformer: a SMILES input gets an RDKit-embedded
+      guess. Anything outside the two training domains is untested here, and the paper''s short MD refinement
+      and its TICA, VAMP-2 and implied-timescale analyses are not ported. Fidelity: invariants-only. The
+      port''s own correctness tests pass (equivariance and symmetry invariants, exact-toy sampler convergence,
+      one-batch overfit; 29 passed, 1 skipped for lack of a parent model) and the converted weights reload
+      bit-identically, but agreement with the authors'' code was not checked (upstream parity skipped,
+      declined at the plan gate) and no paper result was reproduced (no campaign, tier none, so paper-reproduced
+      does not hold). Smoke-scale checks on the released weights (48 samples per cell, three Timewarp
+      training peptides, a best case and not a transfer claim): the median bond-length and bond-angle
+      deviations stay below three times the 97.5th percentile of real MD pairs and R/S stereochemistry
+      is kept in 12 of 12 cells (gross intactness only, a few-percent distortion is not resolved); the
+      median displacement from the start structure lies inside the real-MD band, widened by 25%, in 12
+      of 12 cells at lags 5 to 5000 ps, but the lag-shift arm of that check had no power (void); on the
+      MDQM9 weights (one README molecule) the displacement rose with lag (0.258, 0.570, 1.067, 1.061 A
+      at 1, 10, 100, 1000 ps) and failed the strict non-decreasing clause by 0.6%, a plateau dip that
+      a post-hoc bootstrap cannot tell from zero and that cannot be assigned to the port or to the checkpoint
+      without upstream numbers.'
+    compatible:
+    - tasks: diffusion_tito
+      interference:
+      - gen_conformer
       evidence: shipped

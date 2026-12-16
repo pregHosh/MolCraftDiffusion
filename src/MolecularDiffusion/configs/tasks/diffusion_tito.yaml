@@ -1,0 +1,36 @@
+# TITO -- the structure of a molecule one time step ahead of a molecular
+# dynamics frame (arXiv:2510.07589; github.com/olsson-group/tito @ 75f0f91).
+#
+# Give it a molecule with a 3D start structure and a lag in ps; it samples
+# the structure that far ahead, or chains such steps. Atoms and bonds are
+# inputs, only coordinates are generated. Generation goes through the
+# conformer mode (interference: gen_conformer, set
+# interference.sampler_kwargs.lag_ps); task.sample() only serves the
+# training-time analysis.
+#
+# The values below are the released Timewarp (tetrapeptide, implicit water)
+# recipe. The released MDQM9 weights (small molecules, vacuum) use
+# max_lag 1000, coord_scale 2.0754094 and default_steps 20. A converted
+# checkpoint carries its own values in hyper_parameters.model_config.
+#   max_lag       largest lag in ps the weights were trained on (a larger
+#                 request is refused)
+#   coord_scale   Angstrom per network length unit; coordinates are divided
+#                 by it inside the task and samples multiplied back
+#   default_steps Euler steps when interference.sampler_kwargs.num_steps is
+#                 not set (the paper uses 40 for Timewarp, 20 for MDQM9)
+_target_: MolecularDiffusion.modules.tasks.flow.tito.ModelTaskFactory
+
+task_type: diffusion_tito
+
+# Architecture (ckpt score.config, both released weights).
+n_features: 64
+embedding_layers: 2     # message layers reading the start frame
+model_layers: 5         # message layers predicting the velocity
+length_scale: 10.0
+
+max_lag: 5000.0
+coord_scale: 2.77
+default_steps: 40
+
+# Start frames kept from the training set for the training-time analysis.
+sample_pool_limit: 2000

@@ -1,0 +1,22 @@
+# Frame pairs of molecular dynamics trajectories, for TITO.
+#
+# `root` holds topology.db (a graph3d ASE db, one row per trajectory, with the
+# extras traj_id and dt_ps and a train / val / test split) and one
+# traj_<traj_id:06d>.npy per row: float32 (frames, atoms, 3), Angstrom. The
+# layout is specified in the docstring of data/integrations/tito_data.py; the
+# converter that writes it from the Timewarp release is not shipped.
+#
+# Bonds are conditioning here, so kekulize stays off: the released weights
+# read RDKit-perceived aromatic bonds.
+_target_: MolecularDiffusion.data.integrations.tito_data.TitoDataModule
+
+root: data/tito
+atom_vocab: [H, C, N, O, F, S]
+batch_size: 32            # Timewarp; the MDQM9 recipe uses 750
+num_workers: 0
+# One source for the lag range: the task's own max_lag.
+max_lag_ps: ${tasks.max_lag}
+# null keeps every start frame; a number keeps that many per trajectory.
+starts_per_trajectory: null
+
+data_type: graph3d

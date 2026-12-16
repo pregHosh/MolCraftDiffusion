@@ -1,0 +1,76 @@
+# TITO: the structure of a molecule one time lag after a given structure, from
+# the converted released Timewarp weights (Viguera Diez, Schreiner, Olsson,
+# Sci. Adv. 12(15), 2026, arXiv:2510.07589; github.com/olsson-group/tito
+# @ 75f0f91, MIT, see src/MolecularDiffusion/modules/models/tito/LICENSE).
+#
+# CHECKPOINT: zoo asset tito/pretrained, file tito_timewarp_pretrained.ckpt
+# (the file chkpt_directory names below). For small molecules in vacuum use
+# tito_mdqm9_pretrained.ckpt from the same asset: point chkpt_directory at
+# that file and keep lag_ps at or below 1000. The two files are upstream's
+# released inference_files/timewarp.ckpt (9,191,483 bytes, sha256
+# 15c4248b8df70df0dd430737d54b95c7fb1945faa5c1668e7474c932629669d7 in the
+# repository at commit 75f0f91) and inference_files/mdqm9.ckpt, in MolCraft's
+# layout. The run input is zoo asset inputs/tito/start-frames, file
+# topology.db: frame 0 of GADG, DGGS and GGHG. Fetch once, then generate:
+#
+#   MolCraftDiff zoo config tito_generate.yaml .
+#   MolCraftDiff zoo fetch --config tito_generate.yaml
+#   MolCraftDiff generate tito_generate.yaml
+#
+# WHAT THE MODEL CONDITIONS ON. The molecule you give it: atoms, bond orders
+# and a 3D structure (the "start frame"), plus the lag in ps. It returns the
+# structure `lag_ps` later; atoms and bonds are not generated. Give it a
+# structure that looks like a real conformer of the molecule: a SMILES or
+# .smi input gets an ETKDG conformer first, which is a guess, not a point of
+# an equilibrium simulation. Elements H, C, N, O, F, S (the one-hot order of
+# `atom_vocab`); the Timewarp weights saw tetrapeptides in implicit water.
+#
+# `sample_input` below is frame 0 of the three smoke peptides (GADG, DGGS,
+# GGHG). Replace it with your own .sdf, .smi or graph3d .db.
+#
+# KNOWN LIMITATIONS BAKED INTO THESE DEFAULTS
+#   1. lag_ps has no default: a lag is a physical choice. It must lie in
+#      (0, 5000] for these weights (the largest lag trained on); anything
+#      else stops the run with the key's name. 250 ps is only an example.
+#   2. 40 Euler steps (the Timewarp value of the paper); override with
+#      sampler_kwargs.num_steps (or a root diffusion_steps). The released
+#      weights were not trained for other grids, only used with them.
+#   3. batch_size and conformers_per_molecule are pinned. With rollout false
+#      they give 8 independent samples of the same lag, a pure memory knob.
+#      With `rollout: true` batch_size is the chain length: each call returns
+#      `batch_size` consecutive frames of ONE chain, frame k sitting
+#      (k + 1) x lag_ps after the start, and conformers_per_molecule must be
+#      a multiple of batch_size (a remainder gives a shorter last chain). In
+#      conformers.csv, chain = conformer_index // batch_size and frame
+#      k = conformer_index % batch_size.
+#   4. Output is the conformer mode's: conformer_*.xyz and conformers.sdf per
+#      molecule, no time column and no trajectory file. The `rmsd` column is
+#      the displacement from the start frame.
+#   5. base_std (the std of the starting noise, 1.0) is the paper's default;
+#      longer peptides than tetrapeptides need it raised
+#      (sampler_kwargs.base_std).
+#   6. The tasks: block is overruled by the checkpoint's stored values
+#      (max_lag, coord_scale, default_steps); a mismatch only prints a
+#      warning.
+
+defaults:
+  - tasks: diffusion_tito
+  - interference: gen_conformer
+  - _self_
+
+name: tito_generate
+chkpt_directory: ${asset:tito/pretrained/tito_timewarp_pretrained.ckpt}
+atom_vocab: [H, C, N, O, F, S]
+seed: 86
+
+interference:
+  # frame 0 of three tetrapeptides; CHANGE ME to your own molecules
+  sample_input: ${asset:inputs/tito/start-frames/topology.db}
+  conformers_per_molecule: 8   # a multiple of batch_size (see 3)
+  batch_size: 8
+  sampler_kwargs:
+    lag_ps: 250.0              # REQUIRED, 0 < lag_ps <= 5000
+    rollout: false
+    # num_steps: 40
+    # base_std: 1.0
+  output_path: generated_tito

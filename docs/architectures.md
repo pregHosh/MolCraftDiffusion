@@ -146,6 +146,7 @@ it moved from the structure you supplied.
 | `diffusion_loqi.yaml` | `diffusion_loqi` | The same model trained a different way. Slightly rougher structures than the above and fixed to one sampling setting, so prefer the flow version unless you specifically want this checkpoint. |
 | `diffusion_ditmc.yaml` | `diffusion_ditmc` | A transformer alternative to the two above, worth a second opinion on floppy molecules. Give it a molecule and it returns 3D poses of exactly that molecule. Nothing ready-made comes with it, so you must train it first — on a multi-conformer set — and start with LoQi if you cannot. |
 | `diffusion_etflow.yaml` | `diffusion_etflow` | Another second opinion alongside DiTMC, but this one **comes with ready-made weights** — one set for small molecules, one for drug-sized ones — so there is nothing to train first. It needs a **single connected molecule**: given a salt or anything in two pieces it returns a hugely exploded structure instead of stopping with an error, so split those off first. |
+| `diffusion_tito.yaml` | `diffusion_tito` | Supply a molecule with a 3D start structure and a time lag in ps to generate the structure that far ahead, or chain such steps into a trajectory, without running molecular dynamics. The released weights cover only acyclic QM9-size molecules in vacuum (lags up to 1 ns) and tetrapeptides in implicit water (up to 5 ns), and the output has not been checked against the published results. |
 
 ## 5. Structure elucidation
 
@@ -412,6 +413,16 @@ Backbones and objectives integrated here are based on the following work.
   [arXiv:2410.22388](https://arxiv.org/abs/2410.22388) — like **DiTMC** (above)
   it places an existing bond graph in 3D, but starts sampling from a prior
   built out of that graph rather than from plain noise.
+- **TITO** — Viguera Diez, Schreiner & Olsson. *Transferable generative models
+  bridge femtosecond to nanosecond time-step molecular dynamics.* Science
+  Advances 12(15), 2026.
+  [doi:10.1126/sciadv.aed2333](https://doi.org/10.1126/sciadv.aed2333)
+  ([arXiv:2510.07589](https://arxiv.org/abs/2510.07589)) — a flow-matching
+  model of the molecular-dynamics transition density: like **DiTMC** and
+  **ET-Flow** (above) it takes an existing bond graph and generates only
+  coordinates, but it also conditions on a 3D start structure and a time lag
+  and returns the structure one lag later. Trained on Timewarp tetrapeptides
+  and MDQM9-nc small molecules; MIT licensed.
 - **OA-ReactDiff** — Duan, Du, Jia & Kulik. *Accurate transition state
   generation with an object-aware equivariant elementary reaction diffusion
   model.* Nature Computational Science 3, 1045–1055 (2023).
