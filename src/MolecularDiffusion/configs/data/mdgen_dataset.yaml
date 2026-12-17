@@ -1,0 +1,25 @@
+# Windows of molecular dynamics trajectories of peptides, for MDGen.
+#
+# `root` holds one float32 (frames, residues, 14, 3) array per trajectory in
+# Angstrom, <name><suffix>.npy (ATLAS: <name>_R1 .. _R3), and the split csvs
+# have the columns name,seqres. Upstream's prep_sims.py writes this layout;
+# The xtc files of the tetrapeptide corpus need converting to this layout first.
+# The task keys num_frames, crop and
+# frame_interval are the single source of the window shape.
+_target_: MolecularDiffusion.data.integrations.mdgen_data.MDGenDataModule
+
+root: data/mdgen/4AA_data
+train_split: data/mdgen/splits/4AA_train.csv
+val_split: null           # null validates on the training split (smoke only)
+test_split: null
+suffix: ""                # _i100 for the 10 ps arrays of the paper
+num_frames: ${tasks.num_frames}
+crop: ${tasks.crop}
+frame_interval: ${tasks.frame_interval}
+atlas: false              # true: three replicates per protein, crop and pad
+val_repeat: 1
+atom_vocab: [C, N, O, S]
+batch_size: 8             # 32 for design, 1 for ATLAS
+num_workers: 0
+
+data_type: pointcloud

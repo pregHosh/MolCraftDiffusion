@@ -1,0 +1,86 @@
+MDGen, ported into MolecularDiffusion.modules.models.mdgen
+
+  Upstream: https://github.com/bjing2016/mdgen
+  Commit:   81482a403b91c5a8437046da1d8d321ba97089cc
+  Paper:    Bowen Jing, Hannes Stärk, Tommi Jaakkola, Bonnie Berger,
+            "Generative Modeling of Molecular Dynamics Trajectories",
+            NeurIPS 2024, arXiv:2409.17808
+
+This folder mixes four licences. Each file states which parts it carries.
+Two of the ported files sit in the data layer, because the dataset uses them
+and a data module may not import ``modules``: data/integrations/
+mdgen_rigid.py and mdgen_residues.py.
+
+1. MDGen (MIT licence). Everything adapted from the upstream repository:
+   model.py, tokens.py, transport.py, dirichlet.py, and the tables and
+   loops in data/integrations/mdgen_residues.py and mdgen_data.py.
+
+   MIT License
+
+   Copyright (c) 2024 Bowen Jing, Hannes Stärk, Tommi Jaakkola, Bonnie Berger
+
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the
+   "Software"), to deal in the Software without restriction, including
+   without limitation the rights to use, copy, modify, merge, publish,
+   distribute, sublicense, and/or sell copies of the Software, and to permit
+   persons to whom the Software is furnished to do so, subject to the
+   following conditions:
+
+   The above copyright notice and this permission notice shall be included
+   in all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN
+   NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+   DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+   OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+   USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+2. OpenFold / AlphaFold 2 code that upstream vendors (Apache License 2.0).
+   Files: data/integrations/mdgen_rigid.py (from rigid_utils.py), ipa.py
+   (from ipa.py and primitives.py), data/integrations/mdgen_residues.py
+   (from residue_constants.py, geometry.py and tensor_utils.py).
+
+   Copyright 2021 AlQuraishi Laboratory
+   Copyright 2021 DeepMind Technologies Limited
+
+   Licensed under the Apache License, Version 2.0 (the "License"); you may
+   not use these files except in compliance with the License. You may obtain
+   a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+   WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+   License for the specific language governing permissions and limitations
+   under the License.
+
+   This folder deliberately does not reuse
+   MolecularDiffusion/modules/models/motiflow/{rigid_utils,ipa}.py: those
+   copies are covered by CC BY-NC 4.0 (see the NOTICE next to them). The
+   files here are ported from the Apache-2.0 originals.
+
+3. Meta Platforms code that upstream vendors (MIT licence). File:
+   attention.py (from mha.py, a trimmed fairseq-style multi-head attention
+   with a bias key, and layers.py).
+
+   Copyright (c) Meta Platforms, Inc. and affiliates.
+   This source code is licensed under the MIT license (text above).
+
+4. SiT and torchdiffeq. File: transport.py. The trigonometric path, its
+   time convention and the velocity loss follow SiT
+   (https://github.com/willisma/SiT; the upstream MDGen files carry only that
+   URL as header, and SiT's own LICENSE file applies, to be confirmed by the
+   model-zoo licence audit). The adaptive Dormand-Prince 5(4) integrator is
+   written here from the published tableau and the textbook step-size
+   controller; no torchdiffeq code is copied and torchdiffeq is not a
+   dependency.
+
+The residue-type order, the rotary embedding and the time embedder are
+platform code (see the module docstrings); fair-esm (MIT) defines the
+rotary convention the released weights use, and
+modules/models/mdgen/rope.py (adapted from torchtune, BSD-3-Clause) supplies the
+layout this port runs (the converter permutes the weights, see model.py).

@@ -2837,6 +2837,157 @@ assets:
         extras traj_id and dt_ps (5.0 ps spacing of the full trajectories, which are not registered).
         They are training peptides of the Timewarp weights, so they serve as example start structures,
         not as a transfer test.'
+  mdgen/pretrained:
+    kind: checkpoint
+    host: models
+    rev: main
+    files:
+    - path: mdgen_inpainting_pretrained.ckpt
+      sha256: 991490f74f908ae9bc16f0765e800d2fdafac71505317e99417d2429ce6054a1
+      size: 138650703
+    - path: mdgen_interpolation_pretrained.ckpt
+      sha256: 722baa4265724b7abb1419a896103d694c07b12136897d8617f78f7851d1742c
+      size: 136782334
+    - path: mdgen_pretrained.ckpt
+      sha256: 9e8f63b7c52d1c305fb805219d39c0a0b8d7be28f6e8e7aa9c811ada76d0ccf7
+      size: 136719938
+    - path: mdgen_upsampling_pretrained.ckpt
+      sha256: 6f51f30d0f70237d716fb59e68a142477aa369e451955f5f0faa4747d025b982
+      size: 136723236
+    license: MIT
+    redistribute: true
+    reason: 'Upstream code repo https://github.com/bjing2016/mdgen (commit 81482a403b91c5a8437046da1d8d321ba97089cc)
+      is MIT: LICENSE file ''MIT License, Copyright (c) 2024 Bowen Jing, Hannes Staerk,
+      Tommi Jaakkola, Bonnie Berger'' (1,113 B, sha256 fae83340e75c7f65785b25591ade3d7fa0f0980abe8bf357366b7ef3afaa7899)
+      and GitHub API repos/bjing2016/mdgen license.spdx_id MIT (key mit), both checked
+      2026-12-16; the two agree. The weights are the authors'' release https://huggingface.co/bjing-mit/mdgen
+      @ a92efe5b2f36f8c51a501e5a4344af8845782a8c: model card front matter ''license:
+      mit'' (24 B, git blob sha1 7be5fc7f47d5db027d120b8024982df93db95b74) and hub API
+      cardData {license: mit}, public and not gated, checked 2026-12-16. These four
+      files were trained on the authors'' tetrapeptide simulations (https://huggingface.co/datasets/bjing-mit/tetrapeptide-sims,
+      card license mit, public and not gated). Third-party code in the upstream tree
+      (OpenFold, Apache-2.0; Meta files, MIT; torchdiffeq, MIT; the ESM rotary embedding
+      from fair-esm, MIT) concerns the code, not the weights; the port''s notices are
+      in src/MolecularDiffusion/modules/models/mdgen/LICENSE. MIT asks that the copyright
+      notice travel with the weights: each converted checkpoint carries ''MIT (HF card
+      + upstream LICENSE)'' with the upstream commit and Hugging Face revision in its
+      provenance entry, and the full text is in that LICENSE file. Settled from evidence
+      as license MIT, redistribute true, for private zoo hosting (pregH/molcraft-zoo).'
+    upstream:
+      repo: https://github.com/bjing2016/mdgen
+      commit: 81482a403b91c5a8437046da1d8d321ba97089cc
+      download: 'plain curl, one shot per file and never resumed: forward_sim.ckpt (136,727,652
+        B, sha256 c45344d0ed665e021a395ca787352923f71f95358d9f276b524cd20db5dbef54);
+        interpolation.ckpt (136,764,836 B, sha256 10fd417dd9757ed5be8e998b97bff2c548deb8df0abfe52fb53dee36ad724c3d);
+        upsampling.ckpt (136,727,343 B, sha256 d23c30a6bd8291fc22af934436cafca88c093ff6f885ecb8bd2c7327b1695291);
+        inpainting.ckpt (138,647,412 B, sha256 48c19d5d8f3a272e2d6fb9da6cca8fdf87cb07a6a9b75a9130b4e8b5e425b24b),
+        all from https://huggingface.co/bjing-mit/mdgen/resolve/a92efe5b2f36f8c51a501e5a4344af8845782a8c/;
+        `bash docs/model_integrations/mdgen/scripts/fetch_raw.sh` runs and verifies
+        these downloads'
+      source: Hugging Face model bjing-mit/mdgen @ a92efe5b2f36f8c51a501e5a4344af8845782a8c,
+        the authors' release of the code repo https://github.com/bjing2016/mdgen (MIT)
+      script: 'python -I -B docs/model_integrations/mdgen/scripts/convert_checkpoint.py
+        (driver: bash scripts/run_convert_checkpoint.sh; the converter header carries
+        the full re-fetch and the sha256 table)'
+      note: 'MDGen weights in MolCraft''s engine layout, one file per released task:
+        mdgen_pretrained.ckpt from upstream forward_sim.ckpt (forward simulation of
+        a tetrapeptide: frame 0 given, 1000 frames 10 ps apart out, and the default
+        of examples/mdgen_generate.yaml); mdgen_interpolation_pretrained.ckpt from upstream
+        interpolation.ckpt (transition path between two end structures of a tetrapeptide:
+        100 frames, 10 ps apart); mdgen_upsampling_pretrained.ckpt from upstream upsampling.ckpt
+        (the frames between the coarse frames of a tetrapeptide trajectory: 10 coarse
+        frames per window of 1000, every 100th); mdgen_inpainting_pretrained.ckpt from
+        upstream inpainting.ckpt (design of the two inner residues of a tetrapeptide,
+        identity and motion, from the two outer ones). Each file is the released weights
+        only (no optimiser state) with the task flags stored inside it (task_type diffusion_mdgen;
+        hyper_parameters.model_config: the ModelTaskFactory arguments, rope_layout interleaved_permuted).
+        Of upstream''s tensors each file drops 15 (the rotary inv_freq buffers, which
+        the port recomputes), permutes the q and k projections and the bias key of the
+        15 attention modules to the port''s interleaved channel layout, and keeps every
+        other tensor bit-identical; the kept tensors reload bit-identically through
+        cli/generate.py (primary path, no fallback). Fidelity: invariants-only, not
+        compared with the authors'' code or the paper''s results (details in the mdgen
+        model card summary). Jing, Staerk, Jaakkola & Berger, NeurIPS 2024, arXiv:2409.17808.'
+  mdgen/atlas:
+    kind: checkpoint
+    host: models
+    rev: main
+    files:
+    - path: mdgen_atlas_pretrained.ckpt
+      sha256: 6d91fac2dfe2572921b849213533348bf10af2379e351673f4b024d912010a67
+      size: 136715284
+    license: MIT
+    redistribute: true
+    reason: 'trained on ATLAS, which is CC BY-NC 4.0 ("contact us for commercial use");
+      the authors'' Hugging Face card says MIT; the user accepted redistribution under
+      MIT on 2026-12-17'
+    upstream:
+      repo: https://github.com/bjing2016/mdgen
+      commit: 81482a403b91c5a8437046da1d8d321ba97089cc
+      download: 'plain curl, one shot per file and never resumed: atlas.ckpt (136,701,226
+        B, sha256 bc90c66e7539f52c9d0514aeddd96c552061150a1eef3b10c120bc3aaff08015),
+        all from https://huggingface.co/bjing-mit/mdgen/resolve/a92efe5b2f36f8c51a501e5a4344af8845782a8c/;
+        `bash docs/model_integrations/mdgen/scripts/fetch_raw.sh` runs and verifies
+        these downloads'
+      source: Hugging Face model bjing-mit/mdgen @ a92efe5b2f36f8c51a501e5a4344af8845782a8c,
+        the authors' release of the code repo https://github.com/bjing2016/mdgen (MIT)
+      script: 'python -I -B docs/model_integrations/mdgen/scripts/convert_checkpoint.py
+        (driver: bash scripts/run_convert_checkpoint.sh; the converter header carries
+        the full re-fetch and the sha256 table)'
+      note: 'MDGen weights in MolCraft''s engine layout, one file per released task:
+        mdgen_atlas_pretrained.ckpt from upstream atlas.ckpt (forward simulation of
+        a protein of any length below 2048 residues: 250 frames, 400 ps apart). Each
+        file is the released weights only (no optimiser state) with the task flags stored
+        inside it (task_type diffusion_mdgen; hyper_parameters.model_config: the ModelTaskFactory
+        arguments, rope_layout interleaved_permuted). Of upstream''s tensors each file
+        drops 15 (the rotary inv_freq buffers, which the port recomputes), permutes
+        the q and k projections and the bias key of the 15 attention modules to the
+        port''s interleaved channel layout, and keeps every other tensor bit-identical;
+        the kept tensors reload bit-identically through cli/generate.py (primary path,
+        no fallback). The ATLAS file was trained by the authors on ATLAS simulations
+        (upstream README: training with --atlas on data/atlas_sims from the ATLAS database
+        https://www.dsimb.inserm.fr/ATLAS, whose archive README states CC BY-NC 4.0
+        and asks for contact before commercial use), while the Hugging Face model card
+        states MIT for the whole repository; whether the data terms reach the trained
+        weights is a decision for the user, not settled here. Fidelity: invariants-only,
+        not compared with the authors'' code or the paper''s results (details in the
+        mdgen model card summary). Jing, Staerk, Jaakkola & Berger, NeurIPS 2024, arXiv:2409.17808.'
+  inputs/mdgen/flrh-tetrapeptide:
+    kind: dataset
+    host: datasets
+    rev: main
+    files:
+    - path: FLRH_f0.pdb
+      sha256: fe3f5d023bcb9110577af302935e283fdb9b7f35ebaff08f6b0dc01dbb29e0be
+      size: 3259
+    license: MIT
+    redistribute: true
+    reason: 'Derived from the tetrapeptide FLRH of the authors'' dataset (https://huggingface.co/datasets/bjing-mit/tetrapeptide-sims
+      @ d42fdc6ff76a04cd8a9d4eaae08101da3149f99e; README front matter ''license: mit'',
+      24 B, git blob sha1 7be5fc7f47d5db027d120b8024982df93db95b74, and hub API cardData
+      {license: mit}, public and not gated, checked 2026-12-16): frame 0 of 4AA_sims/FLRH,
+      heavy atoms, four residues, one model; credit Jing, Staerk, Jaakkola and Berger.
+      Only this file is registered: the trajectory arrays and the smoke manifest of
+      the task directory, and every file derived from the ATLAS database (CC BY-NC 4.0),
+      are never registered. Settled from evidence as license MIT, redistribute true,
+      for private zoo hosting (pregH/molcraft-zoo).'
+    upstream:
+      repo: https://huggingface.co/datasets/bjing-mit/tetrapeptide-sims
+      commit: d42fdc6ff76a04cd8a9d4eaae08101da3149f99e
+      download: plain curl of 4AA_sims/FLRH/FLRH.pdb (3,495 B, git blob sha1 d70a098799640b39c5a18671da1ea8b8237f0630)
+        and FLRH.xtc (251,450,056 B, sha256 d046394c8aeb839a3449aa65640a7a671b3876534a87b2bb050dcce752f2f3ab)
+        from https://huggingface.co/datasets/bjing-mit/tetrapeptide-sims/resolve/d42fdc6ff76a04cd8a9d4eaae08101da3149f99e/
+        (the converter header has the recipe)
+      source: authors' tetrapeptide dataset, 4AA_sims/FLRH (row 1 of upstream splits/4AA_test.csv);
+        frame 0 only
+      script: python docs/model_integrations/mdgen/scripts/convert_dataset.py (md env),
+        then PYTHONPATH=src python docs/model_integrations/mdgen/scripts/make_input_pdb.py;
+        only inputs/FLRH_f0.pdb of its output is registered
+      note: 'Frame 0 (Angstrom) of the held-out tetrapeptide FLRH (Phe-Leu-Arg-His,
+        40 heavy atoms) as a one-model heavy-atom PDB with residue numbers 1 to 4, no
+        hydrogens and no terminal OXT: the start structure of examples/mdgen_generate.yaml
+        (tasks.sample_input). It is a test peptide of the authors'' split, not a training
+        peptide of the released weights.'
 models:
   apo2mol:
     family: pocket-conditioned-diffusion
@@ -3752,4 +3903,93 @@ models:
     - tasks: diffusion_tito
       interference:
       - gen_conformer
+      evidence: shipped
+  mdgen:
+    family: mdgen
+    task_type: diffusion_mdgen
+    tags:
+    - generative-md
+    - dynamics
+    - flow-matching
+    - peptide
+    - protein
+    - atom14
+    - forward-simulation
+    - transition-path
+    - upsampling
+    - inpainting
+    variants:
+      default:
+        checkpoint: mdgen/pretrained
+        data: inputs/mdgen/flrh-tetrapeptide
+        configs:
+        - mdgen_generate.yaml
+      atlas:
+        checkpoint: mdgen/atlas
+    summary: 'MDGen (Jing, Staerk, Jaakkola & Berger, NeurIPS 2024, arXiv:2409.17808)
+      generates a molecular dynamics trajectory of a peptide or protein as one flow-matching
+      sample: the frames of a window are generated together, not one after another.
+      Each frame is one token per residue holding the offsets of its backbone frame
+      (relative to the first frame) and its 7 torsions, so a rigid motion of the whole
+      structure changes nothing; the atoms are the heavy atoms of the 20 standard amino
+      acids, so hydrogens, solvent, ligands and non-standard residues are not modelled.
+      One checkpoint is one task. `mdgen/pretrained` holds the four tetrapeptide checkpoints,
+      each with its task flags stored in the file: `mdgen_pretrained.ckpt` (forward
+      simulation of a tetrapeptide: frame 0 given, 1000 frames 10 ps apart out, and
+      the default of `examples/mdgen_generate.yaml`); `mdgen_interpolation_pretrained.ckpt`
+      (transition path between two end structures of a tetrapeptide: 100 frames, 10
+      ps apart); `mdgen_upsampling_pretrained.ckpt` (the frames between the coarse frames
+      of a tetrapeptide trajectory: 10 coarse frames per window of 1000, every 100th);
+      `mdgen_inpainting_pretrained.ckpt` (design of the two inner residues of a tetrapeptide,
+      identity and motion, from the two outer ones). Pick one with `chkpt_directory=${asset:mdgen/pretrained/<file>.ckpt}`;
+      the file form is required, because a bare directory loads the alphabetically first
+      file, which is the design one. `mdgen/atlas` holds the protein checkpoint, `mdgen_atlas_pretrained.ckpt`
+      (forward simulation of a protein of any length below 2048 residues: 250 frames,
+      400 ps apart); select it with `chkpt_directory=${asset:mdgen/atlas/mdgen_atlas_pretrained.ckpt}`.
+      The input is a PDB at `tasks.sample_input` whose models are the given frames:
+      one model for forward simulation (the four tetrapeptide checkpoints take exactly
+      four residues of one chain with every heavy atom present; any other atom, a missing
+      atom, a gap in the residue numbers or another length stops the run with a message),
+      the two end structures for the transition path, one model per coarse frame for
+      upsampling, and at least 100 models 1 ps apart for design. Runs through the unconditional
+      flow-matching route (`interference=gen_unconditional_flowmatching`): `batch_size`
+      and `num_generate` count frames, one native window is one sample and at most 48
+      frames are written per pass (asking for more chains windows into a longer trajectory,
+      not more samples); the sampler is an adaptive Dormand-Prince solver with no step
+      count (Euler for design, `tasks.num_steps`); output is `molecule_NNNN.xyz` and
+      `structure_NNN.pdb` per frame, with no multi-frame file and no time column. `inputs/mdgen/flrh-tetrapeptide`
+      holds frame 0 of the held-out tetrapeptide FLRH as the example start structure.
+      The Hyena, MPNN, no-frames, no-offsets and oracle variants of the upstream code
+      are not ported (no released checkpoint uses them). Fidelity: invariants-only.
+      The port''s own correctness tests pass (token and rotary-embedding invariants,
+      the sampler against analytic solutions, one-batch overfit; 83 passed, 1 skipped
+      for lack of a parent model), the converted weights reload bit-identically through
+      cli/generate.py, and an independent fp32 attention check on the raw weights agrees
+      to 6e-7 relative, but agreement with the authors'' code was not checked (upstream
+      parity skipped, the reference environment was declined) and no paper result was
+      reproduced (no campaign, tier none), so neither reference-parity nor paper-reproduced
+      holds. The weights-loaded check on all five checkpoints is a smoke-scale sanity
+      check against pre-registered rules, not a reproduction: 11 PASS, 7 FAIL, 1 VOID.
+      The conditioning rules pass with large margins (the given frames are followed:
+      median side-chain torsion error against the conditioning frame 0.2 to 0.7 degrees
+      against 76 to 102 for the noise and zeroed-condition arms at the forward-simulation,
+      interpolation, upsampling and protein checkpoints; swap-sensitivity ratio 2.2
+      to 2.9 against 0.96 to 1.00 for noise). The bond-geometry rule FAILED at all five
+      checkpoints: in 9 of 14 input cells more than 5% of C-N or CA-CA backbone bond
+      lengths fall outside the pre-registered bands (6.9 to 46.5% in the failing cells,
+      at most 3.5% in the five passing ones), although the forward-simulation weights
+      are far better than a 4-epoch smoke-trained network (87.5% against 0.0% of C-N
+      bonds in band). The design rule FAILED (1 of 6 cells recovered at least 4 of 16
+      true residue types, the pre-registered pass bar is 4 cells; pooled accuracy 0.177
+      against chance 0.05), the protein movement rule failed on 1 of 2 proteins by a
+      near-threshold margin (ratio 1.40 against 1.5), and one design conditioning rule
+      was void. The decode path is sound (true windows through the encoder and decoder
+      violate 0.0 to 2.8% of bonds at the four tetrapeptide checkpoints), so the failures
+      are not tied to a port defect, but they are unattributed: whether the looseness
+      belongs to the released models or to a small deviation in this port''s forward
+      pass or sampler cannot be separated without the skipped upstream comparison.'
+    compatible:
+    - tasks: diffusion_mdgen
+      interference:
+      - gen_unconditional_flowmatching
       evidence: shipped

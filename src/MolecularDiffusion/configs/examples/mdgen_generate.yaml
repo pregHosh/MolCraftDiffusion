@@ -1,0 +1,84 @@
+# MDGen: a molecular dynamics trajectory of a tetrapeptide from its start
+# structure, with the converted released forward-simulation weights (Jing,
+# Stark, Jaakkola, Berger, NeurIPS 2024, arXiv:2409.17808;
+# github.com/bjing2016/mdgen @ 81482a4, MIT, see
+# src/MolecularDiffusion/modules/models/mdgen/LICENSE).
+#
+#   MolCraftDiff zoo config mdgen_generate.yaml .
+#   MolCraftDiff zoo fetch --config mdgen_generate.yaml
+#   MolCraftDiff generate mdgen_generate.yaml
+#
+# CHECKPOINT: chkpt_directory below names one file of the zoo asset
+# mdgen/pretrained, the four tetrapeptide checkpoints, one per task (the fetch
+# above downloads all four). Name the file: a bare directory loads the
+# alphabetically first file of the asset, which is the inpainting checkpoint.
+#   mdgen_pretrained.ckpt                forward simulation (this config)
+#   mdgen_interpolation_pretrained.ckpt  transition path between two ends
+#   mdgen_upsampling_pretrained.ckpt     fills in frames between coarse frames
+#   mdgen_inpainting_pretrained.ckpt     designs the two inner residues
+# The protein checkpoint is its own zoo asset, so its reference differs:
+#   ${asset:mdgen/atlas/mdgen_atlas_pretrained.ckpt}
+# (forward simulation of a protein). To use another file, point
+# chkpt_directory at it and set tasks.sample_input as noted under WHAT IT
+# CONDITIONS ON. The start structure below is zoo asset
+# inputs/mdgen/flrh-tetrapeptide: frame 0 of the held-out tetrapeptide FLRH.
+#
+# WHAT IT CONDITIONS ON. A start structure: the first model of the PDB at
+# tasks.sample_input, four standard residues of one chain with their heavy
+# atoms (hydrogens and a terminal OXT are dropped; any other atom, a missing
+# atom, a gap in the residue numbers or another length stops the run with a
+# message). The weights are the tetrapeptide forward-simulation ones: given
+# frame 0 they return a window of 1000 frames, 10 ps apart (10 ns of the
+# explicit-water simulations they were trained on; heavy atoms only). The
+# other four checkpoints condition differently and change the PDB:
+#   interpolation (transition path): two or more models; the first and the
+#       last model are the two ends of the path (100 frames, 10 ps apart);
+#   upsampling: one model per coarse frame, 10 coarse frames per window of
+#       1000 (every 100th frame of an implicit-solvent run); the frames
+#       between them are filled in;
+#   inpainting (design): at least 100 models of the peptide, 1 ps apart; the
+#       two inner residues are designed (identity and motion) from the two
+#       outer ones (tasks.num_steps sets the Euler grid, if wanted);
+#   atlas: a protein of any length below 2048 residues, one model; 250
+#       frames, 400 ps apart.
+#
+# KNOWN LIMITATIONS BAKED INTO THESE DEFAULTS
+#   1. One window is one sample. batch_size and num_generate count FRAMES:
+#      the network generates one native window (1000 frames) and the first
+#      batch_size frames are written, at most 48 per pass. Asking for more
+#      than 1000 chains windows (each starts from the last frame of the one
+#      before); that is a longer trajectory, not more samples.
+#   2. Output is the unconditional route's: molecule_NNNN.xyz and
+#      structure_NNN.pdb per frame, no multi-frame file and no time column.
+#      Frame k is k x 10 ps after the start structure.
+#   3. The sampler is the adaptive Dormand-Prince ODE solver (atol 1e-6,
+#      rtol 1e-3): it has no step count. tasks.num_steps only sets the Euler
+#      grid of the design checkpoint.
+#   4. n_frames must stay 0: the model has no denoising trajectory to save.
+#   5. The tasks: block is overruled by the checkpoint's stored values
+#      (window length, flags, sampler); only sample_input and num_steps are
+#      read from here.
+#   6. Heavy atoms only, in the PDB atom order of the residue table; the
+#      xyz files carry C, N, O and S.
+
+defaults:
+  - tasks: diffusion_mdgen
+  - interference: gen_unconditional_flowmatching
+  - hydra: default
+  - _self_
+
+name: mdgen_generate
+chkpt_directory: ${asset:mdgen/pretrained/mdgen_pretrained.ckpt}
+atom_vocab: [C, N, O, S]
+seed: 86
+
+tasks:
+  # frame 0 of the FLRH smoke tetrapeptide; CHANGE ME to your own PDB
+  sample_input: ${asset:inputs/mdgen/flrh-tetrapeptide/FLRH_f0.pdb}
+
+interference:
+  batch_size: 48             # frames per call, see 1
+  num_generate: 48           # frames written
+  mol_size: [0, 0]           # sizes come from the input structure
+  n_frames: 0
+  output_path: generated/mdgen

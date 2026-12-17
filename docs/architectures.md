@@ -55,8 +55,8 @@ started.
 ## 1. De novo 3D generation
 
 Whole-molecule generators trained on a plain 3D molecule dataset. The first
-five can also be steered towards a target property value; the rest generate
-freely.
+five (plus JODO and Morph) can also be steered towards target properties; the
+rest generate freely.
 
 | Task config | `task_type` | Model | Notes |
 | :--- | :--- | :--- | :--- |
@@ -68,11 +68,11 @@ freely.
 | `diffusion_tabasco.yaml` | `diffusion_tabasco` | TABASCO | **The fast one** — around nine times fewer steps than the default, with cleaner geometry. Trade-off: no property targeting, so it only generates freely. |
 | `diffusion_equifm.yaml` | `diffusion_equifm` | EquiFM (flow matching, EGNN backbone) | Flow matching rather than diffusion. Note it is **not faster** than the default out of the box — pick TABASCO if speed is what you want. Stick to the shipped checkpoint; results from training it yourself are unverified. |
 | `diffusion_flowmol.yaml` | `diffusion_flowmol` | FlowMol (SE(3)-equivariant GVP) | The earlier, smaller FlowMol: no bonds, and trained for neutral molecules. Use FlowMol3 below unless you have a reason not to. |
-| `diffusion_midi.yaml` | `diffusion_midi` | MiDi (relational graph transformer with equivariant coordinate updates) | The one that **draws the bonds for you**. Everything above gives you atoms in space and leaves you to guess the chemistry afterwards; this one hands you a finished molecule. Best on small, QM9-like molecules. Two things to know: it needs a bond-aware dataset built in advance, and you must ask for SDF output or the bonds are thrown away. |
-| `diffusion_flowmol_graph3d.yaml` | `diffusion_flowmol_graph3d` | FlowMol3 (SE(3)-equivariant GVP, CTMC discrete flow matching) | Same idea as MiDi, but for **drug-sized molecules** — pick MiDi instead when your molecules are small. It trims the atom count you ask for but never exceeds it. Most setup work of anything here: you build the drug-scale dataset yourself, and you must ask for SDF output or the bonds are thrown away. |
-| `diffusion_nextmol.yaml` | `diffusion_nextmol` | NExT-Mol (MoLlama language model + DMT diffusion transformer) | The one that **writes the molecule down before building it in 3D** — a language model proposes the molecule, then diffusion places it in space, so you can read and filter the molecule list before any 3D work starts. Two things to know: the molecules follow general drug-like chemistry rather than your dataset, and anything containing S, Cl or Br is dropped and reported. |
-| `diffusion_jodo.yaml` | `diffusion_jodo` | JODO (diffusion graph transformer, joint 2D+3D) | Draws the bonds for you, like MiDi, and can aim at a target property (gap, dipole, polarizability, HOMO, LUMO, heat capacity). Small or drug-sized molecules. Ask for SDF output or the bonds are dropped. |
-| `diffusion_morph.yaml` | `diffusion_morph` | Morph (diffusion transformer, variable-size flow matching) | **The one that changes atom count mid-run** — draws bonds and formal charges like FlowMol3 and JODO, but adds and deletes atoms as it goes, so you can grow variable-sized substituents onto a fixed 3D scaffold (in vacuum or a protein pocket) or aim at size-sensitive targets like logP without guessing the final atom count upfront. Ask for SDF output to keep the bonds and charges; it runs end to end, though its output quality has not been checked against the published results. |
+| `diffusion_midi.yaml` | `diffusion_midi` | MiDi (relational graph transformer with equivariant coordinate updates) | Generates atom coordinates, formal charges, and bond orders jointly, so you get a complete molecular graph without post-hoc bond perception. Best on small, QM9-like molecules; needs a bond-aware dataset built in advance, and request SDF output or the bonds are thrown away. |
+| `diffusion_flowmol_graph3d.yaml` | `diffusion_flowmol_graph3d` | FlowMol3 (SE(3)-equivariant GVP, CTMC discrete flow matching) | Generates coordinates, formal charges, and bond orders jointly for **drug-sized molecules** (pick MiDi when your molecules are small) and trims the requested atom count automatically. Requires building the drug-scale bond-aware dataset yourself, and request SDF output or the bonds are thrown away. |
+| `diffusion_nextmol.yaml` | `diffusion_nextmol` | NExT-Mol (MoLlama language model + DMT diffusion transformer) | Two-stage generator: a 1D language model proposes the molecule first, then 3D diffusion places it in space, so you can read and filter candidates before any 3D work starts. Needs the `[nextmol]` extra; generated chemistry follows general drug-like space rather than your dataset, and molecules containing S, Cl, or Br are dropped and reported. |
+| `diffusion_jodo.yaml` | `diffusion_jodo` | JODO (diffusion graph transformer, joint 2D+3D) | Generates coordinates, formal charges, and bond orders jointly for small or drug-sized molecules, with optional property conditioning (gap, dipole, polarizability, HOMO, LUMO, heat capacity). Request SDF output or the bonds are dropped. |
+| `diffusion_morph.yaml` | `diffusion_morph` | Morph (diffusion transformer, variable-size flow matching) | Generates coordinates, bonds, and formal charges jointly while **adding and deleting atoms mid-run**, so you can grow variable-sized substituents onto a fixed 3D scaffold (in vacuum or a pocket) or target size-sensitive properties like logP without fixing the final atom count upfront. Request SDF output to keep bonds and charges; it runs end to end, though output quality has not been checked against the published results. |
 
 Two families take the same de novo idea but split it into two stages: train an
 autoencoder first, then diffuse in its latent space instead of in coordinate
@@ -102,17 +102,17 @@ the bonds are thrown away.
 
 Generation steered by an external input — a shape, a pocket, a set of fragments,
 a pharmacophore. These need **paired** data (the condition alongside the
-molecule); a plain molecule dataset is not enough. Except for the two ShEPhERD
-rows, none of them generate bonds — you get atoms in space and the chemistry is
-perceived afterwards. Most are heavy-atom only; KGDiff, PMDM and Apo2Mol also
-place hydrogens.
+molecule); a plain molecule dataset is not enough. Most generate heavy atoms
+only with no bonds (bonds are perceived afterwards); **LDDM**, **ShEPhERD**,
+**ShEPhERD-2**, and **EnsCond** generate bonds directly (save as SDF to keep
+them). KGDiff, PMDM, and Apo2Mol also place hydrogens.
 
 Synthesizable generation can also be steered by a pharmacophore — see section 2.
 
 | Task config | `task_type` | Conditioned on | Notes |
 | :--- | :--- | :--- | :--- |
 | `diffusion_diffsmol.yaml` | `diffusion_diffsmol` | Molecular **shape** | **Shape-matching / bioisostere design** — hand it a reference molecule's shape envelope and it generates new molecules that occupy it. Shape conditioning is available and working: fetch the `moses2_shape` variant and run `examples/diffsmol_moses2_shape_generate.yaml`. Two things to set: keep `guide_stren` at **0.0** (that is the shape-conditioned setting; the higher values inherited from upstream's sampler degrade validity badly), and give it a reference envelope built by the bundled precompute script. Heavy atoms only, no bonds — the chemistry is perceived afterwards. ShEPhERD below is the alternative when you also need electrostatics and pharmacophores. |
-| `diffusion_diffsbdd.yaml` | `diffusion_diffsbdd` | **Protein pocket** | **Start here for pocket-based design** — the best-tested and most flexible of the SBDD options. It is also the only one that does **scaffold hopping**: keep part of a known ligand and regenerate the rest — though the part you keep has to be chosen from a ligand already in your converted dataset. |
+| `diffusion_diffsbdd.yaml` | `diffusion_diffsbdd` | **Protein pocket** | **Start here for pocket-based design** — the best-tested and most flexible of the SBDD options. Also supports **scaffold hopping** by inpainting part of a known ligand (the kept atoms must come from a ligand already in your converted dataset). |
 | `diffusion_diffpharma.yaml` | `diffusion_diffpharma` | **Protein pocket** + pharmacophore particles | Give it a pocket **plus a known binder's pose**; it reads that binder's contacts and designs new molecules that reproduce them. You cannot hand-author the interaction pattern yourself. |
 | `diffusion_diffint.yaml` | `diffusion_diffint` | **Protein pocket** + hydrogen-bond interaction particles | Narrower than DiffPharma: it keeps only the **hydrogen bonds** a known binder makes, rather than its full contact pattern. Like DiffPharma it needs that binder's pose, not just a pocket. If no hydrogen bonds are found it quietly degrades to plain DiffSBDD. |
 | `diffusion_pmdm.yaml` | `diffusion_pmdm` | **Protein pocket** | Straightforward pocket-conditioned design, and a reasonable second opinion alongside DiffSBDD. Also does **lead optimisation** — keep part of an existing ligand fixed and grow new atoms off it — and **linker design** — keep two fragments fixed and bridge them with new atoms. Both reuse the same checkpoint as de novo generation, no separate model needed, and take your ligand and pocket as a plain SDF + PDB rather than the converted dataset. See `examples/pmdm_leadopt_generate.yaml` and `examples/pmdm_linker_generate.yaml`. |
@@ -122,9 +122,9 @@ Synthesizable generation can also be steered by a pharmacophore — see section 
 | `diffusion_lddm.yaml` | `diffusion_lddm` | **Protein pocket**, optionally with a known ligand or fixed fragments | One checkpoint for **de novo design**, **fragment growing or linking** (keep chosen atoms of a known ligand fixed) and **docking** a known ligand into the pocket, generating atom coordinates, bond orders and charged N/O states together. Keep SDF output enabled or the bonds and charges are discarded. The main weights (`CD+BB+BN`) are non-commercial (CC-BY-NC 4.0); a MIT-licensed variant trained without BindingNet is also provided. |
 | `diffusion_difflinker.yaml` | `diffusion_difflinker` | **Fragments** to join, optionally a **protein pocket** | **Linker design**: hold fragments (and, for the three pocket-conditioned checkpoints, a fixed pocket too) fixed, generate the atoms joining them. You choose the linker length yourself, or pair a checkpoint with the zoo's `difflinker_size_gnn` checkpoint to have it auto-picked from fragment geometry. |
 | `diffusion_diffdec.yaml` | `diffusion_diffdec` | **Scaffold** + anchor atom + **protein pocket** | **R-group decoration**: keep a scaffold fixed, pick one attachment point, and grow a substituent there inside the pocket. Choose it over DiffLinker when you are growing off a scaffold rather than bridging two fragments. One R-group per run, and the model picks its size for you, up to about 10 heavy atoms. |
-| `pharmacophore.yaml` | `diffusion_pharmacophore` | **Pharmacophore** points, electrostatics, shape | ShEPhERD — ligand-based design when you have a reference molecule but **no protein structure**. Reach for it over DiffSMol above when you need electrostatics and pharmacophores as well as shape. Shape matching needs to be trained in; the shipped setup covers pharmacophores and electrostatics. Along with ShEPhERD-2 below, it is one of only two models in this table that generate bonds. |
-| `diffusion_shepherd2.yaml` | `diffusion_shepherd2` | **Pharmacophore** points, electrostatics, surface | ShEPhERD-2 — the one for **arguing with a reference molecule instead of copying it**: mark some pharmacophores as must-haves, pin a scaffold and redesign around it, or ask for a molecule that matches two references at once (or matches one while avoiding the other). Lead-like and drug-sized with explicit hydrogens where ShEPhERD above is small-fragment, and it draws the bonds for you — but the shape channel was never trained, so pure shape matching still belongs to ShEPhERD or DiffSMol. |
-| `diffusion_enscond.yaml` | `diffusion_enscond` | **Shapes, pharmacophores, or pockets** (targeted or avoided) + ensemble flexibility / 3D PSA | EnsCond — **the one for multi-state, pocket-selectivity, and ensemble-property design**, and the only **pocket-conditioned** model here that **draws bonds and formal charges for you**: combine any mix of shapes, pharmacophores, or pockets to match and off-targets to avoid from one checkpoint while steering conformational flexibility or 3D polar surface area. Capped at 48 heavy atoms; pocket runs need `interference=gen_enscond_pocket`, and keep SDF output enabled or the bonds and charges are discarded. |
+| `pharmacophore.yaml` | `diffusion_pharmacophore` | **Pharmacophore** points, electrostatics, shape | **ShEPhERD** — ligand-based design when you have a reference molecule but **no protein structure**. Reach for it over DiffSMol above when you need electrostatics and pharmacophores as well as shape (shape matching needs to be trained in; the shipped setup covers pharmacophores and electrostatics). Generates bonds directly alongside coordinates. |
+| `diffusion_shepherd2.yaml` | `diffusion_shepherd2` | **Pharmacophore** points, electrostatics, surface | **ShEPhERD-2** — the one for **arguing with a reference molecule instead of copying it**: mark some pharmacophores as must-haves, pin a scaffold and redesign around it, or ask for a molecule that matches two references at once (or matches one while avoiding the other). Lead-like and drug-sized with explicit hydrogens where ShEPhERD above is small-fragment, and it draws the bonds for you — but the shape channel was never trained, so pure shape matching still belongs to ShEPhERD or DiffSMol. |
+| `diffusion_enscond.yaml` | `diffusion_enscond` | **Shapes, pharmacophores, or pockets** (targeted or avoided) + ensemble flexibility / 3D PSA | **EnsCond** — multi-state, pocket-selectivity, and ensemble-property design with **joint bond and formal-charge generation**: combine any mix of shapes, pharmacophores, or pockets to match and off-targets to avoid from one checkpoint while steering conformational flexibility or 3D polar surface area. Capped at 48 heavy atoms; pocket runs need `interference=gen_enscond_pocket`, and keep SDF output enabled or the bonds and charges are discarded. |
 
 ## 4. Conformer generation
 
@@ -144,9 +144,8 @@ it moved from the structure you supplied.
 | :--- | :--- | :--- |
 | `diffusion_loqi_flow.yaml` | `diffusion_loqi_flow` | **Start here.** Hand it a structure and it gives back realistic, low-energy 3D shapes of that same molecule, keeping the left/right-handedness and double-bond geometry you drew. Reach for it when the quick built-in conformer tools are not good enough — flexible molecules, large rings, and anything you are about to dock or minimise. You can dial sampling up for quality or down for speed. |
 | `diffusion_loqi.yaml` | `diffusion_loqi` | The same model trained a different way. Slightly rougher structures than the above and fixed to one sampling setting, so prefer the flow version unless you specifically want this checkpoint. |
-| `diffusion_ditmc.yaml` | `diffusion_ditmc` | A transformer alternative to the two above, worth a second opinion on floppy molecules. Give it a molecule and it returns 3D poses of exactly that molecule. Nothing ready-made comes with it, so you must train it first — on a multi-conformer set — and start with LoQi if you cannot. |
+| `diffusion_ditmc.yaml` | `diffusion_ditmc` | A transformer alternative to LoQI, worth a second opinion on flexible molecules. Give it a molecule and it returns 3D poses of exactly that molecule. Pretrained weights are available via a local build recipe (`MolCraftDiff zoo recipe`), or train your own on a multi-conformer set. |
 | `diffusion_etflow.yaml` | `diffusion_etflow` | Another second opinion alongside DiTMC, but this one **comes with ready-made weights** — one set for small molecules, one for drug-sized ones — so there is nothing to train first. It needs a **single connected molecule**: given a salt or anything in two pieces it returns a hugely exploded structure instead of stopping with an error, so split those off first. |
-| `diffusion_tito.yaml` | `diffusion_tito` | Supply a molecule with a 3D start structure and a time lag in ps to generate the structure that far ahead, or chain such steps into a trajectory, without running molecular dynamics. The released weights cover only acyclic QM9-size molecules in vacuum (lags up to 1 ns) and tetrapeptides in implicit water (up to 5 ns), and the output has not been checked against the published results. |
 
 ## 5. Structure elucidation
 
@@ -182,7 +181,7 @@ atom.
 | Task config | `task_type` | Takes | Notes |
 | :--- | :--- | :--- | :--- |
 | `diffusion_reactot.yaml` | `diffusion_reactot` | **Reactant + product** geometries | **Start here.** Roughly ten passes instead of a few hundred, so it is quick enough to run over a whole set of reactions. It also covers more ground than OA-ReactDiff: it was trained on reactions where two molecules come together or break apart, not just ones that stay in one piece. The catch is that it gives you the same structure every time you ask, so if an answer looks wrong, asking again will not help — use OA-ReactDiff instead. |
-| `diffusion_oareactdiff.yaml` | `diffusion_oareactdiff` | **Reactant + product** geometries | **Reach for this when one attempt is not enough.** It gives a different structure each time, so you can ask for a batch and keep the best — the usual way to rescue a reaction the fast model gets wrong. Narrower scope: small organic reactions made of H, C, N, O, up to about 23 atoms, with each side a single connected molecule. Slower, by roughly the ratio above. |
+| `diffusion_oareactdiff.yaml` | `diffusion_oareactdiff` | **Reactant + product** geometries | **Reach for this when one attempt is not enough.** It gives a different structure each time, so you can ask for a batch and keep the best — the usual way to rescue a reaction React-OT gets wrong. Narrower scope: small organic reactions made of H, C, N, O, up to about 23 atoms, with each side a single connected molecule, and slower (hundreds of steps vs. ~10 for React-OT). |
 | `diffusion_goflow.yaml` | `diffusion_goflow` | **Reactant + product** connectivity (2D only) | **Needs only 2D structure** — no 3D reactant/product geometry required, unlike the two rows above; a reaction drawn on paper is enough. Ships no pretrained weights, so train it yourself before generating. |
 
 All three usually land close enough to the true transition state to optimise
@@ -229,6 +228,18 @@ yet** and will be refused.
 | `ssl3d_egt.yaml` | `ssl3d` | EGT | Looks at every atom pair, so memory grows with the square of the molecule size — keep molecules small. |
 | `ssl3d_esen.yaml` | `ssl3d` | eSEN | Slower; pick it to match an eSEN model downstream. |
 | `ssl3d_equiformer.yaml` | `ssl3d_equiformer` | EquiformerV2 | The slowest run here; only worth it to match an EquiformerV2 model downstream. |
+
+## 10. Molecular dynamics generation (dynamics from a start structure)
+
+These models produce molecular dynamics without running a simulation. You hand in a
+start structure and get back later structures or whole trajectories. They are
+learned shortcuts to the dynamics of the systems they were trained on, so a
+result is only as trustworthy as that training data is close to your system.
+
+| Task config | `task_type` | Notes |
+| :--- | :--- | :--- |
+| `diffusion_tito.yaml` | `diffusion_tito` | Supply a molecule with a 3D start structure and a time lag in ps to generate the structure that far ahead, or chain such steps into a trajectory, without running molecular dynamics. The released weights cover only acyclic QM9-size molecules in vacuum (lags up to 1 ns) and tetrapeptides in implicit water (up to 5 ns), and the output has not been checked against the published results. |
+| `diffusion_mdgen.yaml` | `diffusion_mdgen` | Supply a peptide or protein PDB file to generate a molecular-dynamics trajectory with all frames sampled together: a forward simulation, a path between two end structures, filling in the frames between coarse frames, or designing the two inner residues of a tetrapeptide. Each task has its own checkpoint and four of the five take exactly four residues; only heavy atoms of the 20 standard amino acids are modelled, and the output has not been checked against the published results. |
 
 ## References
 
@@ -423,6 +434,15 @@ Backbones and objectives integrated here are based on the following work.
   coordinates, but it also conditions on a 3D start structure and a time lag
   and returns the structure one lag later. Trained on Timewarp tetrapeptides
   and MDQM9-nc small molecules; MIT licensed.
+- **MDGen** — Jing, Stärk, Jaakkola & Berger. *Generative Modeling of
+  Molecular Dynamics Trajectories.* NeurIPS 2024.
+  [arXiv:2409.17808](https://arxiv.org/abs/2409.17808) — a flow-matching
+  model that generates a whole peptide or protein trajectory as one sample.
+  Like **TITO** (above) it produces molecular dynamics from a start
+  structure without running a simulation, but it samples every frame of a
+  window together instead of chaining time steps, with one checkpoint per
+  task, and covers the 20 standard amino acids only. MIT licensed; the
+  protein checkpoint was trained on ATLAS data (CC BY-NC 4.0).
 - **OA-ReactDiff** — Duan, Du, Jia & Kulik. *Accurate transition state
   generation with an object-aware equivariant elementary reaction diffusion
   model.* Nature Computational Science 3, 1045–1055 (2023).

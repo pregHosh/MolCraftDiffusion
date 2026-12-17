@@ -1,0 +1,75 @@
+# MDGen -- a molecular dynamics trajectory of a peptide or protein as one flow
+# sample (Jing, Stark, Jaakkola, Berger, "Generative modeling of molecular
+# dynamics trajectories", arXiv:2409.17808; github.com/bjing2016/mdgen @
+# 81482a4, MIT, see src/MolecularDiffusion/modules/models/mdgen/LICENSE).
+#
+# One checkpoint is one task. The values below are the forward-simulation
+# recipe on tetrapeptides (frame 0 given, 1000 frames of 10 ps out). The other
+# released checkpoints change these keys; a converted checkpoint carries its
+# own in hyper_parameters.model_config:
+#   transition path   tps_condition true, sim_condition false, num_frames 100
+#   upsampling        cond_interval 100 (sim_condition stays true)
+#   design            sim_condition false, inpainting true, design true,
+#                     no_aa_emb true, no_torsion true, sampling_method euler,
+#                     num_frames 100, frame_interval 10
+#   proteins (ATLAS)  crop 256, abs_pos_emb false, num_frames 250
+# Combinations outside these four modes are refused when the task is built.
+# The Hyena, MPNN, no_frames, no_offsets and oracle variants of the upstream
+# code are not ported (no released checkpoint uses them).
+_target_: MolecularDiffusion.modules.tasks.flow.mdgen.ModelTaskFactory
+
+task_type: diffusion_mdgen
+
+# Architecture (all five checkpoints). embed_dim 384, 5 IPA layers, then 5
+# space-time layers with residue and time attention, 34,154,057 weights with
+# the positional embedding of the tetrapeptide checkpoints.
+embed_dim: 384
+num_layers: 5
+mha_heads: 16
+ipa_heads: 4
+ipa_head_dim: 32
+ipa_qk: 8
+ipa_v: 8
+prepend_ipa: true       # the key frames enter through IPA layers
+dropout: 0.0
+time_multiplier: 100.0
+no_rope: false
+abs_pos_emb: true       # length crop: tetrapeptides only
+crop: 4                 # also the ATLAS crop
+grad_checkpointing: false
+
+# Objective: velocity of the trigonometric path, t ~ U(0, 1).
+path_type: GVP
+prediction: velocity
+discrete_loss_weight: 0.5   # design: 0.5 CE + 0.5 MSE
+dirichlet_flow_temp: 1.0    # design
+alpha_max: 8.0              # design
+allow_nan_cfactor: false
+
+# Mode flags and the window.
+sim_condition: true
+tps_condition: false
+inpainting: false
+design: false
+no_aa_emb: false
+no_torsion: false
+cond_interval: 0
+num_frames: 1000
+sampling_method: dopri5     # euler for design
+ema: false                  # use trainer.ema_decay instead
+scale_factor: 1.0
+frame_interval: 0           # every n-th frame of the arrays (data side)
+
+# Channel layout of the attention weights: interleaved when trained here,
+# interleaved_permuted when converted from the released weights.
+rope_layout: interleaved
+
+# Windows kept from the training set for the training-time analysis.
+sample_pool_limit: 8
+atom_vocab: [C, N, O, S]
+
+# Generation-time keys (null: not set). sample_input is the start structure, a
+# PDB file (a multi-model file is a trajectory); num_steps is the Euler grid of
+# the design checkpoint and means nothing to the adaptive sampler.
+sample_input: null
+num_steps: null
