@@ -1,0 +1,88 @@
+MolecularDiffusion.modules.models.mdgen.rope
+============================================
+
+.. py:module:: MolecularDiffusion.modules.models.mdgen.rope
+
+.. autoapi-nested-parse::
+
+   Interleaved rotary position embedding used by the MDGen network.
+
+   Adapted from https://github.com/pytorch/torchtune (BSD-3-Clause); rotates
+   channel ``2j`` with ``2j + 1`` by the angle ``pos / base^(2j / dim)``. The
+   released MDGen weights use fair-esm's half-split layout, and the converter
+   permutes their q/k channels into this one (see ``model.py``).
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.mdgen.rope.RotaryPositionalEmbeddings
+
+
+Module Contents
+---------------
+
+.. py:class:: RotaryPositionalEmbeddings(dim: int, max_seq_len: int = 2048, base: int = 10000)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Rotary Positional Embeddings (RoPE), https://arxiv.org/abs/2104.09864.
+
+   Embeddings for every position up to ``max_seq_len`` are cached at init.
+   Adapted from https://github.com/pytorch/torchtune via Zatom.
+
+   :param dim: Embedding dimension, usually ``embed_dim // num_heads``.
+   :param max_seq_len: Maximum expected sequence length.
+   :param base: Base of the geometric progression used for the rotation angles.
+
+   Cache the rotation angles for ``max_seq_len`` positions.
+
+
+   .. py:method:: build_rope_cache(max_seq_len: int = 2048)
+
+      Cache ``cos``/``sin`` for every position below ``max_seq_len``.
+
+      :param max_seq_len: Number of positions to precompute.
+
+
+
+   .. py:method:: forward(x: torch.Tensor, *, input_pos: torch.Tensor | None = None) -> torch.Tensor
+
+      Apply RoPE to ``x``.
+
+      :param x: (B, seq, heads, head_dim) tensor.
+      :param input_pos: Optional (B, seq) position ids; default ``arange(seq)``.
+
+      :returns: Tensor of the same shape as ``x`` with rotations applied.
+
+
+
+   .. py:method:: out_dim() -> int
+
+      Return the embedding dimension produced by this encoder.
+
+
+
+   .. py:method:: rope_init()
+
+      Build the inverse-frequency vector and the cos/sin cache.
+
+
+
+   .. py:attribute:: base
+      :value: 10000
+
+
+
+   .. py:attribute:: dim
+
+
+   .. py:attribute:: max_seq_len
+      :value: 2048
+
+
+

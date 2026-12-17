@@ -1,0 +1,484 @@
+MolecularDiffusion.modules.models.mdgen.model
+=============================================
+
+.. py:module:: MolecularDiffusion.modules.models.mdgen.model
+
+.. autoapi-nested-parse::
+
+   The MDGen latent network: IPA frame encoder plus space-time transformer.
+
+   Ported from ``mdgen/model/latent_model.py`` and ``layers.py`` (MIT; notice in
+   ``LICENSE``). Parameter names are upstream's, so released weights load after
+   the renaming and RoPE permutation done by the converter (see
+   :func:`~MolecularDiffusion.modules.models.mdgen.attention.rope_channel_permutation`).
+
+   One token per (frame, residue) carries the SE(3)-invariant latent (rigid
+   offset + torsions) plus conditioning; ``x`` has shape ``(B, T, L, D)`` with
+   ``D`` 21 (one key frame), 28 (key frames at both ends) or +20 simplex
+   channels for the design variant. The network predicts the flow-matching
+   velocity of the same shape.
+
+   Pieces reused from the platform instead of ported: the sinusoidal timestep
+   embedder, ``modulate`` and the adaLN output layer come from
+   :mod:`MolecularDiffusion.modules.models.ldm.denoisers.dit` (same code as
+   upstream's ``layers.py``), and rotary positions from
+   :mod:`.rope` through :mod:`.attention`.
+
+   Variants supported (the five released checkpoints): forward simulation and
+   upsampling (``sim_condition``), interpolation (``tps_condition``), and
+   inpainting with sequence design (``inpainting`` + ``design``). Hyena
+   operators, MPNN heads, interleaved IPA and absolute time embeddings of the
+   upstream flags are not ported and are refused by the task factory.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.mdgen.model.IPALayer
+   MolecularDiffusion.modules.models.mdgen.model.LatentMDGenLayer
+   MolecularDiffusion.modules.models.mdgen.model.LatentMDGenModel
+   MolecularDiffusion.modules.models.mdgen.model.MDGenConfig
+   MolecularDiffusion.modules.models.mdgen.model.MDGenFinalLayer
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.mdgen.model.get_1d_sincos_pos_embed_from_grid
+
+
+Module Contents
+---------------
+
+.. py:class:: IPALayer(embed_dim: int, ffn_embed_dim: int, mha_heads: int, ipa_args: dict[str, Any], *, dropout: float = 0.0, use_rotary_embeddings: bool = True)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Frame-conditioned transformer block over residues (no time axis).
+
+   Build the block.
+
+   :param embed_dim: Model width.
+   :param ffn_embed_dim: Width of the feed-forward hidden layer.
+   :param mha_heads: Heads of the residue attention.
+   :param ipa_args: Keyword arguments of :class:`InvariantPointAttention`.
+   :param dropout: Dropout on the attention weights.
+   :param use_rotary_embeddings: Rotary positions in the attention.
+
+
+   .. py:method:: forward(x: torch.Tensor, t: torch.Tensor, mask: torch.Tensor, frames: MolecularDiffusion.data.integrations.mdgen_rigid.Rigid) -> torch.Tensor
+
+      Update residue features.
+
+      :param x: ``(B, L, C)`` features.
+      :param t: ``(B, C)`` timestep embedding.
+      :param mask: ``(B, L)`` 1 for real residues.
+      :param frames: ``(B, L)`` backbone frames.
+
+      :returns: ``(B, L, C)`` features.
+
+
+
+   .. py:attribute:: adaLN_modulation
+
+
+   .. py:attribute:: fc1
+
+
+   .. py:attribute:: fc2
+
+
+   .. py:attribute:: final_layer_norm
+
+
+   .. py:attribute:: ipa
+
+
+   .. py:attribute:: ipa_norm
+
+
+   .. py:attribute:: mha_l
+
+
+   .. py:attribute:: mha_layer_norm
+
+
+.. py:class:: LatentMDGenLayer(embed_dim: int, ffn_embed_dim: int, mha_heads: int, *, dropout: float = 0.0, use_rotary_embeddings: bool = True)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Space-time block: attention over residues, then over frames.
+
+   Build the block.
+
+   :param embed_dim: Model width.
+   :param ffn_embed_dim: Width of the feed-forward hidden layer.
+   :param mha_heads: Heads of both attentions.
+   :param dropout: Dropout on the attention weights.
+   :param use_rotary_embeddings: Rotary positions in both attentions.
+
+
+   .. py:method:: forward(x: torch.Tensor, t: torch.Tensor, mask: torch.Tensor) -> torch.Tensor
+
+      Update the tokens.
+
+      :param x: ``(B, T, L, C)`` tokens.
+      :param t: ``(B, 1, C)`` timestep embedding.
+      :param mask: ``(B, T, L)`` 1 for real residues.
+
+      :returns: ``(B, T, L, C)`` tokens.
+
+
+
+   .. py:attribute:: adaLN_modulation
+
+
+   .. py:attribute:: fc1
+
+
+   .. py:attribute:: fc2
+
+
+   .. py:attribute:: final_layer_norm
+
+
+   .. py:attribute:: mha_l
+
+
+   .. py:attribute:: mha_layer_norm
+
+
+   .. py:attribute:: mha_t
+
+
+.. py:class:: LatentMDGenModel(cfg: MDGenConfig)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Velocity network of MDGen over ``(B, T, L, D)`` trajectory tokens.
+
+   Build the network and initialise it as upstream.
+
+   :param cfg: Architecture and conditioning flags.
+
+   :raises ValueError: If neither a start key frame nor a start and end key
+       frame is configured.
+
+
+   .. py:method:: forward(x: torch.Tensor, t: torch.Tensor, mask: torch.Tensor, start_frames: MolecularDiffusion.data.integrations.mdgen_rigid.Rigid | None = None, end_frames: MolecularDiffusion.data.integrations.mdgen_rigid.Rigid | None = None, x_cond: torch.Tensor | None = None, x_cond_mask: torch.Tensor | None = None, aatype: torch.Tensor | None = None) -> torch.Tensor
+
+      Predict the velocity of the tokens.
+
+      :param x: ``(B, T, L, D)`` noisy tokens (``D`` = ``cfg.latent_dim``).
+      :param t: ``(B,)`` flow time in ``[0, 1]``.
+      :param mask: ``(B, T, L)`` 1 for real residues.
+      :param start_frames: ``(B, L)`` frames of the first key frame.
+      :param end_frames: ``(B, L)`` frames of the last key frame.
+      :param x_cond: ``(B, T, L, cond_dim)`` conditioning tokens (zero where
+                     not conditioned).
+      :param x_cond_mask: ``(B, T, L)`` long, 1 where a token is conditioned.
+      :param aatype: ``(B, L)`` residue types (20 = designed).
+
+      :returns: ``(B, T, L, D)`` velocity.
+
+      :raises ValueError: If ``start_frames`` is missing.
+
+
+
+   .. py:method:: forward_inference(x: torch.Tensor, t: torch.Tensor, mask: torch.Tensor, start_frames: MolecularDiffusion.data.integrations.mdgen_rigid.Rigid | None = None, end_frames: MolecularDiffusion.data.integrations.mdgen_rigid.Rigid | None = None, x_cond: torch.Tensor | None = None, x_cond_mask: torch.Tensor | None = None, aatype: torch.Tensor | None = None) -> torch.Tensor
+
+      Velocity for sampling: the design head becomes a simplex flow.
+
+      Without ``design`` this is :meth:`forward`. With it, the last 20
+      channels of the network output are class logits, turned into the
+      Dirichlet flow of the simplex state ``x[..., -20:]``.
+
+      :param x: ``(B, T, L, D)`` current state.
+      :param t: ``(B,)`` flow time.
+      :param mask: ``(B, T, L)`` 1 for real residues.
+      :param start_frames: ``(B, L)`` frames of the first key frame.
+      :param end_frames: ``(B, L)`` frames of the last key frame.
+      :param x_cond: ``(B, T, L, cond_dim)`` conditioning tokens.
+      :param x_cond_mask: ``(B, T, L)`` long conditioning flags.
+      :param aatype: ``(B, L)`` residue types.
+
+      :returns: ``(B, T, L, D)`` velocity of the state.
+
+
+
+   .. py:method:: initialize_weights() -> None
+
+      Initialise as upstream.
+
+      Xavier on every linear, zero IPA output projections, a sine-cosine
+      ``pos_embed``, small time MLP and zero adaLN and output layers (so a
+      fresh network predicts a zero velocity for the continuous channels).
+
+
+
+   .. py:method:: run_ipa(t: torch.Tensor, mask: torch.Tensor, start_frames: MolecularDiffusion.data.integrations.mdgen_rigid.Rigid, end_frames: MolecularDiffusion.data.integrations.mdgen_rigid.Rigid | None, aatype: torch.Tensor | None, x_d: torch.Tensor | None = None) -> torch.Tensor
+
+      Encode the key-frame geometry (and the sequence) per residue.
+
+      :param t: ``(B, C)`` timestep embedding.
+      :param mask: ``(B, L)`` 1 for real residues.
+      :param start_frames: ``(B, L)`` backbone frames of the first key frame.
+      :param end_frames: ``(B, L)`` backbone frames of the last key frame
+                         (variants with an end frame).
+      :param aatype: ``(B, L)`` residue types, 20 for designed positions.
+      :param x_d: ``(B, L, 20)`` simplex state of the sequence (design).
+
+      :returns: ``(B, L, C)`` residue features.
+
+      :raises ValueError: If an end-frame variant gets no ``end_frames``.
+
+
+
+   .. py:attribute:: cfg
+
+
+   .. py:attribute:: cond_to_emb
+
+
+   .. py:property:: condflow
+      :type: MolecularDiffusion.modules.models.mdgen.dirichlet.DirichletConditionalFlow
+
+
+      The tabulated Dirichlet flow factor, built on first use.
+
+
+   .. py:attribute:: emb_to_latent
+
+
+   .. py:attribute:: ipa_layers
+
+
+   .. py:attribute:: latent_to_emb
+
+
+   .. py:attribute:: layers
+
+
+   .. py:attribute:: mask_to_emb
+
+
+   .. py:attribute:: t_embedder
+
+
+.. py:class:: MDGenConfig
+
+   Architecture and conditioning flags of one MDGen checkpoint.
+
+   The names are upstream's training flags. ``latent_dim`` is derived.
+
+
+   .. py:attribute:: abs_pos_emb
+      :type:  bool
+      :value: True
+
+
+
+   .. py:attribute:: allow_nan_cfactor
+      :type:  bool
+      :value: False
+
+
+
+   .. py:attribute:: alpha_max
+      :type:  float
+      :value: 8.0
+
+
+
+   .. py:property:: cond_dim
+      :type: int
+
+
+      Channels of the conditioning tokens (no simplex channels).
+
+
+   .. py:attribute:: cond_interval
+      :type:  int
+      :value: 0
+
+
+
+   .. py:attribute:: crop
+      :type:  int
+      :value: 4
+
+
+
+   .. py:attribute:: design
+      :type:  bool
+      :value: False
+
+
+
+   .. py:attribute:: dirichlet_flow_temp
+      :type:  float
+      :value: 1.0
+
+
+
+   .. py:attribute:: dropout
+      :type:  float
+      :value: 0.0
+
+
+
+   .. py:attribute:: embed_dim
+      :type:  int
+      :value: 384
+
+
+
+   .. py:property:: end_frame
+      :type: bool
+
+
+      Whether a second key frame (the last one) is fed to the IPA.
+
+
+   .. py:attribute:: grad_checkpointing
+      :type:  bool
+      :value: False
+
+
+
+   .. py:attribute:: inpainting
+      :type:  bool
+      :value: False
+
+
+
+   .. py:attribute:: ipa_head_dim
+      :type:  int
+      :value: 32
+
+
+
+   .. py:attribute:: ipa_heads
+      :type:  int
+      :value: 4
+
+
+
+   .. py:attribute:: ipa_qk
+      :type:  int
+      :value: 8
+
+
+
+   .. py:attribute:: ipa_v
+      :type:  int
+      :value: 8
+
+
+
+   .. py:property:: latent_dim
+      :type: int
+
+
+      21, 28 with an end frame, plus 20 (design).
+
+      :type: Channels per token
+
+
+   .. py:attribute:: mha_heads
+      :type:  int
+      :value: 16
+
+
+
+   .. py:property:: mode
+      :type: str
+
+
+      ``sim``, ``upsampling``, ``tps`` or ``design``.
+
+
+   .. py:attribute:: no_aa_emb
+      :type:  bool
+      :value: False
+
+
+
+   .. py:attribute:: no_rope
+      :type:  bool
+      :value: False
+
+
+
+   .. py:attribute:: no_torsion
+      :type:  bool
+      :value: False
+
+
+
+   .. py:attribute:: num_layers
+      :type:  int
+      :value: 5
+
+
+
+   .. py:attribute:: sim_condition
+      :type:  bool
+      :value: False
+
+
+
+   .. py:attribute:: time_multiplier
+      :type:  float
+      :value: 100.0
+
+
+
+   .. py:attribute:: tps_condition
+      :type:  bool
+      :value: False
+
+
+
+.. py:class:: MDGenFinalLayer(hidden_dim, out_dim)
+
+   Bases: :py:obj:`MolecularDiffusion.modules.models.ldm.denoisers.dit.FinalLayer`
+
+
+   The platform's adaLN output layer applied to ``(B, T, L, C)`` tokens.
+
+   Identical math and parameter names (``norm_final``, ``linear``,
+   ``adaLN_modulation``) to upstream; the tokens are flattened to
+   ``(B, T * L, C)`` for the shared implementation and the conditioning
+   ``(B, 1, C)`` is squeezed to ``(B, C)``.
+
+
+   .. py:method:: forward(x: torch.Tensor, c: torch.Tensor) -> torch.Tensor
+
+      Modulate and project.
+
+      :param x: ``(B, T, L, C)`` tokens.
+      :param c: ``(B, 1, C)`` timestep embedding.
+
+      :returns: ``(B, T, L, out_dim)`` outputs.
+
+
+
+.. py:function:: get_1d_sincos_pos_embed_from_grid(embed_dim: int, pos: numpy.ndarray) -> numpy.ndarray
+
+   Sine-cosine positional embedding of integer positions.
+
+   :param embed_dim: Output channels (even).
+   :param pos: ``(M,)`` positions.
+
+   :returns: ``(M, embed_dim)`` float64 embedding, sines then cosines.
+
+

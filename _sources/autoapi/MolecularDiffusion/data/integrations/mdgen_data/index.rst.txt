@@ -1,0 +1,252 @@
+MolecularDiffusion.data.integrations.mdgen_data
+===============================================
+
+.. py:module:: MolecularDiffusion.data.integrations.mdgen_data
+
+.. autoapi-nested-parse::
+
+   MDGen data: windows of molecular dynamics trajectories of peptides.
+
+   Nothing in the platform's dataset classes holds a trajectory of a backbone,
+   so this ``data._target_`` DataModule (seam S14) builds the windows itself,
+   following upstream's ``MDGenDataset`` (``mdgen/dataset.py``, MIT). The layout
+   on disk is upstream's (written by the dataset converter of the integration;
+   no MD toolkit in package code):
+
+   * ``<root>/<name><suffix>.npy``: float32 ``(frames, residues, 14, 3)`` heavy
+     atom coordinates in Angstrom (atom14 slots, zeros where a residue has no
+     atom), opened with ``mmap_mode="r"``. ATLAS proteins have three replicates,
+     ``<name>_R1`` to ``<name>_R3``.
+   * a split csv with columns ``name`` and ``seqres`` (one-letter sequence).
+
+   An item is a window of ``num_frames`` consecutive frames at a random start,
+   as the frame items of :mod:`MolecularDiffusion.modules.models.mdgen.tokens`:
+   ``trans``, ``rots``, ``torsions``, ``torsion_mask``, ``seqres`` and ``mask``.
+   Frames and torsions are computed on the full chain first and ATLAS proteins
+   are cropped (or padded) afterwards, because the torsions at the edge of a
+   crop depend on the neighbour the crop removes (``dataset.py:50-89``).
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   MolecularDiffusion.data.integrations.mdgen_data.logger
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.data.integrations.mdgen_data.MDGenDataModule
+   MolecularDiffusion.data.integrations.mdgen_data.MDGenDataset
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.data.integrations.mdgen_data.crop_or_pad
+
+
+Module Contents
+---------------
+
+.. py:class:: MDGenDataModule(root: str, train_split: str, val_split: str | None = None, test_split: str | None = None, suffix: str = '', num_frames: int = 1000, crop: int = 4, frame_interval: int = 0, atlas: bool = False, val_repeat: int = 1, atom_vocab: collections.abc.Sequence[str] = ('C', 'N', 'O', 'S'), batch_size: int = 8, num_workers: int = 0, task_type: str = 'diffusion_mdgen', **kwargs: Any)
+
+   DataModule contract: ``load()`` and the three split attributes.
+
+   :param root: Directory of the ``.npy`` trajectories.
+   :param train_split: Csv of the training peptides.
+   :param val_split: Csv of the validation peptides (``None``: the training
+                     split, which is only fit for a smoke run).
+   :param test_split: Csv of the test peptides (``None``: the validation one).
+   :param suffix: Appended to a name to find its array.
+   :param num_frames: Frames of a window (set it to ``${tasks.num_frames}``).
+   :param crop: ATLAS crop (set it to ``${tasks.crop}``).
+   :param frame_interval: Take every n-th frame first.
+   :param atlas: ATLAS proteins (replicates, crop and pad).
+   :param val_repeat: Times the validation split is repeated.
+   :param atom_vocab: Element symbols of the task's one-hot (read by
+                      ``cli/train.py``).
+   :param batch_size: Windows per batch.
+   :param num_workers: Kept for the config; the engine's own
+                       ``engine.num_workers`` sets the loader workers.
+   :param task_type: Passed by ``cli/train.py``, unused.
+   :param \*\*kwargs: Other bundled-config keys (``data_type`` ...), unused.
+
+   Store the data settings; the arguments are described above.
+
+
+   .. py:method:: load() -> None
+
+      Build the three splits.
+
+      :raises FileNotFoundError: A split csv or ``root`` is missing.
+
+
+
+   .. py:attribute:: atlas
+      :value: False
+
+
+
+   .. py:attribute:: atom_vocab
+      :value: ['C', 'N', 'O', 'S']
+
+
+
+   .. py:attribute:: batch_size
+      :value: 8
+
+
+
+   .. py:attribute:: collate_fn
+
+
+   .. py:attribute:: crop
+      :value: 4
+
+
+
+   .. py:attribute:: frame_interval
+      :value: 0
+
+
+
+   .. py:attribute:: kwargs
+
+
+   .. py:attribute:: num_frames
+      :value: 1000
+
+
+
+   .. py:attribute:: num_workers
+      :value: 0
+
+
+
+   .. py:attribute:: root
+
+
+   .. py:attribute:: splits
+
+
+   .. py:attribute:: suffix
+      :value: ''
+
+
+
+   .. py:attribute:: task_type
+      :value: 'diffusion_mdgen'
+
+
+
+   .. py:attribute:: test_set
+      :type:  MDGenDataset | None
+      :value: None
+
+
+
+   .. py:attribute:: train_set
+      :type:  MDGenDataset | None
+      :value: None
+
+
+
+   .. py:attribute:: val_repeat
+      :value: 1
+
+
+
+   .. py:attribute:: valid_set
+      :type:  MDGenDataset | None
+      :value: None
+
+
+
+.. py:class:: MDGenDataset(root: str | pathlib.Path, split: str | pathlib.Path, *, num_frames: int, suffix: str = '', frame_interval: int = 0, atlas: bool = False, crop: int = 256, repeat: int = 1)
+
+   Bases: :py:obj:`torch.utils.data.Dataset`\ [\ :py:obj:`MolecularDiffusion.data.integrations.mdgen_residues.Item`\ ]
+
+
+   Random windows of the trajectories listed in a split csv.
+
+   :param root: Directory of the ``<name><suffix>.npy`` arrays.
+   :param split: Csv with columns ``name`` and ``seqres``.
+   :param num_frames: Frames of a window.
+   :param suffix: Appended to the name to find the array (``_i100`` ...).
+   :param frame_interval: Take every n-th frame first (0 or 1: all).
+   :param atlas: ATLAS proteins: pick one of three replicates at random and
+                 crop or pad to ``crop`` residues.
+   :param crop: Residues of an ATLAS item.
+   :param repeat: Times the split is repeated per epoch.
+
+   Index the split's trajectories; arguments are described above.
+
+
+   .. py:method:: start_pool(limit: int, seed: int = 0) -> list[MolecularDiffusion.data.integrations.mdgen_residues.Item]
+
+      One seeded window per trajectory, up to ``limit``, never padded.
+
+      The task keeps these for the training-time analysis (``sample()``),
+      which needs start windows of the training set's peptides.
+
+
+
+   .. py:attribute:: atlas
+      :value: False
+
+
+
+   .. py:attribute:: crop
+      :value: 256
+
+
+
+   .. py:attribute:: frame_interval
+      :value: 0
+
+
+
+   .. py:attribute:: names
+
+
+   .. py:attribute:: num_frames
+
+
+   .. py:attribute:: repeat
+      :value: 1
+
+
+
+   .. py:attribute:: root
+
+
+   .. py:attribute:: seqres
+
+
+   .. py:attribute:: suffix
+      :value: ''
+
+
+
+.. py:function:: crop_or_pad(item: MolecularDiffusion.data.integrations.mdgen_residues.Item, crop: int, start: int) -> MolecularDiffusion.data.integrations.mdgen_residues.Item
+
+   Fit an item to ``crop`` residues (ATLAS): a window or zero padding.
+
+   :param item: Full-chain frame item.
+   :param crop: Residues of the result.
+   :param start: First residue of the window when the chain is longer.
+
+   :returns: The cropped item, or the padded one (identity frames, zero torsions,
+             residue type 0 and mask 0 on the padding).
+
+
+.. py:data:: logger
+

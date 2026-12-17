@@ -1,0 +1,106 @@
+MolecularDiffusion.modules.models.mdgen.pdb_io
+==============================================
+
+.. py:module:: MolecularDiffusion.modules.models.mdgen.pdb_io
+
+.. autoapi-nested-parse::
+
+   Read a peptide or protein PDB into MDGen's atom14 layout.
+
+   Generation takes its start structure (and, for some checkpoints, an end
+   structure or a whole trajectory) from a PDB file. The reader is ASE's
+   (``format="proteindatabank"``, the same one the platform's PDB writer pairs
+   with), so a multi-model file is a trajectory. Only what the checkpoints were
+   trained on is accepted: the 20 standard residues, heavy atoms, one chain with
+   consecutive residue numbers. Hydrogens and ``OXT`` are dropped with one log
+   line; anything else that does not fit stops the run with a message naming the
+   residue and atom. Alternate locations are not supported (ASE reads each
+   location as its own atom, which shows up as a repeated atom name).
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.mdgen.pdb_io.logger
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.mdgen.pdb_io.PdbStructure
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.mdgen.pdb_io.read_pdb
+
+
+Module Contents
+---------------
+
+.. py:class:: PdbStructure
+
+   A trajectory read from a PDB file.
+
+   .. attribute:: atom14
+
+      ``(F, L, 14, 3)`` float32 coordinates in Angstrom; unused
+      slots are zero.
+
+   .. attribute:: resnames
+
+      Three-letter residue names, ``(L,)``.
+
+   .. attribute:: resnumbers
+
+      Residue numbers of the file, ``(L,)``.
+
+   .. attribute:: seqres
+
+      Residue types in ``0..19`` (``20`` for a non-standard
+      residue read with ``backbone_only``), ``(L,)``.
+
+
+   .. py:attribute:: atom14
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: resnames
+      :type:  tuple[str, ...]
+
+
+   .. py:attribute:: resnumbers
+      :type:  tuple[int, ...]
+
+
+   .. py:attribute:: seqres
+      :type:  numpy.ndarray
+
+
+.. py:function:: read_pdb(path: str | pathlib.Path, *, backbone_only: bool = False) -> PdbStructure
+
+   Read every model of a PDB file as atom14 coordinates.
+
+   :param path: The PDB file.
+   :param backbone_only: Read only N, CA and C of each residue (any other
+                         atom is ignored) and accept any residue name; the design
+                         checkpoint reads nothing else.
+
+   :returns: The structure, one frame per model, in file order.
+
+   :raises ValueError: If the file has no atoms, a residue is not one of the
+       20 standard ones, a heavy atom is missing, repeated or
+       unknown, residue numbers are not consecutive, or the models do
+       not share one atom list.
+
+
+.. py:data:: logger
+

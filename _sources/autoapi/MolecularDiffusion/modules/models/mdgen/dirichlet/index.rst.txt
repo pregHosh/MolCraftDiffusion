@@ -1,0 +1,152 @@
+MolecularDiffusion.modules.models.mdgen.dirichlet
+=================================================
+
+.. py:module:: MolecularDiffusion.modules.models.mdgen.dirichlet
+
+.. autoapi-nested-parse::
+
+   Dirichlet flow matching for the sequence (design) head of MDGen.
+
+   Ported from ``mdgen/utils.py`` (``simplex_proj``,
+   ``DirichletConditionalFlow``), ``mdgen/transport/transport.py``
+   (``t_to_alpha``) and the second half of
+   ``LatentMDGenModel.forward_inference`` (MIT; notice in ``LICENSE``). The
+   method is Dirichlet Flow Matching (Stark et al., 2024, arXiv:2402.05841):
+   residue identities live on the 20-simplex, the probability path at time ``t``
+   is ``Dirichlet(1 + (alpha(t) - 1) * one_hot)`` with ``alpha`` growing linearly
+   from 1 to ``alpha_max``, and the network predicts class logits from which the
+   flow is built analytically.
+
+   The conditional-flow factor is evaluated on the CPU with scipy
+   (regularised incomplete beta functions tabulated on a ``alpha`` grid), so the
+   design model needs scipy; it is a core dependency of the platform.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.mdgen.dirichlet.NUM_CLASSES
+   MolecularDiffusion.modules.models.mdgen.dirichlet.logger
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.mdgen.dirichlet.DirichletConditionalFlow
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.mdgen.dirichlet.dirichlet_flow
+   MolecularDiffusion.modules.models.mdgen.dirichlet.simplex_proj
+   MolecularDiffusion.modules.models.mdgen.dirichlet.t_to_alpha
+
+
+Module Contents
+---------------
+
+.. py:class:: DirichletConditionalFlow(num_classes: int = NUM_CLASSES, alpha_min: float = 1.0, alpha_max: float = 100.0, alpha_spacing: float = 0.01)
+
+   Tabulated conditional flow factor of the Dirichlet path.
+
+   ``c_factor`` is the scalar that turns the class posterior into a flow on
+   the simplex (Dirichlet FM, appendix); it needs the derivative of the
+   regularised incomplete beta function with respect to ``alpha``, which is
+   tabulated once on ``alphas`` by finite differences.
+
+   Tabulate the beta CDF over ``alpha`` and the simplex coordinate.
+
+   :param num_classes: Simplex dimension ``K``.
+   :param alpha_min: Smallest concentration.
+   :param alpha_max: Largest concentration.
+   :param alpha_spacing: Grid step of the concentration.
+
+
+   .. py:method:: c_factor(bs: numpy.ndarray, alpha: float) -> numpy.ndarray
+
+      Flow factor at points ``bs`` of the simplex for ``alpha``.
+
+      Entries where the Dirichlet density under- or overflows are set to 0,
+      as upstream does ("the c factor is 0 near the edge of the simplex for
+      high alpha"). Arithmetic keeps the dtype of ``bs`` (float32 for model
+      activations), matching upstream's float32 underflow behaviour.
+
+      :param bs: ``(*, K)`` points on the simplex.
+      :param alpha: Concentration (a Python float).
+
+      :returns: ``(*, K)`` float64 factors.
+
+
+
+   .. py:attribute:: alpha_spacing
+      :value: 0.01
+
+
+
+   .. py:attribute:: alphas
+
+
+   .. py:attribute:: beta_cdfs_derivative
+
+
+   .. py:attribute:: bs
+
+
+   .. py:attribute:: num_classes
+      :value: 20
+
+
+
+.. py:function:: dirichlet_flow(x_discrete: torch.Tensor, logits: torch.Tensor, t: torch.Tensor, condflow: DirichletConditionalFlow, *, alpha_max: float, temp: float = 1.0, allow_nan_cfactor: bool = False) -> torch.Tensor
+
+   Velocity of the simplex coordinates from the predicted logits.
+
+   :param x_discrete: ``(B, T, L, K)`` current simplex state.
+   :param logits: ``(B, T, L, K)`` network class logits.
+   :param t: ``(B,)`` time (all equal).
+   :param condflow: The tabulated conditional flow.
+   :param alpha_max: Concentration at ``t = 1``.
+   :param temp: Softmax temperature of the logits.
+   :param allow_nan_cfactor: Replace NaN factors by 0 instead of raising.
+
+   :returns: ``(B, T, L, K)`` velocity.
+
+   :raises RuntimeError: If the factor is NaN and ``allow_nan_cfactor`` is off.
+
+
+.. py:function:: simplex_proj(seq: torch.Tensor) -> torch.Tensor
+
+   Project the last axis onto the probability simplex.
+
+   Algorithm of Wang and Carreira-Perpinan (arXiv:1309.1541).
+
+   :param seq: ``(*, K)`` vectors.
+
+   :returns: ``(*, K)`` non-negative vectors summing to one.
+
+
+.. py:function:: t_to_alpha(t: torch.Tensor, alpha_max: float) -> tuple[torch.Tensor, float]
+
+   Concentration of the Dirichlet path at time ``t``.
+
+   :param t: Time in ``[0, 1]``.
+   :param alpha_max: Concentration at ``t = 1``.
+
+   :returns: ``(alpha(t), d alpha / d t)``, where
+             ``alpha(t) = 1 + t (alpha_max - 1)``.
+
+
+.. py:data:: NUM_CLASSES
+   :value: 20
+
+
+.. py:data:: logger
+

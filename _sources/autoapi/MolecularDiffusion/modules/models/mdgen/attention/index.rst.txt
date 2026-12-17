@@ -1,0 +1,225 @@
+MolecularDiffusion.modules.models.mdgen.attention
+=================================================
+
+.. py:module:: MolecularDiffusion.modules.models.mdgen.attention
+
+.. autoapi-nested-parse::
+
+   Multi-head attention with a bias key and rotary positions.
+
+   Ported from MDGen ``mdgen/model/mha.py`` and the ``AttentionWithRoPE``
+   wrapper of ``mdgen/model/latent_model.py`` (Meta Platforms, MIT; notice in
+   ``LICENSE``). Only the path MDGen runs is kept: self-attention, learned bias
+   key and value appended after the projections, a key padding mask, rotary
+   positions and no incremental decoding.
+
+   Rotary layout
+   -------------
+   Upstream rotates with the fair-esm module, which pairs channel ``j`` with
+   channel ``j + head_dim / 2`` (half-split). The platform's
+   :class:`~MolecularDiffusion.modules.models.mdgen.rope.RotaryPositionalEmbeddings`
+   pairs channel ``2j`` with ``2j + 1`` (interleaved) with the same angles
+   ``pos / 10000^(2j / head_dim)``. The two are the same operator in a
+   different channel order, and attention logits do not depend on a channel
+   order shared by queries and keys, so released weights run here after one
+   permutation of the query/key projections and the bias key,
+   :func:`rope_channel_permutation`. The permutation is applied once, by the
+   weight converter, never inside the network; a model trained here is not
+   permuted. ``tests/test_mdgen_ladder.py`` pins the equivalence (a golden
+   vector, and ``torch.equal`` against a ``rotate_half`` reference for random
+   queries and keys including the appended bias key).
+
+   The queries are scaled by ``head_dim ** -0.5`` before the rotation, as
+   upstream; rotation is linear so this equals scaling afterwards up to float
+   rounding. Upstream multiplies with ``bmm`` and a float32 softmax; here
+   :func:`torch.nn.functional.scaled_dot_product_attention` does the same sum,
+   so the two differ by rounding only.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.mdgen.attention.ROPE_BASE
+   MolecularDiffusion.modules.models.mdgen.attention.ROPE_MAX_SEQ_LEN
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.mdgen.attention.AttentionWithRoPE
+   MolecularDiffusion.modules.models.mdgen.attention.MultiheadAttention
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.mdgen.attention.rope_channel_permutation
+   MolecularDiffusion.modules.models.mdgen.attention.rope_inv_freq
+
+
+Module Contents
+---------------
+
+.. py:class:: AttentionWithRoPE(embed_dim: int, num_heads: int, *, dropout: float = 0.0, use_rotary_embeddings: bool = True)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   :class:`MultiheadAttention` under the attribute name ``attn``.
+
+   Kept so state-dict keys read ``mha_l.attn.q_proj.weight`` as upstream.
+
+   Build the wrapped attention.
+
+   :param embed_dim: Model width.
+   :param num_heads: Number of heads.
+   :param dropout: Dropout on the attention weights.
+   :param use_rotary_embeddings: Rotate queries and keys by position.
+
+
+   .. py:method:: forward(x: torch.Tensor, mask: torch.Tensor) -> torch.Tensor
+
+      Self-attend.
+
+      :param x: ``(B, S, C)`` inputs.
+      :param mask: ``(B, S)`` 1 for real positions, 0 for padding.
+
+      :returns: ``(B, S, C)`` outputs.
+
+
+
+   .. py:attribute:: attn
+
+
+.. py:class:: MultiheadAttention(embed_dim: int, num_heads: int, *, dropout: float = 0.0, use_rotary_embeddings: bool = True, max_seq_len: int = ROPE_MAX_SEQ_LEN)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Self-attention over the second axis with a bias key and rotary RoPE.
+
+   The tensors are batch-first ``(B, S, C)``; upstream is sequence-first and
+   its callers transpose, which is dropped here.
+
+   Build the projections.
+
+   :param embed_dim: Model width; divisible by ``num_heads``.
+   :param num_heads: Number of heads.
+   :param dropout: Dropout on the attention weights.
+   :param use_rotary_embeddings: Rotate queries and keys by position.
+   :param max_seq_len: Longest sequence the rotary cache covers (the bias
+                       key counts as one position).
+
+   :raises ValueError: If ``embed_dim`` is not divisible by ``num_heads``.
+
+
+   .. py:method:: forward(x: torch.Tensor, key_keep: torch.Tensor | None = None) -> torch.Tensor
+
+      Attend over the sequence axis.
+
+      :param x: ``(B, S, C)`` inputs.
+      :param key_keep: ``(B, S)`` 1 for positions that may be attended to,
+                       0 for padding. The bias key is never masked.
+
+      :returns: ``(B, S, C)`` outputs.
+
+      :raises ValueError: If the sequence (plus the bias key) is longer than
+          the rotary cache.
+
+
+
+   .. py:method:: reset_parameters() -> None
+
+      Initialise as upstream (the model then re-initialises linears).
+
+
+
+   .. py:attribute:: bias_k
+
+
+   .. py:attribute:: bias_v
+
+
+   .. py:attribute:: dropout
+      :value: 0.0
+
+
+
+   .. py:attribute:: embed_dim
+
+
+   .. py:attribute:: head_dim
+
+
+   .. py:attribute:: k_proj
+
+
+   .. py:attribute:: max_seq_len
+      :value: 2048
+
+
+
+   .. py:attribute:: num_heads
+
+
+   .. py:attribute:: out_proj
+
+
+   .. py:attribute:: q_proj
+
+
+   .. py:attribute:: rot_emb
+      :type:  MolecularDiffusion.modules.models.mdgen.rope.RotaryPositionalEmbeddings | None
+      :value: None
+
+
+
+   .. py:attribute:: scaling
+
+
+   .. py:attribute:: v_proj
+
+
+.. py:function:: rope_channel_permutation(num_heads: int, head_dim: int) -> torch.Tensor
+
+   Index that maps a half-split head layout to the interleaved one.
+
+   Within each head, new channel ``2j`` is old channel ``j`` and new channel
+   ``2j + 1`` is old channel ``j + head_dim / 2``. Apply it as
+   ``q_proj.weight[idx]``, ``q_proj.bias[idx]``, ``k_proj.weight[idx]``,
+   ``k_proj.bias[idx]`` and ``bias_k[..., idx]`` of every attention module
+   of a checkpoint trained with the half-split convention.
+
+   :param num_heads: Number of heads.
+   :param head_dim: Channels per head (even).
+
+   :returns: ``(num_heads * head_dim,)`` long index.
+
+
+.. py:function:: rope_inv_freq(head_dim: int) -> torch.Tensor
+
+   Rotary inverse frequencies of fair-esm, ``1 / 10000^(2j / head_dim)``.
+
+   The converter asserts every ``rot_emb.inv_freq`` buffer of a released
+   checkpoint against this vector before dropping it.
+
+   :param head_dim: Channels per head.
+
+   :returns: ``(head_dim / 2,)`` float32 frequencies.
+
+
+.. py:data:: ROPE_BASE
+   :value: 10000
+
+
+.. py:data:: ROPE_MAX_SEQ_LEN
+   :value: 2048
+
+

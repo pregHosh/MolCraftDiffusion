@@ -1,0 +1,381 @@
+MolecularDiffusion.modules.tasks.flow.mdgen
+===========================================
+
+.. py:module:: MolecularDiffusion.modules.tasks.flow.mdgen
+
+.. autoapi-nested-parse::
+
+   MDGen task: a trajectory of a peptide or protein as one flow sample.
+
+   MDGen (Jing, Stärk, Jaakkola, Berger, arXiv:2409.17808; github.com/bjing2016/
+   mdgen @ 81482a4, MIT) generates a whole molecular dynamics trajectory of a
+   backbone-plus-torsion description at once: one token per (frame, residue),
+   a flow-matching velocity network over all tokens, and conditioning on chosen
+   frames. The network lives in ``modules/models/mdgen`` (notices in its
+   ``LICENSE``). This module binds it to the platform's task contract. One
+   checkpoint is one task:
+
+   ======================  ===================================  ===========
+   mode                    conditioned frames                   sampler
+   ======================  ===================================  ===========
+   ``sim``                 frame 0 (forward simulation)         dopri5
+   ``upsampling``          every ``cond_interval``-th frame     dopri5
+   ``tps``                 frames 0 and -1 (transition path)    dopri5
+   ``design``              residues 0 and 3, all frames         Euler
+   ======================  ===================================  ===========
+
+   The mode follows from the flags (``MDGenConfig``). The windows of the
+   released checkpoints are 1000, 100, 1000, 100 and 250 frames; every
+   ``sample()`` call integrates one or more whole windows.
+
+   Generation goes through ``interference: gen_unconditional_flowmatching`` and
+   the factory's PDB writer: the start structure is ``tasks.sample_input`` (a
+   PDB; a multi-model file is a trajectory), the *rows* of a call are *frames*
+   (``interference.batch_size``) and sizes are ignored. Frames of one call come
+   from one correlated window, so ``num_generate`` counts frames, not
+   independent samples. Each row is written as ``molecule_NNN.xyz`` and
+   ``structure_NNN.pdb`` (residue-labelled), in the coordinate system of the
+   input's first frame.
+
+   Checkpoint keys (``hyper_parameters.model_config``): the 31 arguments the
+   upstream wrapper stored, the 13 flags it defaults to false, ``rope_layout``
+   and ``task_type``; see :class:`ModelTaskFactory`. Weights are
+   ``task.net.*``, upstream's ``model.*`` with the attention channels permuted
+   for the rotary layout (``rope_layout: interleaved_permuted``).
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.tasks.flow.mdgen.ATOM_VOCAB
+   MolecularDiffusion.modules.tasks.flow.mdgen.DEFAULT_EULER_POINTS
+   MolecularDiffusion.modules.tasks.flow.mdgen.ROPE_LAYOUTS
+   MolecularDiffusion.modules.tasks.flow.mdgen.UNSUPPORTED_FLAGS
+   MolecularDiffusion.modules.tasks.flow.mdgen.logger
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.tasks.flow.mdgen.MDGenTask
+   MolecularDiffusion.modules.tasks.flow.mdgen.ModelTaskFactory
+
+
+Module Contents
+---------------
+
+.. py:class:: MDGenTask(net: MolecularDiffusion.modules.models.mdgen.model.LatentMDGenModel, cfg: MolecularDiffusion.modules.models.mdgen.model.MDGenConfig, *, task_type: str, num_frames: int, sampling_method: str, num_steps: int | None, discrete_loss_weight: float, rope_layout: str, atom_vocab: collections.abc.Sequence[str] = ATOM_VOCAB)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Platform task around the MDGen latent network.
+
+   :param net: The network.
+   :param cfg: Its flags (architecture and mode).
+   :param task_type: Checkpoint tag.
+   :param num_frames: Frames of one window.
+   :param sampling_method: ``dopri5`` (adaptive) or ``euler``.
+   :param num_steps: Euler grid points, or ``None`` for upstream's 50.
+   :param discrete_loss_weight: Weight of the sequence loss (design).
+   :param rope_layout: Channel layout of the attention weights.
+   :param atom_vocab: Element symbols of the one-hot (always C, N, O, S).
+
+   Wrap the network; the arguments are described on the class.
+
+
+   .. py:method:: criterion(pred: torch.Tensor, target: torch.Tensor) -> torch.Tensor
+
+      Keep ``val/loss`` the loss itself (the default would square it).
+
+
+
+   .. py:method:: evaluate(pred: torch.Tensor, target: torch.Tensor) -> dict[str, torch.Tensor]
+
+      Validation loss.
+
+
+
+   .. py:method:: forward(batch: MolecularDiffusion.data.integrations.mdgen_residues.Item) -> tuple[torch.Tensor, dict[str, Any]]
+
+      Flow-matching loss of one batch of trajectory windows.
+
+      ``t ~ U(0, 1)`` per window, ``x_t = sin(pi t / 2) x_1 + cos(pi t / 2)
+      x_0``, the target is its time derivative and the loss the masked mean
+      of the squared error. Design adds the cross-entropy of the sequence
+      logits, weighted ``discrete_loss_weight`` (``wrapper.py:367-403``).
+
+      :param batch: ``trans``, ``rots``, ``torsions``, ``torsion_mask``,
+                    ``seqres`` and ``mask`` with a leading batch axis.
+
+      :returns: The loss and the values to log.
+
+
+
+   .. py:method:: predict_and_target(batch: MolecularDiffusion.data.integrations.mdgen_residues.Item) -> tuple[torch.Tensor, torch.Tensor]
+
+      The loss as a prediction against zero (a flow has no target).
+
+
+
+   .. py:method:: sample(batch_size: int | None = None, nodesxsample: Any = None, num_steps: int | None = None, **kwargs: Any) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]
+
+      Generate frames of a trajectory of the input structure.
+
+      Rows are frames: ``len(nodesxsample)`` of them (sizes are ignored;
+      see the module docstring). At generation time the input is
+      ``tasks.sample_input``; during training it is a window kept from the
+      training set (one window per call, the first frames returned).
+
+      :param batch_size: Rows when ``nodesxsample`` is not given.
+      :param nodesxsample: One entry per requested frame.
+      :param num_steps: Euler grid points (design); ignored by the adaptive
+                        sampler.
+      :param \*\*kwargs: ``mode`` from the generator, unused; ``n_frames``
+                         must be 0.
+
+      :returns: ``(one_hot (R, N, 4), charges (R, N, 1) atomic numbers, coords
+                (R, N, 3) in Angstrom, node_mask (R, N, 1))`` on the CPU. The
+                residue labels of the rows are left on ``last_residues``.
+
+      :raises ValueError: ``n_frames`` is positive.
+      :raises RuntimeError: The task holds no input structure.
+
+
+
+   .. py:method:: set_input(path: str) -> None
+
+      Read the start structure of generation from a PDB file.
+
+      :param path: PDB file; a multi-model file is a trajectory.
+
+      :raises ValueError: The structure does not fit this checkpoint (residue
+          count, number of models) or the file is not a heavy-atom
+          single-chain PDB of standard residues.
+
+
+
+   .. py:method:: set_pool(pool: collections.abc.Sequence[MolecularDiffusion.data.integrations.mdgen_residues.Item]) -> None
+
+      Keep training windows for the training-time analysis.
+
+
+
+   .. py:property:: T
+      :type: int
+
+
+      Euler grid points; the adaptive sampler has no step count.
+
+
+   .. py:attribute:: atom_vocab
+      :value: ['C', 'N', 'O', 'S']
+
+
+
+   .. py:attribute:: cfg
+
+
+   .. py:property:: device
+      :type: torch.device
+
+
+      Device of the parameters.
+
+
+   .. py:attribute:: discrete_loss_weight
+
+
+   .. py:attribute:: last_residues
+      :type:  dict[str, Any] | None
+      :value: None
+
+
+
+   .. py:property:: model
+      :type: MDGenTask
+
+
+      The task itself (``task.model.T`` is the S20 step override).
+
+
+   .. py:attribute:: n_node_dist
+      :type:  dict[int, int]
+
+
+   .. py:attribute:: net
+
+
+   .. py:attribute:: node_dist_model
+      :type:  MolecularDiffusion.modules.models.edm.en_diffusion.DistributionNodes | None
+      :value: None
+
+
+
+   .. py:attribute:: num_frames
+
+
+   .. py:attribute:: num_steps
+      :value: 50
+
+
+
+   .. py:attribute:: prop_dist_model
+      :value: None
+
+
+
+   .. py:attribute:: rope_layout
+
+
+   .. py:attribute:: sampling_method
+
+
+   .. py:attribute:: task_type
+
+
+.. py:class:: ModelTaskFactory(task_type: str = 'diffusion_mdgen', embed_dim: int = 384, num_layers: int = 5, mha_heads: int = 16, ipa_heads: int = 4, ipa_head_dim: int = 32, ipa_qk: int = 8, ipa_v: int = 8, prepend_ipa: bool = True, dropout: float = 0.0, time_multiplier: float = 100.0, no_rope: bool = False, abs_pos_emb: bool = True, crop: int = 4, grad_checkpointing: bool = False, path_type: str = 'GVP', prediction: str = 'velocity', discrete_loss_weight: float = 0.5, dirichlet_flow_temp: float = 1.0, alpha_max: float = 8.0, allow_nan_cfactor: bool = False, sim_condition: bool = True, tps_condition: bool = False, inpainting: bool = False, design: bool = False, no_aa_emb: bool = False, no_torsion: bool = False, cond_interval: int = 0, num_frames: int = 1000, sampling_method: str = 'dopri5', num_steps: int | None = None, ema: bool = False, scale_factor: float = 1.0, frame_interval: int = 0, rope_layout: str = 'interleaved', sample_input: str | None = None, sample_pool_limit: int = 8, atom_vocab: collections.abc.Sequence[str] | None = None, train_set: Any = None, **kwargs: Any)
+
+   Hydra entry point (``configs/tasks/diffusion_mdgen.yaml``).
+
+   The argument names are upstream's training flags, so a converted
+   checkpoint's ``model_config`` is this signature. The defaults are the
+   forward-simulation recipe on tetrapeptides; the other checkpoints set:
+
+   * ``tps_condition`` instead of ``sim_condition``: transition path
+     sampling (``num_frames`` 100);
+   * ``sim_condition`` with ``cond_interval: 100``: upsampling;
+   * ``inpainting`` and ``design`` with ``no_aa_emb``, ``no_torsion``,
+     ``sampling_method: euler`` and ``num_frames`` 100: design;
+   * ``sim_condition`` with ``crop: 256``, ``abs_pos_emb: false`` and
+     ``num_frames`` 250: proteins.
+
+   :param task_type: Checkpoint tag.
+   :param embed_dim: Token width.
+   :param num_layers: Space-time layers (and IPA layers).
+   :param mha_heads: Attention heads of the space-time layers.
+   :param ipa_heads: Invariant point attention heads.
+   :param ipa_head_dim: Channels per IPA head.
+   :param ipa_qk: Query/key points per IPA head.
+   :param ipa_v: Value points per IPA head.
+   :param prepend_ipa: Must be true (the key frames enter through IPA layers).
+   :param dropout: Attention dropout.
+   :param time_multiplier: Factor on the flow time before its embedding.
+   :param no_rope: Disable rotary positions.
+   :param abs_pos_emb: Add a learned-length sinusoidal position (``crop``).
+   :param crop: Residues of the positional embedding and of an ATLAS crop.
+   :param grad_checkpointing: Recompute the space-time layers in the backward.
+   :param path_type: Must be ``GVP``.
+   :param prediction: Must be ``velocity``.
+   :param discrete_loss_weight: Weight of the sequence loss (design).
+   :param dirichlet_flow_temp: Temperature of the Dirichlet flow (design).
+   :param alpha_max: Dirichlet concentration at ``t = 1`` (design).
+   :param allow_nan_cfactor: Keep a non-finite Dirichlet factor (design).
+   :param sim_condition: Condition on frame 0.
+   :param tps_condition: Condition on frames 0 and -1.
+   :param inpainting: Condition residues 0 and 3 on all frames (design).
+   :param design: Design residues 1 and 2 (adds the 20 simplex channels).
+   :param no_aa_emb: The network never sees residue types.
+   :param no_torsion: Torsion tokens are zero (design).
+   :param cond_interval: Condition every n-th frame (upsampling).
+   :param num_frames: Frames of one window.
+   :param sampling_method: ``dopri5`` or ``euler``.
+   :param num_steps: Euler grid points (generation-time key); ``null`` is 50.
+   :param ema: Must be false; use ``trainer.ema_decay``.
+   :param scale_factor: Must be 1.
+   :param frame_interval: Informational (the data module strides the data).
+   :param rope_layout: ``interleaved`` for a model trained here,
+                       ``interleaved_permuted`` for converted upstream weights.
+   :param sample_input: PDB file of the start structure (generation-time key).
+   :param sample_pool_limit: Training windows kept for the training analysis.
+   :param atom_vocab: Must be C, N, O, S.
+   :param train_set: The training dataset (seam S2).
+   :param \*\*kwargs: The 12 flags of ``UNSUPPORTED_FLAGS`` (refused when set)
+                      and platform overrides (seam S1), ignored.
+
+   Store the settings; the arguments are described on the class.
+
+
+   .. py:method:: build() -> MDGenTask
+
+      Build the task; keep training windows and the generation input.
+
+
+
+   .. py:attribute:: cfg
+
+
+   .. py:attribute:: discrete_loss_weight
+      :value: 0.5
+
+
+
+   .. py:attribute:: generation_time_keys
+      :value: ('sample_input', 'num_steps')
+
+
+
+   .. py:attribute:: num_frames
+      :value: 1000
+
+
+
+   .. py:attribute:: num_steps
+      :value: None
+
+
+
+   .. py:attribute:: rope_layout
+      :value: 'interleaved'
+
+
+
+   .. py:attribute:: sample_input
+      :value: None
+
+
+
+   .. py:attribute:: sample_pool_limit
+      :value: 8
+
+
+
+   .. py:attribute:: sampling_method
+      :value: 'dopri5'
+
+
+
+   .. py:attribute:: task
+      :type:  MDGenTask | None
+      :value: None
+
+
+
+   .. py:attribute:: task_type
+      :value: 'diffusion_mdgen'
+
+
+
+.. py:data:: ATOM_VOCAB
+   :value: ('C', 'N', 'O', 'S')
+
+
+.. py:data:: DEFAULT_EULER_POINTS
+   :value: 50
+
+
+.. py:data:: ROPE_LAYOUTS
+   :value: ('interleaved', 'interleaved_permuted')
+
+
+.. py:data:: UNSUPPORTED_FLAGS
+   :value: ('hyena', 'mpnn', 'dynamic_mpnn', 'no_frames', 'no_offsets', 'design_key_frames',...
+
+
+.. py:data:: logger
+

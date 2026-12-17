@@ -1,0 +1,128 @@
+MolecularDiffusion.modules.models.mdgen.transport
+=================================================
+
+.. py:module:: MolecularDiffusion.modules.models.mdgen.transport
+
+.. autoapi-nested-parse::
+
+   Flow-matching transport of MDGen: the GVP path, the loss and the samplers.
+
+   Follows ``mdgen/transport`` (MIT; notice in ``LICENSE``), itself the SiT
+   codebase (Ma et al., 2024, https://github.com/willisma/SiT) restricted to the
+   only configuration MDGen uses: velocity prediction on the trigonometric
+   ("GVP") path with ``t ~ U(0, 1)``.
+
+   Path
+   ----
+   ``x_t = sin(pi t / 2) x_1 + cos(pi t / 2) x_0`` with ``x_0 ~ N(0, I)`` the
+   noise and ``x_1`` the data, so ``t = 0`` is noise and ``t = 1`` is data, and
+   the target velocity is ``u_t = d x_t / d t``. The loss is the squared error
+   averaged over the unmasked entries of each sample.
+
+   Samplers
+   --------
+   - :func:`sample_euler` is a fixed-step left Euler on ``linspace(0, 1, N)``
+     (the design variant: 49 steps for ``N = 50``), via the platform's
+     :func:`~MolecularDiffusion.modules.models.goflow.flow.euler_integrate`.
+   - :func:`sample_dopri5` is an adaptive Dormand-Prince 5(4) integrator written
+     here (torchdiffeq is not a dependency). It differs from ``torchdiffeq``'s
+     ``dopri5`` as called by upstream in ways that change the numbers but not
+     the method: the embedded error estimate is Hairer's (as in scipy's
+     ``RK45``; torchdiffeq uses Shampine's), the step controller is the textbook
+     one (safety 0.9, growth at most 10x, shrink at most 5x), the last step is
+     clamped to land on ``t = 1`` instead of interpolating a dense output, and
+     only ``x(1)`` is returned. ``atol = 1e-6`` and ``rtol = 1e-3`` are upstream's
+     tolerances, with the RMS norm over the whole state tensor.
+     ``num_steps`` has no meaning here; it only sets the Euler grid.
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.mdgen.transport.gvp_path
+   MolecularDiffusion.modules.models.mdgen.transport.mean_flat
+   MolecularDiffusion.modules.models.mdgen.transport.sample_dopri5
+   MolecularDiffusion.modules.models.mdgen.transport.sample_euler
+   MolecularDiffusion.modules.models.mdgen.transport.training_losses
+
+
+Module Contents
+---------------
+
+.. py:function:: gvp_path(t: torch.Tensor, x0: torch.Tensor, x1: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]
+
+   Point and velocity of the trigonometric path.
+
+   :param t: ``(B,)`` times in ``[0, 1]``.
+   :param x0: ``(B, *)`` noise.
+   :param x1: ``(B, *)`` data.
+
+   :returns: ``(x_t, u_t)`` with ``x_t = sin(pi t / 2) x1 + cos(pi t / 2) x0`` and
+             ``u_t`` its time derivative.
+
+
+.. py:function:: mean_flat(x: torch.Tensor, mask: torch.Tensor) -> torch.Tensor
+
+   Masked mean over all non-batch dimensions.
+
+   :param x: ``(B, *)`` values.
+   :param mask: ``(B, *)`` weights (1 where ``x`` counts).
+
+   :returns: ``(B,)`` means ``sum(x * mask) / sum(mask)`` per sample.
+
+
+.. py:function:: sample_dopri5(ode_func: collections.abc.Callable[[float, torch.Tensor], torch.Tensor], x_init: torch.Tensor, *, atol: float = 1e-06, rtol: float = 0.001, t0: float = 0.0, t1: float = 1.0, max_steps: int = _MAX_STEPS) -> torch.Tensor
+
+   Adaptive Dormand-Prince 5(4) integration from ``t0`` to ``t1``.
+
+   :param ode_func: ``(t, x) -> dx/dt`` with ``t`` a Python float.
+   :param x_init: State at ``t0``.
+   :param atol: Absolute tolerance.
+   :param rtol: Relative tolerance.
+   :param t0: Start time.
+   :param t1: End time.
+   :param max_steps: Accepted plus rejected steps before giving up.
+
+   :returns: The state at ``t1``.
+
+   :raises RuntimeError: If the step budget is exhausted or the step
+       collapses.
+
+
+.. py:function:: sample_euler(ode_func: collections.abc.Callable[[Any, torch.Tensor], torch.Tensor], x_init: torch.Tensor, num_steps: int = 50) -> torch.Tensor
+
+   Left-Euler integration from ``t = 0`` to ``t = 1`` on a uniform grid.
+
+   :param ode_func: ``(t, x) -> dx/dt`` with ``t`` a 0-d tensor.
+   :param x_init: State at ``t = 0``.
+   :param num_steps: Grid points of ``linspace(0, 1, num_steps)`` (so
+                     ``num_steps - 1`` steps), upstream's ``num_steps`` default 50.
+
+   :returns: The state at ``t = 1``.
+
+
+.. py:function:: training_losses(model: collections.abc.Callable[..., torch.Tensor], x1: torch.Tensor, loss_mask: torch.Tensor, model_kwargs: dict[str, Any], *, aatype1: torch.Tensor | None = None, design: bool = False, alpha_max: float = 8.0, discrete_loss_weight: float = 0.5) -> dict[str, torch.Tensor]
+
+   Velocity loss of one batch (and the sequence loss for design).
+
+   :param model: The network, ``model(x_t, t, **model_kwargs)``.
+   :param x1: ``(B, T, L, D)`` data tokens, without the simplex channels.
+   :param loss_mask: ``(B, T, L, D)`` 1 where the velocity is supervised.
+   :param model_kwargs: Conditioning arguments of the network.
+   :param aatype1: ``(B, L)`` true residue types (design).
+   :param design: Also sample a Dirichlet state for the sequence and add the
+                  cross-entropy of the predicted logits.
+   :param alpha_max: Dirichlet concentration at ``t = 1`` (design).
+   :param discrete_loss_weight: Weight of the cross-entropy against the
+                                velocity loss (design).
+
+   :returns: A dict with ``loss`` ``(B,)`` (the training objective), ``t``,
+             ``pred``, and for design ``loss_continuous``, ``loss_discrete`` and
+             ``logits``.
+
+   :raises ValueError: If ``design`` is set without ``aatype1``.
+
+

@@ -1,0 +1,125 @@
+MolecularDiffusion.modules.models.mdgen.ipa
+===========================================
+
+.. py:module:: MolecularDiffusion.modules.models.mdgen.ipa
+
+.. autoapi-nested-parse::
+
+   Invariant point attention (AlphaFold 2, algorithm 22) without a pair stack.
+
+   Ported from MDGen ``mdgen/model/ipa.py`` (OpenFold, Apache-2.0, notice in
+   ``LICENSE``), keeping its parameter names so released weights load without
+   renaming: ``linear_q``, ``linear_kv``, ``linear_q_points``,
+   ``linear_kv_points``, ``head_weights`` and ``linear_out``. MDGen always uses
+   ``c_z = 0``, so the pair terms are not ported; the OpenFold ``Linear``
+   wrapper is a plain :class:`torch.nn.Linear` (the model re-initialises every
+   linear layer anyway).
+
+   The point projections are split in three contiguous blocks (all x, then all
+   y, then all z), as in upstream; do not reinterpret them as interleaved.
+
+   This is deliberately not
+   ``MolecularDiffusion.modules.models.motiflow.ipa`` (CC BY-NC 4.0).
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.mdgen.ipa.InvariantPointAttention
+
+
+Module Contents
+---------------
+
+.. py:class:: InvariantPointAttention(c_s: int, c_z: int, c_hidden: int, no_heads: int, no_qk_points: int, no_v_points: int, inf: float = 100000.0, eps: float = 1e-08, dropout: float = 0.0)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Attention over residues whose queries, keys and values include points.
+
+   Points are predicted in each residue's local frame and compared in the
+   global frame, so the output is invariant to a global rigid motion of
+   ``r``.
+
+   Build the projections.
+
+   :param c_s: Single-representation channels.
+   :param c_z: Pair-representation channels; only 0 is supported.
+   :param c_hidden: Hidden channels per head.
+   :param no_heads: Number of heads.
+   :param no_qk_points: Query/key points per head.
+   :param no_v_points: Value points per head.
+   :param inf: Magnitude of the additive mask on padded pairs.
+   :param eps: Added under the square root of the point norms.
+   :param dropout: Dropout on the attention weights.
+
+   :raises ValueError: If ``c_z`` is not 0.
+
+
+   .. py:method:: forward(s: torch.Tensor, r: MolecularDiffusion.data.integrations.mdgen_rigid.Rigid, frame_mask: torch.Tensor | None = None) -> torch.Tensor
+
+      Update the single representation.
+
+      :param s: ``(*, N, c_s)`` single representation.
+      :param r: ``(*, N)`` frames.
+      :param frame_mask: ``(*, N)`` 1 for real residues, 0 for padding.
+
+      :returns: ``(*, N, c_s)`` update (to be added to ``s`` by the caller).
+
+
+
+   .. py:attribute:: c_hidden
+
+
+   .. py:attribute:: c_s
+
+
+   .. py:attribute:: c_z
+
+
+   .. py:attribute:: dropout
+      :value: 0.0
+
+
+
+   .. py:attribute:: eps
+      :value: 1e-08
+
+
+
+   .. py:attribute:: head_weights
+
+
+   .. py:attribute:: inf
+      :value: 100000.0
+
+
+
+   .. py:attribute:: linear_kv
+
+
+   .. py:attribute:: linear_kv_points
+
+
+   .. py:attribute:: linear_out
+
+
+   .. py:attribute:: linear_q
+
+
+   .. py:attribute:: linear_q_points
+
+
+   .. py:attribute:: no_heads
+
+
+   .. py:attribute:: no_qk_points
+
+
+   .. py:attribute:: no_v_points
+
+

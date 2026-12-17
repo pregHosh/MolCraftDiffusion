@@ -1,0 +1,205 @@
+MolecularDiffusion.modules.models.mdgen.tokens
+==============================================
+
+.. py:module:: MolecularDiffusion.modules.models.mdgen.tokens
+
+.. autoapi-nested-parse::
+
+   MDGen tokens: backbone frames and torsions to SE(3)-invariant tokens.
+
+   Ported from ``mdgen/wrapper.py`` (``prep_batch``, lines 283-365, and the tail
+   of ``inference``, lines 456-484), ``mdgen/utils.py:get_offsets`` and the
+   window construction of ``sim_inference.py``, ``tps_inference.py`` and
+   ``upsampling_inference.py`` (MIT; notice in ``LICENSE``).
+
+   A *frame item* is a dict of one trajectory, upstream's batch layout without
+   the batch axis (built by
+   :func:`~MolecularDiffusion.data.integrations.mdgen_residues.frame_item`):
+
+   ``trans (F, L, 3)``, ``rots (F, L, 3, 3)``, ``torsions (F, L, 7, 2)``
+   (pre-omega, phi, psi, chi1-chi4 as sine and cosine), ``torsion_mask (L, 7)``,
+   ``seqres (L,)`` and ``mask (L,)``. A *batch* adds a leading axis ``B``.
+
+   One token per (frame, residue) holds the offsets of the residue's backbone
+   frame relative to the same residue in the first frame (a unit quaternion with
+   non-negative real part, then the translation) and its 7 torsions: 21 values,
+   or 28 when the offsets relative to the last frame are appended (transition
+   path sampling, design). Design adds the 20 simplex channels in the loss and
+   sampler, not here. A rigid motion of the whole structure leaves every token
+   unchanged.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.mdgen.tokens.COND_IDX
+   MolecularDiffusion.modules.models.mdgen.tokens.DESIGN_IDX
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.mdgen.tokens.TokenBatch
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.mdgen.tokens.decode_tokens
+   MolecularDiffusion.modules.models.mdgen.tokens.design_window
+   MolecularDiffusion.modules.models.mdgen.tokens.encode_tokens
+   MolecularDiffusion.modules.models.mdgen.tokens.get_offsets
+   MolecularDiffusion.modules.models.mdgen.tokens.select_frames
+   MolecularDiffusion.modules.models.mdgen.tokens.sim_window
+   MolecularDiffusion.modules.models.mdgen.tokens.to_batch
+   MolecularDiffusion.modules.models.mdgen.tokens.tps_window
+   MolecularDiffusion.modules.models.mdgen.tokens.upsampling_windows
+
+
+Module Contents
+---------------
+
+.. py:class:: TokenBatch
+
+   Bases: :py:obj:`NamedTuple`
+
+
+   What the network and the loss take, from one batch.
+
+   Initialize self.  See help(type(self)) for accurate signature.
+
+
+   .. py:attribute:: latents
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: loss_mask
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: model_kwargs
+      :type:  dict[str, Any]
+
+
+   .. py:attribute:: rigids
+      :type:  MolecularDiffusion.data.integrations.mdgen_rigid.Rigid
+
+
+.. py:function:: decode_tokens(samples: torch.Tensor, rigids: MolecularDiffusion.data.integrations.mdgen_rigid.Rigid, seqres: torch.Tensor, cfg: MolecularDiffusion.modules.models.mdgen.model.MDGenConfig) -> tuple[torch.Tensor, torch.Tensor]
+
+   Sampled tokens to atoms (the tail of ``inference``).
+
+   Frames are composed onto the first frame of ``rigids``, so the output
+   sits in the coordinate system of the input structure.
+
+   :param samples: ``(B, T, L, D)`` tokens at ``t = 1`` (design: with the
+                   simplex channels last).
+   :param rigids: ``(B, T, L)`` frames of the batch; only frame 0 is read.
+   :param seqres: ``(B, L)`` residue types used to place the atoms.
+   :param cfg: The checkpoint's flags.
+
+   :returns: ``(atom14 (B, T, L, 14, 3), residue types (B, T, L))``; the types
+             are the argmax of the simplex under design, ``seqres`` otherwise.
+
+
+.. py:function:: design_window(source: MolecularDiffusion.data.integrations.mdgen_residues.Item, num_frames: int) -> MolecularDiffusion.data.integrations.mdgen_residues.Item
+
+   Design: the first ``num_frames`` frames of the input.
+
+   :param source: Item with at least ``num_frames`` frames.
+   :param num_frames: Frames of the checkpoint's window.
+
+   :returns: The window item.
+
+   :raises ValueError: If the input has fewer frames than the window.
+
+
+.. py:function:: encode_tokens(batch: MolecularDiffusion.data.integrations.mdgen_residues.Item, cfg: MolecularDiffusion.modules.models.mdgen.model.MDGenConfig) -> TokenBatch
+
+   Tokens, loss mask and conditioning of a batch (``prep_batch``).
+
+   :param batch: Frame items stacked on a leading axis.
+   :param cfg: The checkpoint's flags.
+
+   :returns: The frames, the ``(B, T, L, D)`` tokens with ``D`` 21 or 28, the
+             loss mask of the same shape and the network's conditioning
+             arguments.
+
+
+.. py:function:: get_offsets(ref: MolecularDiffusion.data.integrations.mdgen_rigid.Rigid, rigids: MolecularDiffusion.data.integrations.mdgen_rigid.Rigid) -> torch.Tensor
+
+   Frames expressed in a reference frame, as 7 numbers.
+
+   :param ref: ``(B, 1, L)`` reference frames.
+   :param rigids: ``(B, T, L)`` frames.
+
+   :returns: quaternion (real part non-negative) then
+             translation of ``ref^-1 * rigids``.
+   :rtype: ``(B, T, L, 7)``
+
+
+.. py:function:: select_frames(item: MolecularDiffusion.data.integrations.mdgen_residues.Item, index: Any) -> MolecularDiffusion.data.integrations.mdgen_residues.Item
+
+   Some frames of an item (``index`` a slice, list or int).
+
+
+.. py:function:: sim_window(source: MolecularDiffusion.data.integrations.mdgen_residues.Item, num_frames: int) -> MolecularDiffusion.data.integrations.mdgen_residues.Item
+
+   Forward simulation and ATLAS: frame 0 repeated over the window.
+
+   Only frame 0 reaches the network; the repetition is upstream's way to
+   give the batch its frame axis (``sim_inference.py:72-79``).
+
+   :param source: Item whose first frame is the start structure.
+   :param num_frames: Frames of the checkpoint's window.
+
+   :returns: The window item.
+
+
+.. py:function:: to_batch(item: MolecularDiffusion.data.integrations.mdgen_residues.Item) -> MolecularDiffusion.data.integrations.mdgen_residues.Item
+
+   A frame item as a batch of one.
+
+
+.. py:function:: tps_window(source: MolecularDiffusion.data.integrations.mdgen_residues.Item, num_frames: int) -> MolecularDiffusion.data.integrations.mdgen_residues.Item
+
+   Transition path sampling: start repeated, last frame the end state.
+
+   :param source: Item whose first frame is the start and last frame the end
+                  (``tps_inference.py:59-66``).
+   :param num_frames: Frames of the checkpoint's window.
+
+   :returns: The window item.
+
+
+.. py:function:: upsampling_windows(source: MolecularDiffusion.data.integrations.mdgen_residues.Item, num_frames: int, cond_interval: int) -> list[MolecularDiffusion.data.integrations.mdgen_residues.Item]
+
+   Upsampling: coarse frames every ``cond_interval``, identity between.
+
+   Each window takes ``num_frames / cond_interval`` consecutive coarse
+   frames; a remainder is dropped (``upsampling_inference.py:47-66``).
+
+   :param source: Item whose frames are the coarse trajectory.
+   :param num_frames: Frames of the checkpoint's window.
+   :param cond_interval: Fine frames between two coarse frames.
+
+   :returns: One window item per full group of coarse frames.
+
+   :raises ValueError: If there are fewer coarse frames than one window needs.
+
+
+.. py:data:: COND_IDX
+   :value: (0, 3)
+
+
+.. py:data:: DESIGN_IDX
+   :value: (1, 2)
+
+

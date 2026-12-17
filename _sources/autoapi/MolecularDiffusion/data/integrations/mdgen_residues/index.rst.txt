@@ -1,0 +1,265 @@
+MolecularDiffusion.data.integrations.mdgen_residues
+===================================================
+
+.. py:module:: MolecularDiffusion.data.integrations.mdgen_residues
+
+.. autoapi-nested-parse::
+
+   Residue tables and backbone, torsion and side-chain geometry.
+
+   Ported from MDGen ``mdgen/residue_constants.py``, ``geometry.py`` and
+   ``tensor_utils.py`` (OpenFold, Apache-2.0, notice in
+   ``modules/models/mdgen/LICENSE``). Everything here is deterministic
+   geometry; there is no learned part.
+
+   This module lives in the data layer (as :mod:`.lddm_data_utils` does for
+   LDDM) because the dataset turns atoms into frames and torsions in its
+   workers and the package layering (``tests/test_layering.py``) forbids a data
+   module from importing ``modules``; the network package imports it upward.
+   For the same reason :data:`ATOM14_NAMES` is defined here (the AlphaFold
+   atom14 table).
+
+   A residue is described the AlphaFold way:
+
+   - **atom14**: the heavy atoms of one residue in PDB order, padded to 14 slots
+     (slots 0-3 are N, CA, C, O for every residue).
+   - **atom37**: the same atoms on a 37-name grid (N=0, CA=1, C=2, CB=3, O=4,
+     ...). Torsions are computed on this grid because psi uses O (index 4).
+   - **frames and torsions**: one backbone frame per residue (N, CA, C by
+     Gram-Schmidt, flipped by diag(-1, 1, -1) as AlphaFold does) and seven
+     torsion angles (pre-omega, phi, psi, chi1-chi4) stored as ``(sin, cos)``.
+     :func:`frames_torsions_to_atom14` rebuilds all atoms from them.
+   - **frame item**: a trajectory ``(F, L, 14, 3)`` as the dict of frames and
+     torsions that tokens and batches are made of (:func:`frame_item`).
+
+   The two large literals (chi atom names and idealised rigid-group atom
+   positions) are copied from upstream by script, not typed; the derived arrays
+   are pinned by sha256 in ``tests/test_mdgen_ladder.py`` against the arrays
+   upstream's own constructors produce.
+
+   Residue order is ``ARNDCQEGHILKMFPSTWYV`` (index 20 is the unknown residue,
+   whose table rows are zero), as upstream and the released checkpoints.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   MolecularDiffusion.data.integrations.mdgen_residues.ATOM14_NAMES
+   MolecularDiffusion.data.integrations.mdgen_residues.ATOM_ORDER
+   MolecularDiffusion.data.integrations.mdgen_residues.ATOM_TYPES
+   MolecularDiffusion.data.integrations.mdgen_residues.BACKBONE_SLOTS
+   MolecularDiffusion.data.integrations.mdgen_residues.CHI_ANGLES_ATOMS
+   MolecularDiffusion.data.integrations.mdgen_residues.ELEMENT_Z
+   MolecularDiffusion.data.integrations.mdgen_residues.FRAME_KEYS
+   MolecularDiffusion.data.integrations.mdgen_residues.Item
+   MolecularDiffusion.data.integrations.mdgen_residues.NUM_ATOM14
+   MolecularDiffusion.data.integrations.mdgen_residues.NUM_RESTYPES
+   MolecularDiffusion.data.integrations.mdgen_residues.NUM_TORSIONS
+   MolecularDiffusion.data.integrations.mdgen_residues.RESNAMES
+   MolecularDiffusion.data.integrations.mdgen_residues.RESNAME_ORDER
+   MolecularDiffusion.data.integrations.mdgen_residues.RESTYPES
+   MolecularDiffusion.data.integrations.mdgen_residues.RESTYPE_ORDER
+   MolecularDiffusion.data.integrations.mdgen_residues.RIGID_GROUP_ATOM_POSITIONS
+   MolecularDiffusion.data.integrations.mdgen_residues.TABLES
+   MolecularDiffusion.data.integrations.mdgen_residues.UNK_RESTYPE
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.data.integrations.mdgen_residues.ResidueTables
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.data.integrations.mdgen_residues.atom14_to_atom37
+   MolecularDiffusion.data.integrations.mdgen_residues.atom14_to_frames
+   MolecularDiffusion.data.integrations.mdgen_residues.atom37_to_torsions
+   MolecularDiffusion.data.integrations.mdgen_residues.frame_item
+   MolecularDiffusion.data.integrations.mdgen_residues.frames_torsions_to_atom14
+   MolecularDiffusion.data.integrations.mdgen_residues.torsion_angles_to_frames
+
+
+Module Contents
+---------------
+
+.. py:class:: ResidueTables
+
+   Bases: :py:obj:`NamedTuple`
+
+
+   Per-residue lookup tables, row 20 being the unknown residue (zeros).
+
+   Initialize self.  See help(type(self)) for accurate signature.
+
+
+   .. py:attribute:: atom14_mask
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: atom14_rigid_group_positions
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: atom14_to_atom37
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: atom14_to_rigid_group
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: atom37_mask
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: atom37_to_atom14
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: chi_angles_mask
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: chi_atom_indices
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: rigid_group_default_frame
+      :type:  numpy.ndarray
+
+
+.. py:function:: atom14_to_atom37(atom14: torch.Tensor, aatype: torch.Tensor) -> torch.Tensor
+
+   Re-index atom14 coordinates onto the atom37 grid.
+
+   :param atom14: ``(*, 14, 3)`` coordinates.
+   :param aatype: ``(*)`` residue types in ``0..19``.
+
+   :returns: ``(*, 37, 3)`` coordinates, zero where the residue has no such atom.
+
+
+.. py:function:: atom14_to_frames(atom14: torch.Tensor) -> MolecularDiffusion.data.integrations.mdgen_rigid.Rigid
+
+   Backbone frame of each residue from its N, CA and C atoms.
+
+   :param atom14: ``(*, 14, 3)`` coordinates (only slots 0-2 are read).
+
+   :returns: origin at CA, x axis from
+             the CA towards C, then composed with ``diag(-1, 1, -1)``.
+   :rtype: AlphaFold backbone frames of shape ``*``
+
+
+.. py:function:: atom37_to_torsions(atom37: torch.Tensor, aatype: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]
+
+   Compute pre-omega, phi, psi and chi1-chi4 as ``(sin, cos)`` pairs.
+
+   The residue axis is the one before the atom axis, the first residue has
+   no predecessor (its pre-omega and phi are masked) and psi uses the
+   carbonyl oxygen (atom37 index 4), as in AlphaFold.
+
+   :param atom37: ``(*, L, 37, 3)`` coordinates of consecutive residues.
+   :param aatype: ``(*, L)`` residue types in ``0..19``.
+
+   :returns: ``(torsions (*, L, 7, 2), mask (*, L, 7))``. Masked entries hold
+             finite but meaningless values.
+
+
+.. py:function:: frame_item(atom14: torch.Tensor, seqres: torch.Tensor) -> Item
+
+   Backbone frames and torsions of a trajectory.
+
+   :param atom14: ``(F, L, 14, 3)`` heavy-atom coordinates in Angstrom.
+   :param seqres: ``(L,)`` residue types in ``0..19``.
+
+   :returns: The frame item (``mask`` all ones).
+
+
+.. py:function:: frames_torsions_to_atom14(frames: MolecularDiffusion.data.integrations.mdgen_rigid.Rigid, torsions: torch.Tensor, aatype: torch.Tensor) -> torch.Tensor
+
+   Place every atom of every residue from its frame and torsions.
+
+   :param frames: ``(*)`` backbone frames.
+   :param torsions: ``(*, 7, 2)`` unit ``(sin, cos)`` pairs.
+   :param aatype: ``(*)`` residue types in ``0..19``.
+
+   :returns: ``(*, 14, 3)`` coordinates, zero in the unused slots.
+
+
+.. py:function:: torsion_angles_to_frames(frames: MolecularDiffusion.data.integrations.mdgen_rigid.Rigid, alpha: torch.Tensor, aatype: torch.Tensor) -> MolecularDiffusion.data.integrations.mdgen_rigid.Rigid
+
+   Frames of the eight rigid groups of every residue.
+
+   :param frames: ``(*)`` backbone frames.
+   :param alpha: ``(*, 7, 2)`` torsions as ``(sin, cos)`` (pre-omega, phi, psi,
+                 chi1-chi4); each pair must be unit length.
+   :param aatype: ``(*)`` residue types.
+
+   :returns: ``(*, 8)`` frames from each rigid group to the global frame.
+
+
+.. py:data:: ATOM14_NAMES
+   :type:  dict[str, tuple[str, ...]]
+
+.. py:data:: ATOM_ORDER
+
+.. py:data:: ATOM_TYPES
+   :value: ('N', 'CA', 'C', 'CB', 'O', 'CG', 'CG1', 'CG2', 'OG', 'OG1', 'SG', 'CD', 'CD1', 'CD2', 'ND1',...
+
+
+.. py:data:: BACKBONE_SLOTS
+   :value: (0, 1, 2)
+
+
+.. py:data:: CHI_ANGLES_ATOMS
+   :type:  dict[str, tuple[tuple[str, ...], ...]]
+
+.. py:data:: ELEMENT_Z
+
+.. py:data:: FRAME_KEYS
+   :value: ('trans', 'rots', 'torsions')
+
+
+.. py:data:: Item
+
+.. py:data:: NUM_ATOM14
+   :value: 14
+
+
+.. py:data:: NUM_RESTYPES
+   :value: 20
+
+
+.. py:data:: NUM_TORSIONS
+   :value: 7
+
+
+.. py:data:: RESNAMES
+   :value: ('ALA', 'ARG', 'ASN', 'ASP', 'CYS', 'GLN', 'GLU', 'GLY', 'HIS', 'ILE', 'LEU', 'LYS', 'MET',...
+
+
+.. py:data:: RESNAME_ORDER
+
+.. py:data:: RESTYPES
+   :value: 'ARNDCQEGHILKMFPSTWYV'
+
+
+.. py:data:: RESTYPE_ORDER
+
+.. py:data:: RIGID_GROUP_ATOM_POSITIONS
+   :type:  dict[str, tuple[tuple[str, int, tuple[float, float, float]], ...]]
+
+.. py:data:: TABLES
+
+.. py:data:: UNK_RESTYPE
+   :value: 20
+
+

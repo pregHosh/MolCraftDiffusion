@@ -1,0 +1,292 @@
+MolecularDiffusion.data.integrations.mdgen_rigid
+================================================
+
+.. py:module:: MolecularDiffusion.data.integrations.mdgen_rigid
+
+.. autoapi-nested-parse::
+
+   Rotations and rigid transforms of residue backbone frames.
+
+   Ported from MDGen ``mdgen/rigid_utils.py``, which vendors OpenFold's
+   ``openfold/utils/rigid_utils.py`` (Apache-2.0, Copyright 2021 AlQuraishi
+   Laboratory and DeepMind Technologies Limited; notice in
+   ``modules/models/mdgen/LICENSE``).
+
+   This module lives in the data layer because the dataset computes frames in
+   its workers and a data module may not import ``modules`` (see
+   :mod:`.mdgen_residues`); the network package imports it upward.
+
+   Only what MDGen calls is kept. A rotation is always a ``(*, 3, 3)`` matrix
+   tensor (upstream's matrix-or-quaternion ``Rotation`` object is gone) and a
+   :class:`Rigid` is the pair ``(rots (*, 3, 3), trans (*, 3))``. The matrix
+   products stay hand-written so that mixed precision never downcasts a frame.
+   Tensors are float32 or float64 (anything else is promoted to float32, as
+   upstream forces float32); float64 is kept so that the invariance tests can
+   run in double precision.
+
+   The quaternion of a rotation matrix comes from the top eigenvector of the 4x4
+   matrix of Bar-Itzhack (as upstream), so its sign is arbitrary. Data tokens
+   fix the sign (real part >= 0) in ``modules.models.mdgen.tokens``; the sign
+   the network sees for the end-frame offsets of the inpainting and
+   interpolation variants follows upstream's ``eigh`` call.
+
+   This is deliberately not
+   ``MolecularDiffusion.modules.models.motiflow.rigid_utils``: that copy is
+   CC BY-NC 4.0 (see ``motiflow/NOTICE``); this one is ported from the
+   Apache-2.0 original.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.data.integrations.mdgen_rigid.Rigid
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.data.integrations.mdgen_rigid.quat_to_rot
+   MolecularDiffusion.data.integrations.mdgen_rigid.rot_matmul
+   MolecularDiffusion.data.integrations.mdgen_rigid.rot_to_quat
+   MolecularDiffusion.data.integrations.mdgen_rigid.rot_vec_mul
+
+
+Module Contents
+---------------
+
+.. py:class:: Rigid(rots: torch.Tensor, trans: torch.Tensor)
+
+   A stack of rigid transforms ``x -> rots @ x + trans``.
+
+   Behaves like a tensor of shape ``rots.shape[:-2]``: indexing, ``cat``
+   and ``unsqueeze`` act on those leading dimensions.
+
+   Store a stack of rotations and translations.
+
+   :param rots: ``(*, 3, 3)`` rotation matrices.
+   :param trans: ``(*, 3)`` translations.
+
+   :raises ValueError: If the shapes are incompatible.
+
+
+   .. py:method:: apply(pts: torch.Tensor) -> torch.Tensor
+
+      Transform points.
+
+      :param pts: ``(*, 3)`` points, broadcast against the transforms.
+
+      :returns: ``rots @ pts + trans``.
+
+
+
+   .. py:method:: cat(ts: collections.abc.Sequence[Rigid], dim: int) -> Rigid
+      :staticmethod:
+
+
+      Concatenate along a leading dimension.
+
+      :param ts: The transforms to join.
+      :param dim: The dimension, counted over the leading shape ``*``.
+
+      :returns: The concatenation.
+
+
+
+   .. py:method:: compose(other: Rigid) -> Rigid
+
+      Return ``self`` after ``other``: ``x -> self(other(x))``.
+
+      :param other: The transform applied first.
+
+      :returns: The composition.
+
+
+
+   .. py:method:: from_3_points(p_neg_x_axis: torch.Tensor, origin: torch.Tensor, p_xy_plane: torch.Tensor, eps: float = _EPS) -> Rigid
+      :staticmethod:
+
+
+      Build frames from three points by Gram-Schmidt (AlphaFold alg. 21).
+
+      :param p_neg_x_axis: ``(*, 3)`` points on the negative x axis.
+      :param origin: ``(*, 3)`` frame origins.
+      :param p_xy_plane: ``(*, 3)`` points in the xy plane.
+      :param eps: Added under the square root of both norms.
+
+      :returns: Frames of shape ``*``.
+
+
+
+   .. py:method:: from_tensor_4x4(t: torch.Tensor) -> Rigid
+      :staticmethod:
+
+
+      Unpack homogeneous ``(*, 4, 4)`` matrices.
+
+      :param t: ``(*, 4, 4)`` homogeneous transformation matrices.
+
+      :returns: The transforms.
+
+      :raises ValueError: If the last two dimensions are not 4x4.
+
+
+
+   .. py:method:: from_tensor_7(t: torch.Tensor, *, normalize_quats: bool = False) -> Rigid
+      :staticmethod:
+
+
+      Unpack ``(*, 7)`` quaternion plus translation.
+
+      :param t: ``(*, 7)`` as written by :meth:`to_tensor_7`.
+      :param normalize_quats: Whether to normalise the quaternion first.
+
+      :returns: The transforms.
+
+      :raises ValueError: If the last dimension is not 7.
+
+
+
+   .. py:method:: identity(shape: collections.abc.Sequence[int], dtype: torch.dtype = torch.float32, device: torch.device | str | None = None) -> Rigid
+      :staticmethod:
+
+
+      Build identity transforms.
+
+      :param shape: The leading shape ``*``.
+      :param dtype: The dtype of both tensors.
+      :param device: The device of both tensors.
+
+      :returns: Identity transforms of shape ``shape``.
+
+
+
+   .. py:method:: invert() -> Rigid
+
+      Return the inverse transforms.
+
+      :returns: Transforms with ``rots^T`` and ``-rots^T @ trans``.
+
+
+
+   .. py:method:: invert_apply(pts: torch.Tensor) -> torch.Tensor
+
+      Apply the inverse transform to points.
+
+      :param pts: ``(*, 3)`` points, broadcast against the transforms.
+
+      :returns: ``rots^T @ (pts - trans)``.
+
+
+
+   .. py:method:: to_tensor_7() -> torch.Tensor
+
+      Pack as a quaternion followed by the translation.
+
+      :returns: ``(w, x, y, z, tx, ty, tz)``, the quaternion sign
+                following :func:`rot_to_quat`.
+      :rtype: ``(*, 7)``
+
+
+
+   .. py:method:: to_tensor_7_canonical() -> torch.Tensor
+
+      Like :meth:`to_tensor_7`, with a non-negative real part.
+
+      ``q`` and ``-q`` are the same rotation, and the sign that
+      :func:`rot_to_quat` returns changes with the LAPACK variant and
+      with rounding (the lower three eigenvalues of its matrix are
+      equal), so the sign is fixed here.
+
+      :returns: ``(*, 7)`` as :meth:`to_tensor_7`, ``w >= 0``.
+
+
+
+   .. py:method:: unsqueeze(dim: int) -> Rigid
+
+      Insert a dimension, counted over the leading shape ``*``.
+
+      :param dim: The position, positive or negative.
+
+      :returns: The unsqueezed transforms.
+
+      :raises ValueError: If ``dim`` is out of range.
+
+
+
+   .. py:property:: device
+      :type: torch.device
+
+
+      The device of both tensors.
+
+
+   .. py:property:: dtype
+      :type: torch.dtype
+
+
+      The dtype of both tensors.
+
+
+   .. py:attribute:: rots
+
+
+   .. py:property:: shape
+      :type: torch.Size
+
+
+      The leading (batch) shape ``*``.
+
+
+   .. py:attribute:: trans
+
+
+.. py:function:: quat_to_rot(quat: torch.Tensor) -> torch.Tensor
+
+   Convert quaternions ``(w, x, y, z)`` to rotation matrices.
+
+   The quaternion is used as given: normalise it first.
+
+   :param quat: ``(*, 4)`` quaternions.
+
+   :returns: ``(*, 3, 3)`` rotation matrices.
+
+
+.. py:function:: rot_matmul(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor
+
+   Multiply two stacks of 3x3 matrices, written out by hand.
+
+   :param a: ``(*, 3, 3)`` left factors.
+   :param b: ``(*, 3, 3)`` right factors.
+
+   :returns: ``(*, 3, 3)`` products ``a @ b``.
+
+
+.. py:function:: rot_to_quat(rot: torch.Tensor) -> torch.Tensor
+
+   Convert rotation matrices to quaternions ``(w, x, y, z)``.
+
+   The quaternion is the top eigenvector of the symmetric 4x4 matrix built
+   from the rotation, so its overall sign is arbitrary.
+
+   :param rot: ``(*, 3, 3)`` rotation matrices.
+
+   :returns: ``(*, 4)`` unit quaternions.
+
+   :raises ValueError: If ``rot`` does not end in a 3x3 matrix.
+
+
+.. py:function:: rot_vec_mul(r: torch.Tensor, t: torch.Tensor) -> torch.Tensor
+
+   Rotate vectors by 3x3 matrices, written out by hand.
+
+   :param r: ``(*, 3, 3)`` rotation matrices.
+   :param t: ``(*, 3)`` vectors.
+
+   :returns: ``(*, 3)`` rotated vectors ``r @ t``.
+
+
