@@ -1,0 +1,53 @@
+# @package _global_
+#
+# Pocket-conditioned generation from CGFlow's CONVERTED PRETRAINED weights
+# (`cgflow_crossdock.ckpt`, MIT License, tsa87/cgflow @ 89fe0213).
+#
+#   MolCraftDiff generate configs/cgflow_generate.yaml
+#
+# PREREQUISITE -- convert the released checkpoint once:
+#
+#   python docs/model_integrations/cgflow/scripts/convert_checkpoint.py
+#
+# AND build a pocket ASE db (or point `interference.pocket_db` at a
+# CrossDocked2020 `center_info/test.csv` + `interference.protein_dir`):
+#
+#   python docs/model_integrations/cgflow/scripts/convert_dataset.py ...
+#
+# WHAT IT CONDITIONS ON.
+# - `interference.mode: pose` (default): predicts 3D binding poses for the
+#   stored 2D ligands inside each pocket using `cgflow_pretrained.ckpt` alone.
+# - `interference.mode: synth`: runs 3DSynthFlow zero-shot synthesizable
+#   ligand + multi-step synthesis pathway co-design. Requires setting:
+#       tasks.gfn_ckpt_path: docs/model_integrations/cgflow/raw_download/3dsynthflow_tacogfn.ckpt
+#       tasks.env_dir: docs/model_integrations/cgflow/data/smoke_env   # or Enamine Stock env_dir
+#       interference.mode: synth
+#       interference.num_steps: 100
+#
+# OUTPUT. `molecule_*.xyz` (11-class heavy-atom vocabulary) plus
+# `<target>_<k>.sdf` preserving explicit bonds, formal charges, and (in synth
+# mode) the `<synthesis_route>` JSON property.
+#
+# KNOWN LIMITATIONS. The Enamine Stock building-block catalogue is login-gated;
+# `data/smoke_env` uses the MIT-licensed RxnFlow 1k block subset for smoke
+# testing and diagnostics.
+
+defaults:
+  - tasks: diffusion_cgflow
+  - interference: gen_cgflow_pocket
+  - _self_
+
+name: "cgflow_generate"
+chkpt_directory: ${asset:cgflow/pretrained/cgflow_pretrained.ckpt}
+atom_vocab: [B, C, N, O, F, P, S, Cl, Br, I, X]
+seed: 42
+
+interference:
+  pocket_db: ${asset:inputs/cgflow/pockets/cgflow_smoke.db}
+  pocket_index: 0
+  pocket_count: 8
+  num_generate: 8
+  batch_size: 4
+  num_steps: 50
+  mode: pose
+  output_path: "generated_cgflow"

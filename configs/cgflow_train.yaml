@@ -1,0 +1,78 @@
+# @package _global_
+#
+# CGFlow -- TRAIN pocket-conditioned compositional pose flow matching
+# (Shen*, Seo* et al., ICML 2025, tsa87/cgflow @ 89fe0213).
+#
+#   MolCraftDiff train configs/cgflow_train.yaml
+#
+# WHAT IT CONDITIONS ON. Paired 3D protein pocket (heavy atoms grouped into
+# residues, 15 A cutoff around binding center) and a 2D ligand graph (heavy
+# atoms, formal charges, canonical graph3d bond orders 1..4). CGFlow decomposes
+# the ligand along reaction-cleavable bonds into up to 3 fragments and trains a
+# Semla-based autoregressive continuous flow matching network (ResidueEncoder +
+# LigandDecoderV3) with Huber coordinate loss + 3-hop distance loss.
+#
+# PREREQUISITE -- build the complex ASE db (not bundled in the package):
+#
+#   python docs/model_integrations/cgflow/scripts/convert_dataset.py \
+#       --example-dir docs/model_integrations/cgflow/raw_download/cgflow/data/examples \
+#       --pb-root docs/model_integrations/cgflow/raw_download/pb_smoke/posebusters_benchmark_set \
+#       --out docs/model_integrations/cgflow/data/cgflow_smoke.db
+#
+# KNOWN LIMITATIONS BAKED INTO THESE DEFAULTS:
+# 1. `cgflow_smoke.db` is a 32-complex smoke set (aldh1 + 31 PoseBusters
+#    complexes) with no held-out split (val/test reuse train_file). Point
+#    `data.train_file` / `data.val_file` at a full CrossDocked2020 or PLINDER
+#    converted db for real training (upstream trains 30 epochs on 8xA4000).
+# 2. Only the supervised CGFlow pose-flow stage is trained here; online
+#    GFlowNet RL training of 3DSynthFlow requires external `pharmaconet` /
+#    `unidock` packages (out of scope). For zero-shot 3DSynthFlow inference
+#    from the released weights, see `configs/cgflow_generate.yaml`.
+# 3. Hyperparameters match `cgflow_crossdock.ckpt` verbatim (Adam amsgrad,
+#    lr 3e-4, EMA decay 0.999, Huber + 3-hop dist loss 1.0, self-conditioning).
+
+defaults:
+  - data: cgflow_dataset
+  - tasks: diffusion_cgflow
+  - logger: wandb
+  - trainer: default
+  - engine: lightning
+  - hydra: default
+  - _self_
+
+name: "cgflow"
+tags: ["cgflow", "sbdd", "pocket", "flow-matching", "synthesis", "graph3d"]
+seed: 42
+
+data:
+  root: docs/model_integrations/cgflow/data
+  train_file: cgflow_smoke.db
+  val_file: null
+  test_file: null
+  batch_size: 4
+  num_workers: 0
+
+tasks:
+  generative_analysis: true      # generate + evaluate at every eval epoch
+  generative_eval_use_ema: true
+  use_posebuster: false
+  n_samples: 8
+  batch_size: 4
+  sampling_steps: 50
+
+trainer:
+  optimizer_choice: "amsgrad"
+  lr: 3.0e-4
+  weight_decay: 0.0
+  betas: [0.9, 0.999]
+  scheduler: null
+  num_epochs: 30
+  validation_interval: 5
+  ema_decay: 0.999
+  gradient_clip_algorithm: "lightning"
+  gradient_clip_mode: "norm"
+  grad_clip_value: 1.0
+  monitor_metric: "val/loss"
+  monitor_mode: "min"
+  save_top_k: 3
+  output_path: "logs/cgflow"

@@ -1,0 +1,37 @@
+# Pocket-conditioned generation for CGFlow (pose prediction) and 3DSynthFlow
+# (zero-shot synthesizable 3D ligand + synthesis pathway co-design).
+#
+# `_target_` is CGFlow's thin PocketGenerator subclass (seam S12): hooks only,
+# no `run()` loop. Supports both converted ASE `.db` files and CrossDocked2020
+# `center_info.csv` + `protein_dir` PDBs. Writes `<target>_<k>.sdf` with
+# explicit bonds, formal charges, and `<synthesis_route>` property next to `.xyz`.
+_target_: MolecularDiffusion.modules.tasks.conditional.cgflow.CGFlowPocketGenerator
+
+# Path to a converted CGFlow ASE db or a CrossDocked2020 center_info CSV.
+pocket_db: ???
+# Optional directory of receptor PDBs when pocket_db is a CSV.
+protein_dir: null
+
+pocket_index: 0
+# 1 = tile this pocket `batch_size` times (many ligands, one pocket).
+# N > 1 = rows [pocket_index, pocket_index+N), one ligand per pocket
+# (num_generate must equal pocket_count).
+pocket_count: 1
+
+num_generate: 20
+batch_size: 4
+
+# ODE sampling steps. null => model.T (50 for CGFlow pose, 100 for 3DSynthFlow).
+num_steps: null
+mol_size: []
+
+# pose: CGFlow binding-pose prediction for the stored 2D ligand.
+# synth: 3DSynthFlow de novo synthesizable ligand + route co-design
+#        (requires tasks.gfn_ckpt_path and tasks.env_dir).
+mode: pose
+
+# null => written beside the .xyz files in output_path.
+sdf_output_path: null
+output_path: generated_cgflow
+seed: 42
+device: null

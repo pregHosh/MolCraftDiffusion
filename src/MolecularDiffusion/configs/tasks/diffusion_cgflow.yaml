@@ -1,0 +1,62 @@
+# CGFlow / 3DSynthFlow: compositional flows for 3D molecule and synthesis
+# pathway co-design (Shen*, Seo* et al., ICML 2025, tsa87/cgflow @ 89fe0213).
+# See docs/model_integrations/cgflow/INTEGRATION_PLAN.md.
+#
+# Every architecture and objective default below matches the released
+# `cgflow_crossdock.ckpt` hyper_parameters verbatim. Changing an architecture
+# key makes the converted checkpoint unloadable.
+_target_: MolecularDiffusion.modules.tasks.conditional.cgflow.CGFlowTaskFactory
+
+task_type: diffusion_cgflow
+
+# --- Pocket encoder (ResidueEncoder, 4 SemlaLayer blocks) ---
+pocket_encoder_type: ResidueEncoder
+pocket_d_inv: 384
+pocket_d_equi: 96
+pocket_d_edge: 128
+pocket_n_layers: 4
+pocket_n_attn_heads: 64      # head dim = 64 -> d_inv // 64 = 6 heads
+pocket_d_message: 128
+pocket_d_message_ff: 256
+pocket_fixed_equi: false
+
+# --- Ligand decoder (LigandDecoderV3, 8 SemlaLayer blocks + pocket cross-attn) ---
+ligand_d_inv: 384
+ligand_d_equi: 96
+ligand_d_edge: 128
+ligand_n_layers: 8
+ligand_n_attn_heads: 64
+ligand_d_message: 128
+ligand_d_message_ff: 256
+time_cond_dim: 3             # (t, rel_t, gen_t)
+self_cond: true
+max_num_atoms: 60
+eps: 1.0e-3
+
+# --- Compositional flow matching objective & ODE sampler ---
+loss_fn: huber
+dist_loss_weight: 1.0        # 3-hop pairwise distance loss
+prior_std: 3.0               # GaussianPriorDistribution(noise_std=3.0)
+max_num_cuts: 2              # up to 3 fragments
+t_per_ar_action: 0.3
+max_interp_time: 1.0
+sampling_steps: 50           # model.T (seam S20: CLI diffusion_steps writes it)
+
+# --- Optional 3DSynthFlow zero-shot synthesis inference (mode="synth") ---
+gfn_ckpt_path: null          # path to 3dsynthflow_tacogfn.ckpt
+env_dir: null                # path to prepared RxnFlow env_dir (blocks + workflow.yaml + bb_feature.pt)
+temperature: [16.0, 64.0]    # med beta range from Table 4
+subsampling_ratio: 0.1
+max_nodes: 40
+use_predicted_pose: true
+
+# --- Reference complexes & heavy-atom vocabulary ---
+n_ref_complexes: 8
+atom_vocab: [B, C, N, O, F, P, S, Cl, Br, I, X]
+
+# --- Training-time generative evaluation hooks (EngineLightning) ---
+generative_analysis: false
+generative_eval_use_ema: true
+use_posebuster: false
+n_samples: 48
+batch_size: 4

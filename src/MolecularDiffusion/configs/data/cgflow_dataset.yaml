@@ -1,0 +1,41 @@
+# CGFlow paired protein-pocket + explicit-bond 3D ligand dataset (ASE db).
+# Build a db with:
+#
+#   python docs/model_integrations/cgflow/scripts/convert_dataset.py \
+#       --example-dir docs/model_integrations/cgflow/raw_download/cgflow/data/examples \
+#       --pb-root docs/model_integrations/cgflow/raw_download/pb_smoke/posebusters_benchmark_set \
+#       --out docs/model_integrations/cgflow/data/cgflow_smoke.db
+#
+# Stores raw integer atom/residue indices, canonical graph3d upper-triangular
+# bonds (1..4), and raw signed formal charges (-3..+3). ComplexTransform and
+# ARGeometricInterpolant are applied on the fly.
+_target_: MolecularDiffusion.data.integrations.cgflow_data.CGFlowDataModule
+
+root: ???
+train_file: cgflow_smoke.db
+val_file: null
+test_file: null
+limit: null
+
+batch_size: 4
+num_workers: 0
+
+# ComplexTransform (matches cgflow_crossdock.ckpt hyper_parameters)
+rotate: true
+zero_com: ligand
+center_noise: 2.0
+
+# ARGeometricInterpolant (matches cgflow_crossdock.ckpt hyper_parameters)
+prior_std: 3.0
+noise_std: 0.2
+time_alpha: 1.0
+time_beta: 1.0
+decomposition_strategy: reaction
+ordering_strategy: connected
+max_num_cuts: 2
+min_group_size: 5
+t_per_ar_action: 0.3
+max_interp_time: 1.0
+
+atom_vocab: [B, C, N, O, F, P, S, Cl, Br, I, X]
+task_type: diffusion_cgflow

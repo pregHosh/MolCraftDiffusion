@@ -2988,6 +2988,47 @@ assets:
         hydrogens and no terminal OXT: the start structure of examples/mdgen_generate.yaml
         (tasks.sample_input). It is a test peptide of the authors'' split, not a training
         peptide of the released weights.'
+  cgflow/pretrained:
+    kind: checkpoint
+    host: models
+    rev: main
+    files:
+    - path: cgflow_pretrained.ckpt
+      sha256: db614736783a8af3cc5f1d28ab134a4f3e9b010844ecfc941da475177ae7d6de
+      size: 123446274
+    - path: cgflow_rxnflow_pretrained.ckpt
+      sha256: 1ef12a880510c7b0cbba05dfdf20b16b14f26c95c0d59f8e3ecd6df4a8b5f98a
+      size: 3379850
+    license: MIT
+    redistribute: true
+    upstream:
+      repo: https://github.com/tsa87/cgflow
+      commit: 89fe021304164764f4c027da2ee0c274de3065fa
+      note: 'Both released checkpoints converted from official tsa87/cgflow Google Drive
+        (MIT License, verified via LICENSE file and GitHub API spdx_id=MIT):
+        cgflow_pretrained.ckpt (123.4 MB, 660 EMA tensors + size_histogram sidecar,
+        661/661 byte-identical via cli.generate.load_model) for CGFlow pose prediction,
+        and cgflow_rxnflow_pretrained.ckpt (3.4 MB, 309 tensors byte-identical via
+        load_rxnflow_checkpoint, weights_only=True) for 3DSynthFlow de novo synthesis.
+        Fidelity: smoke-only (upstream parity skipped: user declined reference env;
+        campaign E3/E4 diagnostic on CrossDocked2020 test pockets with substitute
+        MIT RxnFlow catalogue because Enamine Stock is login-gated; Table 4 cells
+        not_comparable, 0/6 reproduced against paper).'
+  inputs/cgflow/pockets:
+    kind: dataset
+    host: datasets
+    rev: main
+    files:
+    - path: cgflow_smoke.db
+      sha256: d88d93186ff5b606ae8db038b2c8bcb3d40faf0c82fdb94daa90ff1aa164850d
+      size: 1404928
+    license: CC-BY-4.0 AND MIT
+    redistribute: true
+    upstream:
+      repo: https://github.com/tsa87/cgflow
+      source: upstream data/examples/aldh1 (MIT) + 31 PoseBusters V2 complexes (Zenodo 8278563, CC-BY-4.0)
+      note: '32-complex example pocket input for running examples/cgflow_generate.yaml
+        out of the box (not a training corpus).'
 models:
   apo2mol:
     family: pocket-conditioned-diffusion
@@ -3992,4 +4033,48 @@ models:
     - tasks: diffusion_mdgen
       interference:
       - gen_unconditional_flowmatching
+      evidence: shipped
+  cgflow:
+    family: pocket_sbdd
+    task_type: diffusion_cgflow
+    tags:
+    - sbdd
+    - pocket
+    - flow_matching
+    - synthesis
+    - docking
+    - graph3d
+    variants:
+      default:
+        checkpoint: cgflow/pretrained
+        data: inputs/cgflow/pockets
+        configs:
+        - cgflow_generate.yaml
+    summary: 'CGFlow / 3DSynthFlow (Shen, Seo, Irwin, Didi, Olsson, Kim & Ester, ICML 2025,
+      arXiv:2504.08051) co-designs synthesizable 3D ligands and their multi-step synthesis
+      pathways inside a protein pocket (mode=synth), or predicts the 3D binding pose of a
+      known 2D ligand in a pocket (mode=pose, default in examples/cgflow_generate.yaml).
+      `cgflow/pretrained` holds both converted checkpoints: `cgflow_pretrained.ckpt`
+      (CrossDocked2020 Semla compositional pose flow, 123.4 MB; pass file form
+      `chkpt_directory=${asset:cgflow/pretrained/cgflow_pretrained.ckpt}`) and
+      `cgflow_rxnflow_pretrained.ckpt` (3DSynthFlow RxnFlow GFlowNet policy, 3.4 MB;
+      for de novo synth mode set `tasks.gfn_ckpt_path=${asset:cgflow/pretrained/cgflow_rxnflow_pretrained.ckpt}`,
+      `tasks.env_dir=<prepared building-block env_dir>`, `interference.mode=synth`, and
+      `interference.num_steps=100`). Writes `molecule_<i>.xyz` plus `<target>_<k>.sdf`
+      retaining explicit bonds, formal charges, and (in synth mode) the `<synthesis_route>`
+      JSON property. `inputs/cgflow/pockets` provides 32 example protein-ligand complexes
+      (1 MIT upstream aldh1 + 31 CC-BY-4.0 PoseBusters V2) for out-of-the-box pose
+      generation; the Enamine Stock catalogue used in the paper is login-gated and not
+      bundled. Fidelity: smoke-only. Converted weights reload bit-identically and pass
+      all smoke tests, but upstream parity was skipped (user declined reference env) and
+      campaign Table 4 cells are not_comparable (E3 ran 192 CrossDocked2020 samples with
+      a substitute MIT RxnFlow 1k block catalogue: 100% SDF valid/connected, 14.6% PB-all,
+      mean QED 0.679; E4 pose diagnostic on 96 CrossDocked2020 pockets: 22.9% RMSD<2 A,
+      21.9% PB-all, 100% connected; 0/6 Table 4 cells reproduced against published numbers).'
+    compatible:
+    - tasks: diffusion_cgflow
+      interference:
+      - gen_cgflow_pocket
+      data:
+      - cgflow_dataset
       evidence: shipped
