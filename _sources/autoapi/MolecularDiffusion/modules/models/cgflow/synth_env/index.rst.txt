@@ -1,0 +1,538 @@
+MolecularDiffusion.modules.models.cgflow.synth_env
+==================================================
+
+.. py:module:: MolecularDiffusion.modules.models.cgflow.synth_env
+
+.. autoapi-nested-parse::
+
+   Self-contained 3DSynthFlow synthesis environment and action subsampling.
+
+   Ported from ``tsa87/cgflow`` (commit ``89fe0213``):
+   ``src/rxnflow/envs/{action,reaction,workflow,env,env_context}.py``,
+   ``src/rxnflow/policy/action_space_subsampling.py``,
+   ``src/synthflow/base/{env,env_ctx_cgflow}.py``,
+   ``src/synthflow/api/utils.py``, and ``src/gflownet/utils/transforms.py``.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.cgflow.synth_env.BLOCK_FP_DIM
+   MolecularDiffusion.modules.models.cgflow.synth_env.BLOCK_PROPERTY_DIM
+   MolecularDiffusion.modules.models.cgflow.synth_env.DEFAULT_ATOMS
+   MolecularDiffusion.modules.models.cgflow.synth_env.DEFAULT_ATOM_CHARGE_RANGE
+   MolecularDiffusion.modules.models.cgflow.synth_env.DEFAULT_ATOM_CHIRAL_TYPES
+   MolecularDiffusion.modules.models.cgflow.synth_env.DEFAULT_ATOM_EXPL_H_RANGE
+   MolecularDiffusion.modules.models.cgflow.synth_env.DEFAULT_BOND_TYPES
+   MolecularDiffusion.modules.models.cgflow.synth_env.DISTANCE_DIM
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.cgflow.synth_env.ActionSpace
+   MolecularDiffusion.modules.models.cgflow.synth_env.ActionSubspace
+   MolecularDiffusion.modules.models.cgflow.synth_env.ActionSubspaceForProtocol
+   MolecularDiffusion.modules.models.cgflow.synth_env.BiRxnReaction
+   MolecularDiffusion.modules.models.cgflow.synth_env.MolGraph
+   MolecularDiffusion.modules.models.cgflow.synth_env.Protocol
+   MolecularDiffusion.modules.models.cgflow.synth_env.Reaction
+   MolecularDiffusion.modules.models.cgflow.synth_env.RxnAction
+   MolecularDiffusion.modules.models.cgflow.synth_env.RxnActionType
+   MolecularDiffusion.modules.models.cgflow.synth_env.SubsamplingPolicy
+   MolecularDiffusion.modules.models.cgflow.synth_env.SynthesisEnv3D
+   MolecularDiffusion.modules.models.cgflow.synth_env.SynthesisEnvContext3D
+   MolecularDiffusion.modules.models.cgflow.synth_env.Workflow
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.cgflow.synth_env.distance_rbf
+   MolecularDiffusion.modules.models.cgflow.synth_env.extend_tensor
+   MolecularDiffusion.modules.models.cgflow.synth_env.remove_dummy
+   MolecularDiffusion.modules.models.cgflow.synth_env.thermometer
+
+
+Module Contents
+---------------
+
+.. py:class:: ActionSpace(num_actions: int, sampling_ratio: float, min_sampling: int, rng: numpy.random.RandomState)
+
+   Uniform action subsampling over a single building-block type.
+
+
+   .. py:method:: sample() -> torch.Tensor
+
+
+   .. py:attribute:: num_actions
+
+
+   .. py:attribute:: num_sampling
+
+
+   .. py:attribute:: rng
+
+
+   .. py:attribute:: sampling_ratio
+
+
+.. py:class:: ActionSubspace
+
+   Ordered mapping of protocol name -> :class:`ActionSubspaceForProtocol`.
+
+
+   .. py:attribute:: subspaces
+      :type:  collections.OrderedDict[str, ActionSubspaceForProtocol]
+
+
+.. py:class:: ActionSubspaceForProtocol
+
+   Subsampled block indices and importance weights for one protocol.
+
+
+   .. py:property:: num_actions
+      :type: int
+
+
+
+   .. py:attribute:: protocol
+      :type:  str
+
+
+   .. py:attribute:: subsamples
+      :type:  collections.OrderedDict[str, torch.Tensor]
+
+
+   .. py:attribute:: weights
+      :type:  torch.Tensor
+
+
+.. py:class:: BiRxnReaction(template: str, is_block_first: bool)
+
+   Bases: :py:obj:`Reaction`
+
+
+   Bimolecular reaction with configurable block reactant order.
+
+
+   .. py:method:: forward(*reactants: rdkit.Chem.Mol, strict: bool = False) -> list[tuple[rdkit.Chem.Mol, ...]]
+
+
+   .. py:attribute:: block_order
+      :value: 0
+
+
+
+.. py:class:: MolGraph(mol: str | rdkit.Chem.Mol, smi: str | None = None, **attr: Any)
+
+   Bases: :py:obj:`networkx.Graph`
+
+
+   NetworkX molecular graph carrying its RDKit mol and 3D cache.
+
+
+   .. py:attribute:: is_setup
+      :type:  bool
+      :value: False
+
+
+
+   .. py:property:: mol
+      :type: rdkit.Chem.Mol
+
+
+
+   .. py:property:: smi
+      :type: str
+
+
+
+.. py:class:: Protocol(name: str, action: RxnActionType, block_types: list[str] | None = None, state_type: int | None = None, forward: Reaction | None = None)
+
+   Single synthesis protocol (``FirstBlock`` or ``BiRxn``).
+
+
+   .. py:attribute:: action
+
+
+   .. py:property:: block_types
+      :type: list[str]
+
+
+
+   .. py:attribute:: name
+
+
+   .. py:property:: rxn_forward
+      :type: Reaction
+
+
+
+   .. py:property:: state_type
+      :type: int
+
+
+
+.. py:class:: Reaction(template: str)
+
+   RDKit SMARTS chemical reaction wrapper.
+
+
+   .. py:method:: forward(*reactants: rdkit.Chem.Mol, strict: bool = False) -> list[tuple[rdkit.Chem.Mol, ...]]
+
+
+   .. py:attribute:: num_products
+      :type:  int
+
+
+   .. py:attribute:: num_reactants
+      :type:  int
+
+
+   .. py:attribute:: template
+
+
+.. py:class:: RxnAction
+
+   Discrete synthesis action sampled by :class:`RxnFlowPolicy`.
+
+
+   .. py:attribute:: action
+      :type:  RxnActionType
+
+
+   .. py:attribute:: block
+      :type:  str | None
+      :value: None
+
+
+
+   .. py:attribute:: block_idx
+      :type:  int | None
+      :value: None
+
+
+
+   .. py:attribute:: block_type
+      :type:  str | None
+      :value: None
+
+
+
+   .. py:attribute:: protocol
+      :type:  str | None
+      :value: None
+
+
+
+.. py:class:: RxnActionType(*args, **kwds)
+
+   Bases: :py:obj:`enum.Enum`
+
+
+   RxnFlow discrete synthesis action types.
+
+
+   .. py:attribute:: BckBiRxn
+
+
+   .. py:attribute:: BckFirstBlock
+
+
+   .. py:attribute:: BckUniRxn
+
+
+   .. py:attribute:: BiRxn
+
+
+   .. py:attribute:: FirstBlock
+
+
+   .. py:attribute:: Stop
+
+
+   .. py:attribute:: UniRxn
+
+
+   .. py:property:: cname
+      :type: str
+
+
+
+.. py:class:: SubsamplingPolicy(env: SynthesisEnv3D, sampling_ratio: float = 0.1, min_sampling: int = 100, device: torch.device | str = 'cpu', seed: int = 42)
+
+   Action-space subsampling across all protocols in :class:`SynthesisEnv3D`.
+
+
+   .. py:method:: sample() -> ActionSubspace
+
+
+   .. py:attribute:: block_spaces
+      :type:  dict[str, ActionSpace]
+
+
+   .. py:attribute:: protocol_weights
+      :type:  dict[str, torch.Tensor]
+
+
+   .. py:attribute:: protocols
+
+
+   .. py:attribute:: rng
+
+
+.. py:class:: SynthesisEnv3D(env_dir: str | pathlib.Path)
+
+   3D synthesis environment retaining atom coordinates across reactions.
+
+
+   .. py:method:: get_refined_obj(obj: rdkit.Chem.Mol) -> rdkit.Chem.Mol
+      :staticmethod:
+
+
+      Canonicalize product while transferring prior 3D coords and props.
+
+
+
+   .. py:method:: new() -> MolGraph
+
+
+   .. py:method:: step(g: MolGraph, action: RxnAction) -> MolGraph
+
+
+   .. py:attribute:: block_codes
+      :type:  dict[str, list[str]]
+
+
+   .. py:attribute:: block_types
+
+
+   .. py:attribute:: blocks
+      :type:  dict[str, list[str]]
+
+
+   .. py:attribute:: env_dir
+
+
+   .. py:attribute:: num_block_types
+
+
+   .. py:attribute:: protocol_dict
+      :type:  dict[str, Protocol]
+
+
+   .. py:attribute:: protocols
+      :type:  list[Protocol]
+      :value: []
+
+
+
+   .. py:attribute:: workflow
+
+
+.. py:class:: SynthesisEnvContext3D(env: SynthesisEnv3D, num_cond_dim: int = 32, ligand_fm_dim: int = 384, pocket_fm_dim: int = 384, target_ligand_atom_feat: int | None = None)
+
+   Featurizer bridging :class:`SynthesisEnv3D`, CGFlow embeddings, and RxnFlow.
+
+
+   .. py:method:: action_index_to_rxn_action(aidx: tuple[int, int, int]) -> RxnAction
+
+
+   .. py:method:: create_masks(g: MolGraph) -> torch.Tensor
+
+
+   .. py:method:: get_block_data(block_type: str, block_indices: torch.Tensor | int) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]
+
+
+   .. py:method:: get_obj_features(obj: rdkit.Chem.Mol) -> torch.Tensor
+      :staticmethod:
+
+
+
+   .. py:method:: graph_to_data(g: MolGraph) -> torch_geometric.data.Data
+
+
+   .. py:method:: set_pocket_embedding(pocket_inv: torch.Tensor, pocket_coords: torch.Tensor, center: torch.Tensor) -> None
+
+      Cache normalized pocket node embeddings for the current target.
+
+
+
+   .. py:method:: setup_graph(g: MolGraph) -> None
+      :staticmethod:
+
+
+
+   .. py:attribute:: atom_attr_slice
+
+
+   .. py:attribute:: atom_attr_values
+      :type:  dict[str, list[Any]]
+
+
+   .. py:attribute:: atom_attrs
+
+
+   .. py:attribute:: birxn_list
+
+
+   .. py:attribute:: block_features
+      :type:  dict[str, tuple[torch.Tensor, torch.Tensor]]
+
+
+   .. py:attribute:: block_fp_dim
+      :value: 1190
+
+
+
+   .. py:attribute:: block_prop_dim
+      :value: 8
+
+
+
+   .. py:attribute:: block_type_to_idx
+
+
+   .. py:attribute:: block_types
+
+
+   .. py:attribute:: blocks
+
+
+   .. py:attribute:: bond_attr_slice
+
+
+   .. py:attribute:: bond_attr_values
+
+
+   .. py:attribute:: bond_attrs
+
+
+   .. py:attribute:: distance_dim
+      :value: 16
+
+
+
+   .. py:attribute:: env
+
+
+   .. py:attribute:: firstblock_list
+
+
+   .. py:attribute:: ligand_atom_feat
+
+
+   .. py:attribute:: ligand_fm_dim
+      :value: 384
+
+
+
+   .. py:attribute:: num_block_types
+
+
+   .. py:attribute:: num_cond_dim
+      :value: 32
+
+
+
+   .. py:attribute:: num_edge_dim
+
+
+   .. py:attribute:: num_graph_dim
+      :value: 9
+
+
+
+   .. py:attribute:: num_node_dim
+
+
+   .. py:attribute:: num_protocols
+
+
+   .. py:attribute:: pocket_fm_dim
+      :value: 384
+
+
+
+   .. py:attribute:: protocol_to_idx
+
+
+   .. py:attribute:: protocols
+
+
+   .. py:attribute:: state_types
+
+
+.. py:class:: Workflow(protocol_config_path: str | pathlib.Path)
+
+   Loads synthesis protocols from ``<env_dir>/workflow.yaml``.
+
+
+   .. py:attribute:: protocols
+      :type:  list[Protocol]
+      :value: []
+
+
+
+.. py:function:: distance_rbf(d: torch.Tensor, d_min: float = 0.0, d_max: float = 10.0, d_count: int = DISTANCE_DIM) -> torch.Tensor
+
+   Gaussian radial basis expansion for pocket-ligand edge distances.
+
+
+.. py:function:: extend_tensor(x: torch.Tensor, is_valid: list[bool], is_batched: bool = False) -> torch.Tensor
+
+   Re-insert zero rows at dummy-atom positions.
+
+
+.. py:function:: remove_dummy(mol: rdkit.Chem.Mol) -> tuple[rdkit.Chem.RWMol, list[bool]]
+
+   Return an RWMol with dummy ``*`` atoms removed and a validity mask.
+
+
+.. py:function:: thermometer(v: torch.Tensor, n_bins: int = 32, vmin: float = 0.0, vmax: float = 64.0) -> torch.Tensor
+
+   Thermometer encoding of a scalar tensor ``v`` into ``n_bins`` dims.
+
+
+.. py:data:: BLOCK_FP_DIM
+   :type:  int
+   :value: 1190
+
+
+.. py:data:: BLOCK_PROPERTY_DIM
+   :type:  int
+   :value: 8
+
+
+.. py:data:: DEFAULT_ATOMS
+   :type:  list[str]
+   :value: ['*', 'B', 'C', 'N', 'O', 'F', 'P', 'S', 'Cl', 'Br', 'I']
+
+
+.. py:data:: DEFAULT_ATOM_CHARGE_RANGE
+   :type:  list[int]
+
+.. py:data:: DEFAULT_ATOM_CHIRAL_TYPES
+   :type:  list[Any]
+
+.. py:data:: DEFAULT_ATOM_EXPL_H_RANGE
+   :type:  list[int]
+   :value: [0, 1]
+
+
+.. py:data:: DEFAULT_BOND_TYPES
+   :type:  list[Any]
+
+.. py:data:: DISTANCE_DIM
+   :type:  int
+   :value: 16
+
+

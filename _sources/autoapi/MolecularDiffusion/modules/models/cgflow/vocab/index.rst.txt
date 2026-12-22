@@ -1,0 +1,490 @@
+MolecularDiffusion.modules.models.cgflow.vocab
+==============================================
+
+.. py:module:: MolecularDiffusion.modules.models.cgflow.vocab
+
+.. autoapi-nested-parse::
+
+   CGFlow vocabulary constants and batched tensor dataclasses.
+
+   Ported from ``tsa87/cgflow`` (commit ``89fe0213``):
+   ``src/cgflow/util/data/vocab.py`` and ``src/cgflow/util/dataclasses.py``.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.cgflow.vocab.ATOMS
+   MolecularDiffusion.modules.models.cgflow.vocab.ATOM_VOCAB
+   MolecularDiffusion.modules.models.cgflow.vocab.BOND_TYPES
+   MolecularDiffusion.modules.models.cgflow.vocab.BOND_VOCAB
+   MolecularDiffusion.modules.models.cgflow.vocab.CHARGES
+   MolecularDiffusion.modules.models.cgflow.vocab.CHARGE_VOCAB
+   MolecularDiffusion.modules.models.cgflow.vocab.NUM_ATOMS
+   MolecularDiffusion.modules.models.cgflow.vocab.NUM_BOND_TYPES
+   MolecularDiffusion.modules.models.cgflow.vocab.NUM_CHARGES
+   MolecularDiffusion.modules.models.cgflow.vocab.NUM_RESIDUES
+   MolecularDiffusion.modules.models.cgflow.vocab.RESIDUES
+   MolecularDiffusion.modules.models.cgflow.vocab.RESIDUE_VOCAB
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.cgflow.vocab.BaseTensor
+   MolecularDiffusion.modules.models.cgflow.vocab.BatchTensor
+   MolecularDiffusion.modules.models.cgflow.vocab.CGFlowEmbedding
+   MolecularDiffusion.modules.models.cgflow.vocab.ConditionBatch
+   MolecularDiffusion.modules.models.cgflow.vocab.ConditionTensor
+   MolecularDiffusion.modules.models.cgflow.vocab.LigandBatch
+   MolecularDiffusion.modules.models.cgflow.vocab.LigandEmbedding
+   MolecularDiffusion.modules.models.cgflow.vocab.LigandTensor
+   MolecularDiffusion.modules.models.cgflow.vocab.PocketBatch
+   MolecularDiffusion.modules.models.cgflow.vocab.PocketEmbedding
+   MolecularDiffusion.modules.models.cgflow.vocab.PocketTensor
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.cgflow.vocab.decode_atoms
+   MolecularDiffusion.modules.models.cgflow.vocab.decode_bond_types
+   MolecularDiffusion.modules.models.cgflow.vocab.decode_charges
+   MolecularDiffusion.modules.models.cgflow.vocab.encode_atoms
+   MolecularDiffusion.modules.models.cgflow.vocab.encode_bond_types
+   MolecularDiffusion.modules.models.cgflow.vocab.encode_charges
+   MolecularDiffusion.modules.models.cgflow.vocab.encode_residues
+
+
+Module Contents
+---------------
+
+.. py:class:: BaseTensor
+
+   Bases: :py:obj:`abc.ABC`
+
+
+   Shallow-copyable container of co-located PyTorch tensors.
+
+
+   .. py:method:: copy_with(**kwargs: torch.Tensor) -> BaseTensor
+
+
+   .. py:method:: to(device: str | torch.device) -> BaseTensor
+
+
+   .. py:method:: to_dict() -> dict[str, torch.Tensor]
+
+
+   .. py:property:: device
+      :type: torch.device
+
+
+
+   .. py:property:: length
+      :type: int
+
+      :abstractmethod:
+
+
+      Sequence length along the atom axis.
+
+
+.. py:class:: BatchTensor
+
+   Bases: :py:obj:`BaseTensor`, :py:obj:`Generic`\ [\ :py:obj:`_TensorType`\ ], :py:obj:`abc.ABC`
+
+
+   Padded batch of :class:`BaseTensor` instances.
+
+
+   .. py:method:: get_stacked_length(tensors: collections.abc.Sequence[_TensorType], max_length: int | None = None) -> int
+      :staticmethod:
+
+
+
+   .. py:property:: batch_size
+      :type: int
+
+      :abstractmethod:
+
+
+      Number of items in the batch.
+
+
+.. py:class:: CGFlowEmbedding
+
+   Encoded equivariant and invariant features for pocket or ligand.
+
+
+   .. py:method:: expand_batch(batch_size: int) -> CGFlowEmbedding
+
+      Broadcast a single-item embedding to ``batch_size`` along dim 0.
+
+
+
+   .. py:attribute:: coords
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: equi
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: inv
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: mask
+      :type:  torch.Tensor
+
+
+.. py:class:: ConditionBatch
+
+   Bases: :py:obj:`BatchTensor`\ [\ :py:obj:`ConditionTensor`\ ]
+
+
+   Batched time and self-conditioning tensors.
+
+
+   .. py:property:: batch_size
+      :type: int
+
+
+      Number of items in the batch.
+
+
+   .. py:property:: length
+      :type: int
+
+
+      Sequence length along the atom axis.
+
+
+   .. py:attribute:: mask
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: self_cond
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: time_cond
+      :type:  torch.Tensor
+
+
+.. py:class:: ConditionTensor
+
+   Bases: :py:obj:`BaseTensor`
+
+
+   Per-atom time condition ``(t, rel_t, gen_t)`` and self-conditioning.
+
+
+   .. py:property:: length
+      :type: int
+
+
+      Sequence length along the atom axis.
+
+
+   .. py:attribute:: self_cond
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: time_cond
+      :type:  torch.Tensor
+
+
+.. py:class:: LigandBatch
+
+   Bases: :py:obj:`BatchTensor`\ [\ :py:obj:`LigandTensor`\ ]
+
+
+   Batched padded ligand tensors.
+
+
+   .. py:method:: from_tensors(tensors: collections.abc.Sequence[LigandTensor], max_length: int | None = None) -> LigandBatch
+      :classmethod:
+
+
+
+   .. py:method:: to_tensors() -> list[LigandTensor]
+
+
+   .. py:attribute:: adjacency
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: atoms
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: attachments
+      :type:  torch.Tensor
+
+
+   .. py:property:: batch_size
+      :type: int
+
+
+      Number of items in the batch.
+
+
+   .. py:attribute:: charges
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: coords
+      :type:  torch.Tensor
+
+
+   .. py:property:: length
+      :type: int
+
+
+      Sequence length along the atom axis.
+
+
+   .. py:attribute:: mask
+      :type:  torch.Tensor
+
+
+.. py:class:: LigandEmbedding
+
+   Bases: :py:obj:`CGFlowEmbedding`
+
+
+   Encoded ligand representation.
+
+
+.. py:class:: LigandTensor
+
+   Bases: :py:obj:`BaseTensor`
+
+
+   Single ligand graph with 3D coordinates and dense adjacency.
+
+
+   .. py:attribute:: adjacency
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: atoms
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: attachments
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: charges
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: coords
+      :type:  torch.Tensor
+
+
+   .. py:property:: length
+      :type: int
+
+
+      Sequence length along the atom axis.
+
+
+.. py:class:: PocketBatch
+
+   Bases: :py:obj:`BatchTensor`\ [\ :py:obj:`PocketTensor`\ ]
+
+
+   Batched padded pocket tensors.
+
+
+   .. py:method:: from_tensors(tensors: collections.abc.Sequence[PocketTensor], max_length: int | None = None) -> PocketBatch
+      :classmethod:
+
+
+
+   .. py:method:: to_tensors() -> list[PocketTensor]
+
+
+   .. py:attribute:: adjacency
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: atoms
+      :type:  torch.Tensor
+
+
+   .. py:property:: batch_size
+      :type: int
+
+
+      Number of items in the batch.
+
+
+   .. py:attribute:: charges
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: coords
+      :type:  torch.Tensor
+
+
+   .. py:property:: length
+      :type: int
+
+
+      Sequence length along the atom axis.
+
+
+   .. py:attribute:: mask
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: residue_ids
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: residues
+      :type:  torch.Tensor
+
+
+.. py:class:: PocketEmbedding
+
+   Bases: :py:obj:`CGFlowEmbedding`
+
+
+   Encoded pocket representation returned by a :class:`PocketEncoder`.
+
+
+.. py:class:: PocketTensor
+
+   Bases: :py:obj:`BaseTensor`
+
+
+   Single protein pocket graph with residue ids and dense adjacency.
+
+
+   .. py:attribute:: adjacency
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: atoms
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: charges
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: coords
+      :type:  torch.Tensor
+
+
+   .. py:property:: length
+      :type: int
+
+
+      Sequence length along the atom axis.
+
+
+   .. py:attribute:: residue_ids
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: residues
+      :type:  torch.Tensor
+
+
+.. py:function:: decode_atoms(tensor: torch.Tensor) -> list[str]
+
+   Decode CGFlow atom vocabulary indices back to element symbols.
+
+
+.. py:function:: decode_bond_types(tensor: torch.Tensor) -> list[rdkit.Chem.BondType]
+
+   Decode canonical graph3d bond classes (1..4) to RDKit BondType.
+
+
+.. py:function:: decode_charges(tensor: torch.Tensor) -> list[int]
+
+   Decode CGFlow 7-class charge indices back to raw signed integers.
+
+
+.. py:function:: encode_atoms(atoms: collections.abc.Sequence[str], dtype: torch.dtype = torch.int64, allow_unk: bool = True) -> torch.Tensor
+
+   Encode atom symbols to CGFlow 11-class vocabulary indices.
+
+
+.. py:function:: encode_bond_types(bond_types: collections.abc.Sequence[rdkit.Chem.BondType], dtype: torch.dtype = torch.int64) -> torch.Tensor
+
+   Encode RDKit bond types to canonical graph3d classes (1..4).
+
+
+.. py:function:: encode_charges(charges: collections.abc.Sequence[int], dtype: torch.dtype = torch.int64) -> torch.Tensor
+
+   Encode raw signed formal charges (-3..+3) to CGFlow 7-class indices.
+
+
+.. py:function:: encode_residues(residues: collections.abc.Sequence[str], dtype: torch.dtype = torch.int64, allow_unk: bool = True) -> torch.Tensor
+
+   Encode 3-letter amino-acid names to CGFlow 21-class indices.
+
+
+.. py:data:: ATOMS
+   :type:  tuple[str, ...]
+   :value: ('B', 'C', 'N', 'O', 'F', 'P', 'S', 'Cl', 'Br', 'I', 'X')
+
+
+.. py:data:: ATOM_VOCAB
+   :type:  dict[str, int]
+
+.. py:data:: BOND_TYPES
+   :type:  dict[int, rdkit.Chem.BondType]
+
+.. py:data:: BOND_VOCAB
+   :type:  dict[rdkit.Chem.BondType, int]
+
+.. py:data:: CHARGES
+   :type:  tuple[int, ...]
+
+.. py:data:: CHARGE_VOCAB
+   :type:  dict[int, int]
+
+.. py:data:: NUM_ATOMS
+   :type:  int
+   :value: 11
+
+
+.. py:data:: NUM_BOND_TYPES
+   :type:  int
+   :value: 5
+
+
+.. py:data:: NUM_CHARGES
+   :type:  int
+   :value: 7
+
+
+.. py:data:: NUM_RESIDUES
+   :type:  int
+   :value: 21
+
+
+.. py:data:: RESIDUES
+   :type:  tuple[str, ...]
+   :value: ('ALA', 'ARG', 'ASN', 'ASP', 'CYS', 'GLN', 'GLU', 'GLY', 'HIS', 'ILE', 'LEU', 'LYS', 'MET',...
+
+
+.. py:data:: RESIDUE_VOCAB
+   :type:  dict[str, int]
+

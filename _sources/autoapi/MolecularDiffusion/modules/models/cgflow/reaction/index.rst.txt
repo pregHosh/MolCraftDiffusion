@@ -1,0 +1,73 @@
+MolecularDiffusion.modules.models.cgflow.reaction
+=================================================
+
+.. py:module:: MolecularDiffusion.modules.models.cgflow.reaction
+
+.. autoapi-nested-parse::
+
+   Reaction-based fragment decomposition and RDKit molecule reconstruction.
+
+   Ported from ``tsa87/cgflow`` (commit ``89fe0213``):
+   ``src/cgflow/util/data/reaction/*``, ``src/cgflow/util/data/rdkit.py``,
+   and ``src/cgflow/util/misc/algorithms.py`` (BFS ordering only; no Kabsch copy).
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.cgflow.reaction.break_bonds
+   MolecularDiffusion.modules.models.cgflow.reaction.construct_mol
+   MolecularDiffusion.modules.models.cgflow.reaction.find_rxn_bonds
+   MolecularDiffusion.modules.models.cgflow.reaction.get_decompose_assignment
+   MolecularDiffusion.modules.models.cgflow.reaction.ligand_tensor_from_rdkit
+   MolecularDiffusion.modules.models.cgflow.reaction.mol_from_tensor
+   MolecularDiffusion.modules.models.cgflow.reaction.mols_from_batch
+   MolecularDiffusion.modules.models.cgflow.reaction.sample_connected_trajectory_bfs
+
+
+Module Contents
+---------------
+
+.. py:function:: break_bonds(mol: rdkit.Chem.Mol, bonds: collections.abc.Sequence[tuple[int, int]], sanitize: bool = True) -> tuple[rdkit.Chem.Mol, ...]
+
+   Break listed bonds in ``mol``, capping severed ends with dummy ``*``.
+
+
+.. py:function:: construct_mol(atoms: list[str], charges: list[int], bond_indices: list[tuple[int, int]], bond_types: list[rdkit.Chem.BondType], coords: numpy.ndarray, sanitise: bool = True) -> rdkit.Chem.Mol | None
+
+   Build an RDKit ``Chem.Mol`` with explicit bonds, charges, and 3D coords.
+
+
+.. py:function:: find_rxn_bonds(mol: rdkit.Chem.Mol) -> list[tuple[tuple[int, int], tuple[str, str], int]]
+
+   Find reaction-cleavable bonds matching CGFlow's Enamine REAL rules.
+
+
+.. py:function:: get_decompose_assignment(mol: rdkit.Chem.Mol, rule: str = 'reaction', max_num_cuts: int | None = 2, min_group_size: int = 5) -> tuple[set[int], dict[int, int], dict[int, list[int]]]
+
+   Decompose ``mol`` into reaction/BRICS fragments and return connectivity.
+
+
+.. py:function:: ligand_tensor_from_rdkit(mol: rdkit.Chem.Mol, attachments: torch.Tensor | None = None) -> MolecularDiffusion.modules.models.cgflow.vocab.LigandTensor
+
+   Convert an RDKit molecule (heavy atoms, with conformer) to LigandTensor.
+
+
+.. py:function:: mol_from_tensor(ligand: MolecularDiffusion.modules.models.cgflow.vocab.LigandTensor, sanitise: bool = True) -> rdkit.Chem.Mol | None
+
+   Reconstruct an RDKit molecule from a :class:`LigandTensor`.
+
+
+.. py:function:: mols_from_batch(batch: MolecularDiffusion.modules.models.cgflow.vocab.LigandBatch, sanitise: bool = True) -> list[rdkit.Chem.Mol | None]
+
+   Reconstruct RDKit molecules from a :class:`LigandBatch`.
+
+
+.. py:function:: sample_connected_trajectory_bfs(graph: dict[int, list[int]]) -> list[int]
+
+   Sample a random connected BFS ordering over fragment groups.
+
+

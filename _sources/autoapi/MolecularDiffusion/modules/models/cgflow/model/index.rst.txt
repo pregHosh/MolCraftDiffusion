@@ -1,0 +1,254 @@
+MolecularDiffusion.modules.models.cgflow.model
+==============================================
+
+.. py:module:: MolecularDiffusion.modules.models.cgflow.model
+
+.. autoapi-nested-parse::
+
+   CGFlow LigandDecoderV3, PosePrediction, and ODE Integrator.
+
+   Ported from ``tsa87/cgflow`` (commit ``89fe0213``):
+   ``src/cgflow/models/model.py`` and ``src/cgflow/models/utils.py``.
+   Parameter names match ``cgflow_crossdock.ckpt`` verbatim.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.cgflow.model.Integrator
+   MolecularDiffusion.modules.models.cgflow.model.LigandDecoderConfig
+   MolecularDiffusion.modules.models.cgflow.model.LigandDecoderV3
+   MolecularDiffusion.modules.models.cgflow.model.PosePrediction
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.cgflow.model.calc_coord_loss
+   MolecularDiffusion.modules.models.cgflow.model.calc_distance_loss
+
+
+Module Contents
+---------------
+
+.. py:class:: Integrator(noise_std: float = 0.0, eps: float = 1e-05)
+
+   Linear Euler ODE integrator for CGFlow compositional flow matching.
+
+
+   .. py:method:: step(curr: MolecularDiffusion.modules.models.cgflow.vocab.LigandBatch, predicted: MolecularDiffusion.modules.models.cgflow.vocab.LigandBatch, t: torch.Tensor | float, step_size: float, end_t: torch.Tensor | None = None) -> MolecularDiffusion.modules.models.cgflow.vocab.LigandBatch
+
+
+   .. py:attribute:: eps
+      :value: 1e-05
+
+
+
+   .. py:attribute:: noise_std
+      :value: 0.0
+
+
+
+.. py:class:: LigandDecoderConfig
+
+   Configuration for :class:`LigandDecoderV3`.
+
+
+   .. py:attribute:: d_edge
+      :type:  int
+      :value: 128
+
+
+
+   .. py:attribute:: d_equi
+      :type:  int
+      :value: 96
+
+
+
+   .. py:attribute:: d_inv
+      :type:  int
+      :value: 384
+
+
+
+   .. py:attribute:: d_message
+      :type:  int
+      :value: 128
+
+
+
+   .. py:attribute:: d_message_ff
+      :type:  int
+      :value: 256
+
+
+
+   .. py:attribute:: d_pocket_equi
+      :type:  int
+      :value: 96
+
+
+
+   .. py:attribute:: d_pocket_inv
+      :type:  int
+      :value: 384
+
+
+
+   .. py:attribute:: eps
+      :type:  float
+      :value: 0.001
+
+
+
+   .. py:attribute:: max_num_atoms
+      :type:  int | None
+      :value: 60
+
+
+
+   .. py:attribute:: n_attn_heads
+      :type:  int
+      :value: 64
+
+
+
+   .. py:attribute:: n_layers
+      :type:  int
+      :value: 8
+
+
+
+   .. py:attribute:: self_cond
+      :type:  bool
+      :value: True
+
+
+
+   .. py:attribute:: time_cond_dim
+      :type:  int
+      :value: 3
+
+
+
+.. py:class:: LigandDecoderV3(config: LigandDecoderConfig, n_atom_types: int = NUM_ATOMS, n_bond_types: int = NUM_BOND_TYPES, n_charge_types: int = NUM_CHARGES)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Pocket-conditioned Semla ligand coordinate decoder.
+
+
+   .. py:method:: forward(ligand: MolecularDiffusion.modules.models.cgflow.vocab.LigandBatch, condition: MolecularDiffusion.modules.models.cgflow.vocab.ConditionBatch, pocket_embedding: MolecularDiffusion.modules.models.cgflow.vocab.PocketEmbedding, interaction_mask: torch.Tensor | None = None) -> torch.Tensor
+
+
+   .. py:method:: run(ligand: MolecularDiffusion.modules.models.cgflow.vocab.LigandBatch, condition: MolecularDiffusion.modules.models.cgflow.vocab.ConditionBatch, pocket_embedding: MolecularDiffusion.modules.models.cgflow.vocab.PocketEmbedding, interaction_mask: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]
+
+
+   .. py:attribute:: attachment_emb
+
+
+   .. py:attribute:: bond_emb
+
+
+   .. py:attribute:: config
+
+
+   .. py:attribute:: coord_emb
+
+
+   .. py:attribute:: coord_out_proj
+
+
+   .. py:attribute:: d_equi
+
+
+   .. py:attribute:: d_inv
+
+
+   .. py:attribute:: d_pocket_equi
+
+
+   .. py:attribute:: d_pocket_inv
+
+
+   .. py:attribute:: distance_emb
+
+
+   .. py:attribute:: eps
+
+
+   .. py:attribute:: final_coord_norm
+
+
+   .. py:attribute:: inv_emb
+
+
+   .. py:attribute:: layers
+
+
+   .. py:attribute:: max_num_atoms
+
+
+   .. py:attribute:: self_cond
+
+
+   .. py:attribute:: time_cond
+
+
+.. py:class:: PosePrediction(pocket_enc: MolecularDiffusion.modules.models.cgflow.pocket.PocketEncoder, ligand_dec: LigandDecoderV3, sampling_steps: int = 50)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   CGFlow encoder-decoder backbone (carries ``.T`` for seam S20).
+
+
+   .. py:method:: decode(ligand: MolecularDiffusion.modules.models.cgflow.vocab.LigandBatch, condition: MolecularDiffusion.modules.models.cgflow.vocab.ConditionBatch, pocket: MolecularDiffusion.modules.models.cgflow.vocab.PocketBatch | None = None, pocket_embedding: MolecularDiffusion.modules.models.cgflow.vocab.PocketEmbedding | None = None, interaction_mask: torch.Tensor | None = None) -> torch.Tensor
+
+
+   .. py:method:: decode_with_embedding(ligand: MolecularDiffusion.modules.models.cgflow.vocab.LigandBatch, condition: MolecularDiffusion.modules.models.cgflow.vocab.ConditionBatch, pocket: MolecularDiffusion.modules.models.cgflow.vocab.PocketBatch | None = None, pocket_embedding: MolecularDiffusion.modules.models.cgflow.vocab.PocketEmbedding | None = None, interaction_mask: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]
+
+
+   .. py:method:: encode(pocket: MolecularDiffusion.modules.models.cgflow.vocab.PocketBatch) -> MolecularDiffusion.modules.models.cgflow.vocab.PocketEmbedding
+
+
+   .. py:method:: from_configs(pocket_cfg: MolecularDiffusion.modules.models.cgflow.pocket.PocketEncoderConfig, ligand_cfg: LigandDecoderConfig, pocket_encoder_type: str = 'ResidueEncoder', sampling_steps: int = 50) -> PosePrediction
+      :classmethod:
+
+
+
+   .. py:method:: init_xavier() -> None
+
+      Apply upstream Xavier-uniform weight initialization.
+
+
+
+   .. py:attribute:: T
+      :type:  int
+      :value: 50
+
+
+
+   .. py:attribute:: ligand_dec
+
+
+   .. py:attribute:: pocket_enc
+
+
+.. py:function:: calc_coord_loss(pred: torch.Tensor, target: torch.Tensor, loss_fn: str = 'huber') -> torch.Tensor
+
+   Compute coordinate regression loss (huber, mse, or mae).
+
+
+.. py:function:: calc_distance_loss(pred: torch.Tensor, target: torch.Tensor, adjacency: torch.Tensor, n_hops: int = 3, loss_fn: str = 'huber') -> torch.Tensor
+
+   3-hop pairwise distance consistency loss (bonds, angles, dihedrals).
+
+

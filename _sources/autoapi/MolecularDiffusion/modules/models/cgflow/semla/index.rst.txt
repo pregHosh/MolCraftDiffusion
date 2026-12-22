@@ -1,0 +1,305 @@
+MolecularDiffusion.modules.models.cgflow.semla
+==============================================
+
+.. py:module:: MolecularDiffusion.modules.models.cgflow.semla
+
+.. autoapi-nested-parse::
+
+   Semla equivariant attention layers and graph tensor helpers for CGFlow.
+
+   Ported from ``tsa87/cgflow`` (commit ``89fe0213``):
+   ``src/cgflow/models/layers/{embedding,nn,semla}.py`` and
+   ``src/cgflow/util/misc/functional.py``.
+   Parameter and submodule names are preserved verbatim for exact checkpoint
+   compatibility with ``cgflow_crossdock.ckpt``.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.cgflow.semla.CoordNorm
+   MolecularDiffusion.modules.models.cgflow.semla.EquivariantMLP
+   MolecularDiffusion.modules.models.cgflow.semla.InvariantEmbedding
+   MolecularDiffusion.modules.models.cgflow.semla.LengthsMLP
+   MolecularDiffusion.modules.models.cgflow.semla.PairwiseMessages
+   MolecularDiffusion.modules.models.cgflow.semla.SemlaCondAttention
+   MolecularDiffusion.modules.models.cgflow.semla.SemlaLayer
+   MolecularDiffusion.modules.models.cgflow.semla.SemlaSelfAttention
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.cgflow.semla.adj_from_edges
+   MolecularDiffusion.modules.models.cgflow.semla.adj_to_attn_mask
+   MolecularDiffusion.modules.models.cgflow.semla.aggregate_atoms_by_mean
+   MolecularDiffusion.modules.models.cgflow.semla.bonds_from_adj
+   MolecularDiffusion.modules.models.cgflow.semla.convert_to_residue_format
+   MolecularDiffusion.modules.models.cgflow.semla.get_adj_mask
+   MolecularDiffusion.modules.models.cgflow.semla.pad_by_batch_id
+   MolecularDiffusion.modules.models.cgflow.semla.pad_tensors
+
+
+Module Contents
+---------------
+
+.. py:class:: CoordNorm(d_equi: int, zero_com: bool = False, eps: float = 0.001)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Multi-channel equivariant coordinate normalization.
+
+
+   .. py:method:: forward(coords: torch.Tensor, node_mask: torch.Tensor) -> torch.Tensor
+
+
+   .. py:attribute:: d_equi
+
+
+   .. py:attribute:: eps
+      :value: 0.001
+
+
+
+   .. py:attribute:: set_weights
+
+
+   .. py:attribute:: zero_com
+      :value: False
+
+
+
+.. py:class:: EquivariantMLP(d_equi: int, d_inv: int)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Gated equivariant channel-mixing MLP.
+
+
+   .. py:method:: forward(equis: torch.Tensor, invs: torch.Tensor) -> torch.Tensor
+
+
+   .. py:attribute:: attn_proj
+
+
+   .. py:attribute:: coord_proj
+
+
+   .. py:attribute:: node_proj
+
+
+.. py:class:: InvariantEmbedding(d_inv: int, d_edge: int, n_atom_types: int, n_bond_types: int, n_charge_types: int, n_extra_feats: int = 0)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Node (atom + charge + optional extra) and bond embedding layer.
+
+
+   .. py:method:: forward(atom_types: torch.Tensor, atom_charges: torch.Tensor, adjacency: torch.Tensor, mask: torch.Tensor, extra_feats: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor]
+
+
+   .. py:attribute:: atom_charge_emb
+
+
+   .. py:attribute:: atom_type_emb
+
+
+   .. py:attribute:: bond_emb
+
+
+   .. py:attribute:: n_extra_feats
+      :value: 0
+
+
+
+.. py:class:: LengthsMLP(d_model: int, n_coord_sets: int, d_ff: int | None = None)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Invariant feedforward block conditioned on equivariant vector norms.
+
+
+   .. py:method:: forward(coord_sets: torch.Tensor, node_feats: torch.Tensor) -> torch.Tensor
+
+
+   .. py:attribute:: node_ff
+
+
+.. py:class:: PairwiseMessages(d_equi: int | tuple[int, int], d_inv: int | tuple[int, int], d_edge: int | None, d_out: int, d_message: int, d_ff: int, include_dists: bool = True)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Compute pairwise invariant+geometric messages between query and key.
+
+
+   .. py:method:: forward(q_equi: torch.Tensor, q_inv: torch.Tensor, k_equi: torch.Tensor | None = None, k_inv: torch.Tensor | None = None, edge_feats: torch.Tensor | None = None) -> torch.Tensor
+
+
+   .. py:attribute:: d_edge
+
+
+   .. py:attribute:: d_message
+
+
+   .. py:attribute:: include_dists
+      :value: True
+
+
+
+   .. py:attribute:: k_equi_proj
+
+
+   .. py:attribute:: k_inv_proj
+
+
+   .. py:attribute:: message_mlp
+
+
+   .. py:attribute:: q_equi_proj
+
+
+   .. py:attribute:: q_inv_proj
+
+
+.. py:class:: SemlaCondAttention(d_equi: int, d_inv: int, d_message: int, n_heads: int, d_ff: int, d_inv_cond: int, d_equi_cond: int, d_edge_cond: int, eps: float = 0.001)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Semla pocket-to-ligand cross-attention sublayer.
+
+
+   .. py:method:: forward(equis: torch.Tensor, invs: torch.Tensor, cond_equis: torch.Tensor, cond_invs: torch.Tensor, cond_edges: torch.Tensor, adj_mask: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]
+
+
+   .. py:attribute:: d_equi
+
+
+   .. py:attribute:: equi_attn
+
+
+   .. py:attribute:: inv_attn
+
+
+   .. py:attribute:: messages
+
+
+   .. py:attribute:: n_heads
+
+
+.. py:class:: SemlaLayer(d_equi: int, d_inv: int, d_edge: int, d_message: int, n_attn_heads: int, d_message_ff: int, d_inv_cond: int | None = None, d_equi_cond: int | None = None, d_edge_cond: int | None = None, use_condition: bool = False, fixed_equi: bool = False, zero_com: bool = False, eps: float = 0.001)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Core Semla transformer block (self-attn, optional cross-attn, FFN).
+
+
+   .. py:method:: forward(equis: torch.Tensor, invs: torch.Tensor, edges: torch.Tensor, node_mask: torch.Tensor, adj_mask: torch.Tensor, cond_equis: torch.Tensor | None = None, cond_invs: torch.Tensor | None = None, cond_edges: torch.Tensor | None = None, cond_adj_mask: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor]
+
+
+   .. py:attribute:: ff_inv_norm1
+
+
+   .. py:attribute:: fixed_equi
+      :value: False
+
+
+
+   .. py:attribute:: inv_ff
+
+
+   .. py:attribute:: self_attention
+
+
+   .. py:attribute:: self_attn_inv_norm
+
+
+   .. py:attribute:: use_condition
+      :value: False
+
+
+
+.. py:class:: SemlaSelfAttention(d_equi: int, d_inv: int, d_edge: int, d_message: int, n_heads: int, d_ff: int, fixed_equi: bool = False, eps: float = 0.001)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Semla equivariant+invariant self-attention sublayer.
+
+
+   .. py:method:: forward(equis: torch.Tensor, invs: torch.Tensor, edges: torch.Tensor, adj_mask: torch.Tensor) -> tuple[torch.Tensor | None, torch.Tensor]
+
+
+   .. py:attribute:: d_edge
+
+
+   .. py:attribute:: d_equi
+
+
+   .. py:attribute:: fixed_equi
+      :value: False
+
+
+
+   .. py:attribute:: inv_attn
+
+
+   .. py:attribute:: messages
+
+
+   .. py:attribute:: n_heads
+
+
+.. py:function:: adj_from_edges(edge_indices: torch.Tensor, edge_types: torch.Tensor, n_nodes: int, symmetric: bool = True) -> torch.Tensor
+
+   Build dense ``[n_nodes, n_nodes]`` bond-class adjacency from edges.
+
+   ``edge_indices`` has shape ``[E, 2]``; ``edge_types`` has shape ``[E]``.
+
+
+.. py:function:: adj_to_attn_mask(adj: torch.Tensor, pos_inf: bool = False) -> torch.Tensor
+
+   Convert boolean adjacency mask to additive softmax attention bias.
+
+
+.. py:function:: aggregate_atoms_by_mean(features: torch.Tensor, atom_mask: torch.Tensor, eps: float = 1e-08) -> torch.Tensor
+
+   Masked mean pooling along the intra-residue atom axis (dim=1).
+
+
+.. py:function:: bonds_from_adj(adj: torch.Tensor, lower_tri: bool = True) -> tuple[torch.Tensor, torch.Tensor]
+
+   Extract sparse ``(bond_indices [E, 2], bond_types [E])`` from dense adj.
+
+
+.. py:function:: convert_to_residue_format(atoms: torch.Tensor, charges: torch.Tensor, residues: torch.Tensor, residue_ids: torch.Tensor, adjacency: torch.Tensor, coords: torch.Tensor, mask: torch.Tensor, max_atoms_per_residue: int = 14) -> dict[str, torch.Tensor]
+
+   Group atom-level pocket batch into flat per-residue atom14 tensors.
+
+
+.. py:function:: get_adj_mask(coords: torch.Tensor, node_mask: torch.Tensor | None, self_connect: bool = True) -> torch.Tensor
+
+   Construct boolean pairwise attention mask ``[B, N, N]`` from node mask.
+
+
+.. py:function:: pad_by_batch_id(data: torch.Tensor, batch_ids: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]
+
+   Pack flat ``[total_items, ...]`` tensor into padded ``[B, N, ...]``.
+
+
+.. py:function:: pad_tensors(tensors: list[torch.Tensor]) -> torch.Tensor
+
+   Pad a list of ``[L_i, ...]`` tensors along dim 0 into ``[B, L, ...]``.
+
+

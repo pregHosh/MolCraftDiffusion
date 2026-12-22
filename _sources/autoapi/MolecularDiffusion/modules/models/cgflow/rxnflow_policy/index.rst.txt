@@ -1,0 +1,159 @@
+MolecularDiffusion.modules.models.cgflow.rxnflow_policy
+=======================================================
+
+.. py:module:: MolecularDiffusion.modules.models.cgflow.rxnflow_policy
+
+.. autoapi-nested-parse::
+
+   RxnFlow GraphTransformer GFlowNet policy for 3DSynthFlow inference.
+
+   Ported from ``tsa87/cgflow`` (commit ``89fe0213``):
+   ``src/gflownet/models/graph_transformer.py``,
+   ``src/rxnflow/models/{gfn,nn}.py``, and
+   ``src/rxnflow/policy/action_categorical.py``.
+   Parameter names match ``3dsynthflow_tacogfn.ckpt`` verbatim.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.cgflow.rxnflow_policy.BlockEmbedding
+   MolecularDiffusion.modules.models.cgflow.rxnflow_policy.GraphTransformer
+   MolecularDiffusion.modules.models.cgflow.rxnflow_policy.RxnActionCategorical
+   MolecularDiffusion.modules.models.cgflow.rxnflow_policy.RxnFlowPolicy
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.cgflow.rxnflow_policy.load_rxnflow_checkpoint
+
+
+Module Contents
+---------------
+
+.. py:class:: BlockEmbedding(fp_dim: int, prop_dim: int, n_type: int, n_hid: int = 64, n_out: int = 64, n_layers: int = 1, dropout: float = 0.0)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Building-block embedding MLP (block type + property + MACCS/Morgan FP).
+
+
+   .. py:method:: forward(typ: torch.Tensor, prop: torch.Tensor, fp: torch.Tensor) -> torch.Tensor
+
+
+   .. py:attribute:: emb_type
+
+
+   .. py:attribute:: lin_fp
+
+
+   .. py:attribute:: lin_prop
+
+
+   .. py:attribute:: mlp
+
+
+.. py:class:: GraphTransformer(x_dim: int, e_dim: int, g_dim: int, num_emb: int = 64, num_layers: int = 4, num_heads: int = 2, ln_type: str = 'pre', concat: bool = True)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   Virtual-node conditioned GraphTransformer matching upstream GFlowNet.
+
+
+   .. py:method:: forward(g: torch_geometric.data.Batch, cond: torch.Tensor | None) -> tuple[torch.Tensor, torch.Tensor]
+
+
+   .. py:attribute:: c2h
+
+
+   .. py:attribute:: e2h
+
+
+   .. py:attribute:: graph2emb
+
+
+   .. py:attribute:: ln_type
+      :value: 'pre'
+
+
+
+   .. py:attribute:: num_layers
+      :value: 4
+
+
+
+   .. py:attribute:: x2h
+
+
+.. py:class:: RxnActionCategorical(logits: list[torch.Tensor], action_subspace: MolecularDiffusion.modules.models.cgflow.synth_env.ActionSubspace, ctx: MolecularDiffusion.modules.models.cgflow.synth_env.SynthesisEnvContext3D)
+
+   Importance-weighted categorical over subsampled synthesis actions.
+
+
+   .. py:method:: sample() -> list[tuple[int, int, int]]
+
+      Sample ``(protocol_idx, block_type_idx, global_block_idx)`` per graph.
+
+
+
+   .. py:attribute:: action_subspace
+
+
+   .. py:attribute:: ctx
+
+
+   .. py:attribute:: dev
+
+
+   .. py:attribute:: num_graphs
+
+
+.. py:class:: RxnFlowPolicy(x_dim: int, e_dim: int, g_dim: int, num_cond_dim: int, block_fp_dim: int, block_prop_dim: int, num_block_types: int, protocol_names: list[str], num_emb: int = 64, num_mlp_layers: int = 1, num_emb_block: int = 64, num_mlp_layers_block: int = 1, gt_num_layers: int = 4, gt_num_heads: int = 2, gt_ln_type: str = 'pre', dropout: float = 0.0)
+
+   Bases: :py:obj:`torch.nn.Module`
+
+
+   RxnFlow Trajectory-Balance policy for 3DSynthFlow inference.
+
+
+   .. py:method:: forward_categorical(g: torch_geometric.data.Batch, cond: torch.Tensor, subspace: MolecularDiffusion.modules.models.cgflow.synth_env.ActionSubspace, ctx: MolecularDiffusion.modules.models.cgflow.synth_env.SynthesisEnvContext3D) -> RxnActionCategorical
+
+
+   .. py:method:: logit_scale(cond: torch.Tensor) -> torch.Tensor
+
+
+   .. py:attribute:: act_mdp
+
+
+   .. py:attribute:: emb_block
+
+
+   .. py:attribute:: emb_protocol
+
+
+   .. py:attribute:: mlp_mdp
+
+
+   .. py:attribute:: norm_state
+
+
+   .. py:attribute:: transf
+
+
+.. py:function:: load_rxnflow_checkpoint(ckpt_path: str | pathlib.Path, protocol_names: list[str], device: str | torch.device = 'cpu', use_sampling_model: bool = True) -> tuple[RxnFlowPolicy, dict[str, int]]
+
+   Load an upstream ``3dsynthflow_tacogfn.ckpt`` into :class:`RxnFlowPolicy`.
+
+   Inspects tensor shapes directly from the checkpoint state dict so both
+   full Enamine Stock and subset ``smoke_env`` directories load cleanly
+   with ``strict=True``.
+
+

@@ -1,0 +1,137 @@
+MolecularDiffusion.modules.models.cgflow.inference
+==================================================
+
+.. py:module:: MolecularDiffusion.modules.models.cgflow.inference
+
+.. autoapi-nested-parse::
+
+   CGFlow autoregressive ODE pose inference and 3DSynthFlow synthesis inference.
+
+   Ported from ``tsa87/cgflow`` (commit ``89fe0213``):
+   ``src/cgflow/api/inference.py``, ``src/synthflow/api/api.py``,
+   and ``src/synthflow/base/algo.py`` (``SyntheticPathSampler3D.sample_inference``).
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.cgflow.inference.CGFlowInference
+   MolecularDiffusion.modules.models.cgflow.inference.CGFlowStepOutput
+   MolecularDiffusion.modules.models.cgflow.inference.SynthFlow3DInference
+
+
+Module Contents
+---------------
+
+.. py:class:: CGFlowInference(model: MolecularDiffusion.modules.models.cgflow.model.PosePrediction, prior_std: float = 3.0, max_num_cuts: int = 2, t_per_ar_action: float = 0.3, max_interp_time: float = 1.0)
+
+   Autoregressive ODE sampler wrapping a :class:`PosePrediction` model.
+
+
+   .. py:method:: run_step(curr: MolecularDiffusion.modules.models.cgflow.vocab.LigandBatch, pocket_embedding: MolecularDiffusion.modules.models.cgflow.vocab.PocketEmbedding, gen_steps: torch.Tensor, curr_step: int, num_inference_steps: int = 50) -> tuple[MolecularDiffusion.modules.models.cgflow.vocab.LigandBatch, MolecularDiffusion.modules.models.cgflow.vocab.LigandBatch, tuple[torch.Tensor, torch.Tensor]]
+
+      Integrate ``curr`` from ``curr_step * t_per_ar_action`` to next step.
+
+
+
+   .. py:method:: sample_pose(pocket: MolecularDiffusion.modules.models.cgflow.vocab.PocketBatch, ligand: MolecularDiffusion.modules.models.cgflow.vocab.LigandBatch, gen_times: torch.Tensor | None = None, num_steps: int | None = None) -> MolecularDiffusion.modules.models.cgflow.vocab.LigandBatch
+
+      Full pose prediction (``t = 0 -> 1``) for a pocket+ligand batch.
+
+
+
+   .. py:attribute:: integrator
+
+
+   .. py:attribute:: max_ar_steps
+      :value: 3
+
+
+
+   .. py:attribute:: max_interp_time
+
+
+   .. py:attribute:: model
+
+
+   .. py:attribute:: prior_std
+
+
+   .. py:attribute:: t_per_ar_action
+
+
+.. py:class:: CGFlowStepOutput
+
+   Pose-flow output for one molecule after one AR compositional step.
+
+
+   .. py:attribute:: mol
+      :type:  rdkit.Chem.Mol
+
+
+   .. py:attribute:: x1_hat
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: x_equi
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: x_inv
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: xt
+      :type:  torch.Tensor
+
+
+.. py:class:: SynthFlow3DInference(pose_model: MolecularDiffusion.modules.models.cgflow.model.PosePrediction, gfn_ckpt_path: str | pathlib.Path, env_dir: str | pathlib.Path, prior_std: float = 3.0, max_num_cuts: int = 2, t_per_ar_action: float = 0.3, max_interp_time: float = 1.0, subsampling_ratio: float = 0.1, min_sampling: int = 100, max_len: int = 3, max_nodes: int = 40, use_predicted_pose: bool = True, temperature: tuple[float, float] = (16.0, 64.0), temp_upper_bound: float = 64.0, seed: int = 42)
+
+   3DSynthFlow zero-shot pocket-conditional molecule + route generator.
+
+
+   .. py:method:: sample_for_pocket(pocket: MolecularDiffusion.modules.models.cgflow.vocab.PocketBatch, n: int, center: torch.Tensor | None = None, num_steps: int = 100) -> tuple[list[rdkit.Chem.Mol], list[str]]
+
+      Generate ``n`` synthesizable 3D ligands + JSON routes for 1 pocket.
+
+
+
+   .. py:attribute:: ctx
+
+
+   .. py:attribute:: device
+
+
+   .. py:attribute:: env
+
+
+   .. py:attribute:: max_len
+      :value: 3
+
+
+
+   .. py:attribute:: max_nodes
+      :value: 40
+
+
+
+   .. py:attribute:: pose_infer
+
+
+   .. py:attribute:: subsampler
+
+
+   .. py:attribute:: temp_upper_bound
+
+
+   .. py:attribute:: temperature
+
+
+   .. py:attribute:: use_predicted_pose
+      :value: True
+
+
+

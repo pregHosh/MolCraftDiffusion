@@ -1,0 +1,130 @@
+MolecularDiffusion.modules.models.cgflow.interpolant
+====================================================
+
+.. py:module:: MolecularDiffusion.modules.models.cgflow.interpolant
+
+.. autoapi-nested-parse::
+
+   Compositional autoregressive geometric interpolant for CGFlow.
+
+   Ported from ``tsa87/cgflow`` (commit ``89fe0213``):
+   ``src/cgflow/data/interpolate.py``, ``prior_dist.py``, ``time_dist.py``.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.cgflow.interpolant.ARGeometricInterpolant
+   MolecularDiffusion.modules.models.cgflow.interpolant.ARInterpSample
+
+
+Module Contents
+---------------
+
+.. py:class:: ARGeometricInterpolant(prior_std: float = 3.0, noise_std: float = 0.2, time_alpha: float = 1.0, time_beta: float = 1.0, decomposition_strategy: str = 'reaction', ordering_strategy: str = 'connected', max_num_cuts: int = 2, min_group_size: int = 5, t_per_ar_action: float = 0.3, max_interp_time: float = 1.0)
+
+   Fragment-level autoregressive linear flow-matching interpolant.
+
+
+   .. py:method:: break_ligand(ligand: MolecularDiffusion.modules.models.cgflow.vocab.LigandTensor, rdmol: rdkit.Chem.Mol | None = None) -> tuple[torch.Tensor, torch.Tensor]
+
+      Decompose a ligand into fragment generation orders and attachments.
+
+
+
+   .. py:method:: compute_end_time(gen_times: torch.Tensor) -> torch.Tensor
+
+
+   .. py:method:: compute_rel_time(t: float | torch.Tensor, gen_times: torch.Tensor) -> torch.Tensor
+
+
+   .. py:method:: interpolate(ligand: MolecularDiffusion.modules.models.cgflow.vocab.LigandTensor, time: float | None = None, rdmol: rdkit.Chem.Mol | None = None) -> ARInterpSample
+
+      Interpolate ligand coordinates at time ``t`` with AR fragment mask.
+
+
+
+   .. py:method:: sample_prior(coords: torch.Tensor) -> torch.Tensor
+
+
+   .. py:method:: sample_time() -> float
+
+
+   .. py:attribute:: decomposition_strategy
+      :value: 'reaction'
+
+
+
+   .. py:attribute:: max_interp_time
+
+
+   .. py:attribute:: max_num_cuts
+      :value: 2
+
+
+
+   .. py:attribute:: min_group_size
+      :value: 5
+
+
+
+   .. py:attribute:: noise_std
+
+
+   .. py:attribute:: ordering_strategy
+      :value: 'connected'
+
+
+
+   .. py:attribute:: prior_std
+
+
+   .. py:attribute:: t_per_ar_action
+
+
+   .. py:attribute:: time_alpha
+
+
+   .. py:attribute:: time_beta
+
+
+.. py:class:: ARInterpSample
+
+   Output of :class:`ARGeometricInterpolant` for one complex.
+
+
+   .. py:attribute:: gen_times
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: ligand
+      :type:  MolecularDiffusion.modules.models.cgflow.vocab.LigandTensor
+
+
+   .. py:attribute:: masked_ligand
+      :type:  MolecularDiffusion.modules.models.cgflow.vocab.LigandTensor
+
+
+   .. py:attribute:: rel_times
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: time
+      :type:  float
+
+
+   .. py:attribute:: x0
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: x1
+      :type:  torch.Tensor
+
+
+   .. py:attribute:: xt
+      :type:  torch.Tensor
+
+

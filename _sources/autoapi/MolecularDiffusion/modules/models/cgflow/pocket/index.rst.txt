@@ -1,0 +1,243 @@
+MolecularDiffusion.modules.models.cgflow.pocket
+===============================================
+
+.. py:module:: MolecularDiffusion.modules.models.cgflow.pocket
+
+.. autoapi-nested-parse::
+
+   Pocket encoders and biotite-1.6-compatible PDB pocket loading for CGFlow.
+
+   Ported from ``tsa87/cgflow`` (commit ``89fe0213``):
+   ``src/cgflow/models/model_residue.py``, ``src/cgflow/models/model.py``,
+   and ``src/cgflow/util/data/pocket.py``.
+   Never imports upstream ``autodock.py`` / ``AutoDockTools``.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.cgflow.pocket.STD_AA
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.cgflow.pocket.PocketEncoder
+   MolecularDiffusion.modules.models.cgflow.pocket.PocketEncoderConfig
+   MolecularDiffusion.modules.models.cgflow.pocket.PocketEncoderV3
+   MolecularDiffusion.modules.models.cgflow.pocket.ResidueEncoder
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.modules.models.cgflow.pocket.load_pocket_from_pdb
+
+
+Module Contents
+---------------
+
+.. py:class:: PocketEncoder(config: PocketEncoderConfig)
+
+   Bases: :py:obj:`torch.nn.Module`, :py:obj:`abc.ABC`
+
+
+   Abstract base class for CGFlow pocket encoders.
+
+
+   .. py:method:: forward(pocket: MolecularDiffusion.modules.models.cgflow.vocab.PocketBatch) -> MolecularDiffusion.modules.models.cgflow.vocab.PocketEmbedding
+      :abstractmethod:
+
+
+      Encode a batched pocket into equivariant and invariant features.
+
+
+
+   .. py:attribute:: config
+
+
+   .. py:attribute:: d_equi
+      :type:  int
+
+
+   .. py:attribute:: d_inv
+      :type:  int
+
+
+.. py:class:: PocketEncoderConfig
+
+   Configuration for :class:`ResidueEncoder` and :class:`PocketEncoderV3`.
+
+
+   .. py:attribute:: d_edge
+      :type:  int
+      :value: 128
+
+
+
+   .. py:attribute:: d_equi
+      :type:  int
+      :value: 96
+
+
+
+   .. py:attribute:: d_inv
+      :type:  int
+      :value: 384
+
+
+
+   .. py:attribute:: d_message
+      :type:  int
+      :value: 128
+
+
+
+   .. py:attribute:: d_message_ff
+      :type:  int
+      :value: 256
+
+
+
+   .. py:attribute:: eps
+      :type:  float
+      :value: 0.001
+
+
+
+   .. py:attribute:: fixed_equi
+      :type:  bool
+      :value: False
+
+
+
+   .. py:attribute:: n_attn_heads
+      :type:  int
+      :value: 64
+
+
+
+   .. py:attribute:: n_layers
+      :type:  int
+      :value: 4
+
+
+
+.. py:class:: PocketEncoderV3(config: PocketEncoderConfig, n_atom_types: int = NUM_ATOMS, n_bond_types: int = NUM_BOND_TYPES, n_res_types: int = NUM_RESIDUES, n_charge_types: int = NUM_CHARGES)
+
+   Bases: :py:obj:`PocketEncoder`
+
+
+   All-atom Semla pocket encoder (alternate upstream architecture).
+
+
+   .. py:method:: forward(pocket: MolecularDiffusion.modules.models.cgflow.vocab.PocketBatch) -> MolecularDiffusion.modules.models.cgflow.vocab.PocketEmbedding
+
+      Encode a batched pocket into equivariant and invariant features.
+
+
+
+   .. py:attribute:: bond_emb
+
+
+   .. py:attribute:: coord_emb
+      :type:  torch.nn.Module
+
+
+   .. py:attribute:: d_equi
+
+
+   .. py:attribute:: d_inv
+
+
+   .. py:attribute:: eps
+
+
+   .. py:attribute:: fixed_equi
+
+
+   .. py:attribute:: inv_emb
+
+
+   .. py:attribute:: layers
+
+
+   .. py:attribute:: res_type_emb
+
+
+.. py:class:: ResidueEncoder(config: PocketEncoderConfig, n_atom_types: int = NUM_ATOMS, n_bond_types: int = NUM_BOND_TYPES, n_res_types: int = NUM_RESIDUES, n_charge_types: int = NUM_CHARGES)
+
+   Bases: :py:obj:`PocketEncoder`
+
+
+   Residue-level Semla pocket encoder used by ``cgflow_crossdock.ckpt``.
+
+
+   .. py:method:: forward(pocket: MolecularDiffusion.modules.models.cgflow.vocab.PocketBatch) -> MolecularDiffusion.modules.models.cgflow.vocab.PocketEmbedding
+
+      Encode a batched pocket into equivariant and invariant features.
+
+
+
+   .. py:attribute:: bond_emb
+
+
+   .. py:attribute:: coord_emb
+      :type:  torch.nn.Module
+
+
+   .. py:attribute:: d_edge
+
+
+   .. py:attribute:: d_equi
+
+
+   .. py:attribute:: d_inv
+
+
+   .. py:attribute:: d_message
+
+
+   .. py:attribute:: d_message_ff
+
+
+   .. py:attribute:: eps
+
+
+   .. py:attribute:: fixed_equi
+
+
+   .. py:attribute:: inv_emb
+
+
+   .. py:attribute:: layers
+
+
+   .. py:attribute:: n_attn_heads
+
+
+   .. py:attribute:: n_layers
+
+
+   .. py:attribute:: res_type_emb
+
+
+.. py:function:: load_pocket_from_pdb(protein_pdb: str | pathlib.Path, center: tuple[float, float, float] | numpy.ndarray, cutoff: float = 15.0, extract: bool = True) -> tuple[MolecularDiffusion.modules.models.cgflow.vocab.PocketTensor, numpy.ndarray]
+
+   Load a protein pocket from PDB into a centered :class:`PocketTensor`.
+
+   Uses ``Bio.PDB`` (15 A CA cutoff, standard AA, complete N/CA/C/O, heavy
+   atoms) and ``biotite`` (tested on ``biotite 1.6.0``) for intra/inter-
+   residue bond inference. Returns ``(pocket_tensor_centered, center_f32)``.
+
+
+.. py:data:: STD_AA
+   :type:  set[str]
+

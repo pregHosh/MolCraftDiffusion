@@ -357,6 +357,7 @@
 </li>
 <li class="toctree-l4 has-children"><a class="reference internal" href="autoapi/MolecularDiffusion/data/integrations/index.html">MolecularDiffusion.data.integrations</a><input aria-label="Toggle navigation of MolecularDiffusion.data.integrations" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l5"><a class="reference internal" href="autoapi/MolecularDiffusion/data/integrations/apo2mol_data/index.html">MolecularDiffusion.data.integrations.apo2mol_data</a></li>
+<li class="toctree-l5"><a class="reference internal" href="autoapi/MolecularDiffusion/data/integrations/cgflow_data/index.html">MolecularDiffusion.data.integrations.cgflow_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="autoapi/MolecularDiffusion/data/integrations/diffdec_data/index.html">MolecularDiffusion.data.integrations.diffdec_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="autoapi/MolecularDiffusion/data/integrations/diffint_data/index.html">MolecularDiffusion.data.integrations.diffint_data</a></li>
 <li class="toctree-l5"><a class="reference internal" href="autoapi/MolecularDiffusion/data/integrations/diffint_prep/index.html">MolecularDiffusion.data.integrations.diffint_prep</a></li>
@@ -816,27 +817,32 @@ them). KGDiff, PMDM, and Apo2Mol also place hydrogens.</p>
 <td class="text-left"><p><strong>Protein pocket</strong>, optionally with a known ligand or fixed fragments</p></td>
 <td class="text-left"><p>One checkpoint for <strong>de novo design</strong>, <strong>fragment growing or linking</strong> (keep chosen atoms of a known ligand fixed) and <strong>docking</strong> a known ligand into the pocket, generating atom coordinates, bond orders and charged N/O states together. Keep SDF output enabled or the bonds and charges are discarded. The main weights (<code class="docutils literal notranslate"><span class="pre">CD+BB+BN</span></code>) are non-commercial (CC-BY-NC 4.0); a MIT-licensed variant trained without BindingNet is also provided.</p></td>
 </tr>
-<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion_difflinker.yaml</span></code></p></td>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion_cgflow.yaml</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion_cgflow</span></code></p></td>
+<td class="text-left"><p><strong>Protein pocket</strong> (+ building-block catalogue for synthesis, or a known 2D ligand for pose prediction)</p></td>
+<td class="text-left"><p><strong>CGFlow / 3DSynthFlow</strong> — Supply a protein pocket and a building-block catalogue to co-design synthesizable 3D ligands together with their multi-step synthesis pathways and binding poses, or supply a known 2D ligand to predict its 3D binding pose inside the pocket. Keep SDF output enabled to retain bonds, formal charges, and synthesis routes; de novo synthesis requires both released checkpoints and a prepared building-block catalogue (the paper’s Enamine Stock catalogue is login-gated), and the output runs end to end but has not been checked against the published results.</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion_difflinker.yaml</span></code></p></td>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion_difflinker</span></code></p></td>
 <td class="text-left"><p><strong>Fragments</strong> to join, optionally a <strong>protein pocket</strong></p></td>
 <td class="text-left"><p><strong>Linker design</strong>: hold fragments (and, for the three pocket-conditioned checkpoints, a fixed pocket too) fixed, generate the atoms joining them. You choose the linker length yourself, or pair a checkpoint with the zoo’s <code class="docutils literal notranslate"><span class="pre">difflinker_size_gnn</span></code> checkpoint to have it auto-picked from fragment geometry.</p></td>
 </tr>
-<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion_diffdec.yaml</span></code></p></td>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion_diffdec.yaml</span></code></p></td>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion_diffdec</span></code></p></td>
 <td class="text-left"><p><strong>Scaffold</strong> + anchor atom + <strong>protein pocket</strong></p></td>
 <td class="text-left"><p><strong>R-group decoration</strong>: keep a scaffold fixed, pick one attachment point, and grow a substituent there inside the pocket. Choose it over DiffLinker when you are growing off a scaffold rather than bridging two fragments. One R-group per run, and the model picks its size for you, up to about 10 heavy atoms.</p></td>
 </tr>
-<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">pharmacophore.yaml</span></code></p></td>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">pharmacophore.yaml</span></code></p></td>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion_pharmacophore</span></code></p></td>
 <td class="text-left"><p><strong>Pharmacophore</strong> points, electrostatics, shape</p></td>
 <td class="text-left"><p><strong>ShEPhERD</strong> — ligand-based design when you have a reference molecule but <strong>no protein structure</strong>. Reach for it over DiffSMol above when you need electrostatics and pharmacophores as well as shape (shape matching needs to be trained in; the shipped setup covers pharmacophores and electrostatics). Generates bonds directly alongside coordinates.</p></td>
 </tr>
-<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion_shepherd2.yaml</span></code></p></td>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion_shepherd2.yaml</span></code></p></td>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion_shepherd2</span></code></p></td>
 <td class="text-left"><p><strong>Pharmacophore</strong> points, electrostatics, surface</p></td>
 <td class="text-left"><p><strong>ShEPhERD-2</strong> — the one for <strong>arguing with a reference molecule instead of copying it</strong>: mark some pharmacophores as must-haves, pin a scaffold and redesign around it, or ask for a molecule that matches two references at once (or matches one while avoiding the other). Lead-like and drug-sized with explicit hydrogens where ShEPhERD above is small-fragment, and it draws the bonds for you — but the shape channel was never trained, so pure shape matching still belongs to ShEPhERD or DiffSMol.</p></td>
 </tr>
-<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion_enscond.yaml</span></code></p></td>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion_enscond.yaml</span></code></p></td>
 <td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">diffusion_enscond</span></code></p></td>
 <td class="text-left"><p><strong>Shapes, pharmacophores, or pockets</strong> (targeted or avoided) + ensemble flexibility / 3D PSA</p></td>
 <td class="text-left"><p><strong>EnsCond</strong> — multi-state, pocket-selectivity, and ensemble-property design with <strong>joint bond and formal-charge generation</strong>: combine any mix of shapes, pharmacophores, or pockets to match and off-targets to avoid from one checkpoint while steering conformational flexibility or 3D polar surface area. Capped at 48 heavy atoms; pocket runs need <code class="docutils literal notranslate"><span class="pre">interference=gen_enscond_pocket</span></code>, and keep SDF output enabled or the bonds and charges are discarded.</p></td>
@@ -1215,6 +1221,12 @@ Model for Synthesizable Structure-Based Drug Design.</em> bioRxiv 2026.
 <a class="reference external" href="https://doi.org/10.64898/2026.09.15.751537">doi:10.64898/2026.09.15.751537</a>
 — one pocket-conditioned model for design, fragment growing and linking,
 and docking, with bonds generated alongside the coordinates.</p></li>
+<li><p><strong>CGFlow / 3DSynthFlow</strong> — Shen, Seo, Irwin, Didi, Olsson, Kim &amp; Ester.
+<em>Compositional Flows for 3D Molecule and Synthesis Pathway Co-design.</em> ICML
+2025. <a class="reference external" href="https://arxiv.org/abs/2504.08051">arXiv:2504.08051</a> — compositional
+flow matching over 3D binding poses coupled with a RxnFlow GFlowNet policy
+for pocket-conditioned synthesizable ligand and synthesis-pathway co-design.
+MIT licensed.</p></li>
 <li><p><strong>ChefNMR</strong> — Xiong, Zhang, Alauddin, Cheng, An, Seyedsayamdost &amp; Zhong.
 <em>Atomic Diffusion Models for Small Molecule Structure Elucidation from NMR
 Spectra.</em> NeurIPS 2025. <a class="reference external" href="https://arxiv.org/abs/2512.03127">arXiv:2512.03127</a></p></li>

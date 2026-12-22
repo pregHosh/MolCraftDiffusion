@@ -1,0 +1,177 @@
+MolecularDiffusion.data.integrations.cgflow_data
+================================================
+
+.. py:module:: MolecularDiffusion.data.integrations.cgflow_data
+
+.. autoapi-nested-parse::
+
+   S14 DataModule and ASE-db dataset for CGFlow protein-ligand complexes.
+
+   Reads paired protein-pocket + explicit-bond ligand complexes written by
+   ``docs/model_integrations/cgflow/scripts/convert_dataset.py`` (upper-triangular
+   canonical ``graph3d`` bonds ``1..4``, raw signed formal charges ``-3..+3``),
+   densifies adjacency matrices on load, applies CGFlow's ``ComplexTransform``
+   (3D rotation, ligand CoM centering, Gaussian center noise) and
+   ``ARGeometricInterpolant``, and collates into :class:`PocketBatch` /
+   :class:`LigandBatch` tensor dictionaries.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   MolecularDiffusion.data.integrations.cgflow_data.CGFlowDataModule
+   MolecularDiffusion.data.integrations.cgflow_data.CGFlowDataset
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   MolecularDiffusion.data.integrations.cgflow_data.cgflow_collate
+
+
+Module Contents
+---------------
+
+.. py:class:: CGFlowDataModule(root: str, train_file: str = 'cgflow_smoke.db', val_file: str | None = None, test_file: str | None = None, batch_size: int = 4, num_workers: int = 0, limit: int | None = None, rotate: bool = True, zero_com: str | None = 'ligand', center_noise: float = 2.0, prior_std: float = 3.0, noise_std: float = 0.2, time_alpha: float = 1.0, time_beta: float = 1.0, decomposition_strategy: str = 'reaction', ordering_strategy: str = 'connected', max_num_cuts: int = 2, min_group_size: int = 5, t_per_ar_action: float = 0.3, max_interp_time: float = 1.0, atom_vocab: list[str] | None = None, task_type: str = 'diffusion_cgflow', **kwargs: Any)
+
+   S14 DataModule: ``load()`` + ``train_set``/``valid_set``/``test_set``.
+
+
+   .. py:method:: load() -> None
+
+
+   .. py:attribute:: atom_vocab
+
+
+   .. py:attribute:: batch_size
+      :value: 4
+
+
+
+   .. py:attribute:: collate_fn
+
+
+   .. py:attribute:: ds_kwargs
+      :type:  dict[str, Any]
+
+
+   .. py:attribute:: kwargs
+
+
+   .. py:attribute:: limit
+      :value: None
+
+
+
+   .. py:attribute:: num_workers
+      :value: 0
+
+
+
+   .. py:attribute:: root
+
+
+   .. py:attribute:: task_type
+      :value: 'diffusion_cgflow'
+
+
+
+   .. py:attribute:: test_file
+      :value: 'cgflow_smoke.db'
+
+
+
+   .. py:attribute:: test_set
+      :type:  CGFlowDataset | None
+      :value: None
+
+
+
+   .. py:attribute:: train_file
+      :value: 'cgflow_smoke.db'
+
+
+
+   .. py:attribute:: train_set
+      :type:  CGFlowDataset | None
+      :value: None
+
+
+
+   .. py:attribute:: val_file
+      :value: 'cgflow_smoke.db'
+
+
+
+   .. py:attribute:: valid_set
+      :type:  CGFlowDataset | None
+      :value: None
+
+
+
+.. py:class:: CGFlowDataset(db_path: str, limit: int | None = None, stage: str = 'train', rotate: bool = True, zero_com: str | None = 'ligand', center_noise: float = 2.0, prior_std: float = 3.0, noise_std: float = 0.2, time_alpha: float = 1.0, time_beta: float = 1.0, decomposition_strategy: str = 'reaction', ordering_strategy: str = 'connected', max_num_cuts: int = 2, min_group_size: int = 5, t_per_ar_action: float = 0.3, max_interp_time: float = 1.0)
+
+   Bases: :py:obj:`torch.utils.data.Dataset`
+
+
+   ASE-db backed dataset yielding interpolated CGFlow complexes.
+
+
+   .. py:method:: raw_item(idx: int) -> dict[str, Any]
+
+      Return a private deep copy of raw complex ``idx``.
+
+
+
+   .. py:attribute:: center_noise
+      :value: 2.0
+
+
+
+   .. py:attribute:: db_path
+
+
+   .. py:attribute:: entries
+      :type:  list[dict[str, Any]]
+      :value: []
+
+
+
+   .. py:attribute:: interpolant
+
+
+   .. py:attribute:: rotate
+      :value: True
+
+
+
+   .. py:property:: size_histogram
+      :type: torch.Tensor
+
+
+      Joint ``(n_lig, n_pocket)`` histogram for size-prior compatibility.
+
+
+   .. py:attribute:: stage
+      :value: 'train'
+
+
+
+   .. py:attribute:: training
+
+
+   .. py:attribute:: zero_com
+      :value: 'ligand'
+
+
+
+.. py:function:: cgflow_collate(batch: list[dict[str, Any]]) -> dict[str, Any]
+
+   Collate CGFlow dataset items into batched tensor dicts.
+
+
